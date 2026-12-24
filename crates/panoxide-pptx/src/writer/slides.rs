@@ -359,7 +359,8 @@ fn meta_inlines(m: &MetaValue) -> Vec<Inline> {
 impl Builder<'_> {
     fn build(&mut self, doc: &Pandoc) -> Presentation {
         // Speaker notes at the start belong to the title slide.
-        let (initial, blocks) = doc.blocks.split_at(doc.blocks.iter().position(|b| !is_notes(b)).unwrap_or(doc.blocks.len()));
+        let (initial, blocks) =
+            doc.blocks.split_at(doc.blocks.iter().position(|b| !is_notes(b)).unwrap_or(doc.blocks.len()));
         let mut slides: Vec<Slide> = self.metadata_slide(&doc.meta, initial).into_iter().collect();
         let blocks = if slides.is_empty() { doc.blocks.clone() } else { blocks.to_vec() };
         let toc_at = slides.len();
@@ -486,9 +487,11 @@ impl Builder<'_> {
     fn slide(&mut self, g: Group) -> Option<Slide> {
         let blocks: Vec<&Block> = g.blocks.iter().collect();
         let background = match blocks.first() {
-            Some(Block::Header(n, a, _)) if *n <= self.level || self.level == 0 => ["background-image", "data-background-image"]
-                .iter()
-                .find_map(|k| a.2.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone())),
+            Some(Block::Header(n, a, _)) if *n <= self.level || self.level == 0 => {
+                ["background-image", "data-background-image"]
+                    .iter()
+                    .find_map(|k| a.2.iter().find(|(x, _)| x == k).map(|(_, v)| v.clone()))
+            }
             _ => None,
         };
         let layout = self.layout(&blocks);
@@ -691,14 +694,15 @@ impl Builder<'_> {
             }
             Block::CodeBlock(attr, code) => {
                 let props = ParaProps { margin: Margin::Code, bullet: Bullet::None, incremental: false, ..ctx.para };
-                let elems = self.highlighted(attr, code).unwrap_or_else(|| {
-                    vec![ParaElem::Run(RunProps { code: true, ..ctx.run.clone() }, code.clone())]
-                });
+                let elems = self
+                    .highlighted(attr, code)
+                    .unwrap_or_else(|| vec![ParaElem::Run(RunProps { code: true, ..ctx.run.clone() }, code.clone())]);
                 out.push(Paragraph { props, elems });
             }
             Block::BlockQuote(bs) => {
                 // Lists at the start are not quoted, but reverse whether they are incremental.
-                let is_list = |b: &Block| matches!(b, Block::BulletList(_) | Block::OrderedList(..) | Block::DefinitionList(_));
+                let is_list =
+                    |b: &Block| matches!(b, Block::BulletList(_) | Block::OrderedList(..) | Block::DefinitionList(_));
                 let (lists, bs) = bs.split_at(bs.iter().position(|b| !is_list(b)).unwrap_or(bs.len()));
                 self.paragraphs(lists, &Ctx { incremental: !ctx.base_incremental, ..ctx.clone() }, out);
                 let mut ctx = ctx.clone();

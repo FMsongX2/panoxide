@@ -70,8 +70,18 @@ fn is_display_math(i: &Inline) -> bool {
 
 pub fn children_mut(i: &mut Inline) -> Option<&mut Vec<Inline>> {
     match i {
-        Emph(x) | Underline(x) | Strong(x) | Strikeout(x) | Superscript(x) | Subscript(x) | SmallCaps(x)
-        | Quoted(_, x) | Cite(_, x) | Link(_, x, _) | Image(_, x, _) | Span(_, x) => Some(x),
+        Emph(x)
+        | Underline(x)
+        | Strong(x)
+        | Strikeout(x)
+        | Superscript(x)
+        | Subscript(x)
+        | SmallCaps(x)
+        | Quoted(_, x)
+        | Cite(_, x)
+        | Link(_, x, _)
+        | Image(_, x, _)
+        | Span(_, x) => Some(x),
         _ => None,
     }
 }
@@ -80,8 +90,8 @@ pub fn children_mut(i: &mut Inline) -> Option<&mut Vec<Inline>> {
 /// key-value attributes can, because they are written as plain text.
 fn is_markup(i: &Inline) -> bool {
     match i {
-        Emph(_) | Underline(_) | Strong(_) | Strikeout(_) | Superscript(_) | Subscript(_) | SmallCaps(_)
-        | Cite(..) | Link(..) | Image(..) => true,
+        Emph(_) | Underline(_) | Strong(_) | Strikeout(_) | Superscript(_) | Subscript(_) | SmallCaps(_) | Cite(..)
+        | Link(..) | Image(..) => true,
         Span(a, _) => !a.2.is_empty(),
         _ => false,
     }
@@ -90,8 +100,16 @@ fn is_markup(i: &Inline) -> bool {
 fn has_contents(i: &Inline) -> bool {
     match i {
         Str(s) => !s.is_empty(),
-        Emph(x) | Underline(x) | Strong(x) | Strikeout(x) | Superscript(x) | Subscript(x) | SmallCaps(x)
-        | Quoted(_, x) | Cite(_, x) | Span(_, x) => !x.is_empty(),
+        Emph(x)
+        | Underline(x)
+        | Strong(x)
+        | Strikeout(x)
+        | Superscript(x)
+        | Subscript(x)
+        | SmallCaps(x)
+        | Quoted(_, x)
+        | Cite(_, x)
+        | Span(_, x) => !x.is_empty(),
         Link(_, x, t) | Image(_, x, t) => !x.is_empty() || !t.0.is_empty() || !t.1.is_empty(),
         _ => true,
     }
@@ -185,8 +203,8 @@ fn trim_markup(mut i: Inline, out: &mut Vec<Inline>) {
 /// Whether an element starts and ends with markup characters.
 fn is_complex(i: &Inline) -> bool {
     match i {
-        Emph(_) | Underline(_) | Strong(_) | Strikeout(_) | Superscript(_) | Subscript(_) | SmallCaps(_)
-        | Link(..) | Image(..) | Code(..) | Math(..) => true,
+        Emph(_) | Underline(_) | Strong(_) | Strikeout(_) | Superscript(_) | Subscript(_) | SmallCaps(_) | Link(..)
+        | Image(..) | Code(..) | Math(..) => true,
         Span(_, x) | Cite(_, x) => x.first().is_some_and(is_complex),
         _ => false,
     }
@@ -258,15 +276,11 @@ fn is_unicode_punctuation(c: char, except: GeneralCategory) -> bool {
 /// Whether markup is recognized after `prev` (`None` at the start of the text).
 fn starts_markup(prev: Option<char>) -> bool {
     prev.is_none_or(|c| {
-        is_space(c)
-            || "'\"([{<-/:".contains(c)
-            || is_unicode_punctuation(c, GeneralCategory::OpenPunctuation)
+        is_space(c) || "'\"([{<-/:".contains(c) || is_unicode_punctuation(c, GeneralCategory::OpenPunctuation)
     })
 }
 
 /// Whether markup is recognized before `next`.
 fn ends_markup(next: char) -> bool {
-    is_space(next)
-        || "'\")]}>-:.,;!?".contains(next)
-        || is_unicode_punctuation(next, GeneralCategory::ClosePunctuation)
+    is_space(next) || "'\")]}>-:.,;!?".contains(next) || is_unicode_punctuation(next, GeneralCategory::ClosePunctuation)
 }

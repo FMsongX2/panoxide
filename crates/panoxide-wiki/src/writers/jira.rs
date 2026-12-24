@@ -276,8 +276,29 @@ impl Writer<'_> {
 const SPECIAL: &str = "_+-*^~|[]{}(?!&\\:;";
 
 const ICONS: &[&str] = &[
-    ";)", ":D", ":)", ":(", ":P", "(y)", "(n)", "(i)", "(/)", "(x)", "(!)", "(+)", "(-)", "(?)", "(on)", "(off)",
-    "(*)", "(*r)", "(*g)", "(*b)", "(*y)", "(flag)", "(flagoff)",
+    ";)",
+    ":D",
+    ":)",
+    ":(",
+    ":P",
+    "(y)",
+    "(n)",
+    "(i)",
+    "(/)",
+    "(x)",
+    "(!)",
+    "(+)",
+    "(-)",
+    "(?)",
+    "(on)",
+    "(off)",
+    "(*)",
+    "(*r)",
+    "(*g)",
+    "(*b)",
+    "(*y)",
+    "(flag)",
+    "(flagoff)",
 ];
 
 /// Splits text into markup elements that render as that text.
@@ -435,9 +456,7 @@ fn render_inlines(inl: &[Jira]) -> String {
                 rest = &tail[1..];
             }
             // Colons and semicolons matter only at the start of a smiley.
-            (Jira::Special(c @ (':' | ';')), after)
-                if !matches!(after.first(), Some(Jira::Str(s)) if matches!(&s[..], "D" | ")" | "(" | "P")) =>
-            {
+            (Jira::Special(c @ (':' | ';')), after) if !matches!(after.first(), Some(Jira::Str(s)) if matches!(&s[..], "D" | ")" | "(" | "P")) => {
                 out.push(*c)
             }
             (Jira::Special('?'), after) if after.first() != Some(&Jira::Special('?')) => out.push('?'),

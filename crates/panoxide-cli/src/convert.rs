@@ -47,7 +47,8 @@ impl Format {
     }
 
     fn load(spec: &str, reading: bool, env: &mut Env) -> Result<Format> {
-        let is_script = spec.find(".lua").is_some_and(|i| spec[i + 4..].is_empty() || spec[i + 4..].starts_with(['+', '-']));
+        let is_script =
+            spec.find(".lua").is_some_and(|i| spec[i + 4..].is_empty() || spec[i + 4..].starts_with(['+', '-']));
         if !is_script {
             return Format::known(spec, reading);
         }
@@ -113,7 +114,9 @@ pub fn run(o: Opts) -> Result<()> {
     }
     match &o.output {
         // Without an extension, the name is that of a directory.
-        Some(dir) if format == "chunkedhtml" && dir != "-" && formats::extension(dir.trim_end_matches('/')).is_empty() => {
+        Some(dir)
+            if format == "chunkedhtml" && dir != "-" && formats::extension(dir.trim_end_matches('/')).is_empty() =>
+        {
             unpack(dir, &out)
         }
         path => write_output(path.as_deref(), &out),
@@ -126,9 +129,7 @@ fn unpack(dir: &str, zip: &[u8]) -> Result<()> {
         std::fs::create_dir_all(parent)?;
     }
     std::fs::create_dir(dir).map_err(|e| match e.kind() {
-        std::io::ErrorKind::AlreadyExists => {
-            Error::Io(format!("{dir}: createDirectory: already exists (File exists)"))
-        }
+        std::io::ErrorKind::AlreadyExists => Error::Io(format!("{dir}: createDirectory: already exists (File exists)")),
         _ => io_error(dir, &e),
     })?;
     let archive = panoxide_core::archive::Archive::open(zip).map_err(Error::Io)?;
@@ -286,7 +287,10 @@ fn deduce(files: &[String], default: &str, env: &mut Env) -> String {
         return f.into();
     }
     let extensions: Vec<&str> = files.iter().map(|f| formats::extension(f)).collect();
-    env.warn(format!("Could not deduce format from file extension {}\n  Defaulting to {default}", extensions.join(" or ")));
+    env.warn(format!(
+        "Could not deduce format from file extension {}\n  Defaulting to {default}",
+        extensions.join(" or ")
+    ));
     default.into()
 }
 
@@ -545,7 +549,8 @@ fn add_metadata(o: &Opts, reader: &Format, ropts: &ReaderOptions, doc: &mut Pand
     if !o.metadata_files.is_empty() {
         // Strings in metadata files are Markdown, in the input's own dialect if it is one.
         let mut opts = ropts.clone();
-        if !reader.name().starts_with("markdown") && !reader.name().starts_with("commonmark") && reader.name() != "gfm" {
+        if !reader.name().starts_with("markdown") && !reader.name().starts_with("commonmark") && reader.name() != "gfm"
+        {
             opts.format = "markdown".into();
             opts.extensions = ext::default_extensions("markdown");
         }

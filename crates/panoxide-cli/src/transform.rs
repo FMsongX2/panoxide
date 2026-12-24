@@ -109,9 +109,11 @@ pub fn scope_identifiers(doc: &mut Pandoc, file: &str, files: &[String]) {
         }
     };
     map_blocks(doc, |b| match b {
-        Block::CodeBlock(a, _) | Block::Header(_, a, _) | Block::Table(a, ..) | Block::Figure(a, ..) | Block::Div(a, _) => {
-            scope(a)
-        }
+        Block::CodeBlock(a, _)
+        | Block::Header(_, a, _)
+        | Block::Table(a, ..)
+        | Block::Figure(a, ..)
+        | Block::Div(a, _) => scope(a),
         _ => {}
     });
     map_inlines(doc, |i| match i {

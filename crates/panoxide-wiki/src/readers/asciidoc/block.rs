@@ -58,9 +58,7 @@ fn header(p: &mut P) -> Meta {
 fn author(s: &str) -> (String, Option<String>) {
     match s.trim().split_once('<') {
         None => (s.trim().to_string(), None),
-        Some((name, rest)) => {
-            (name.trim().to_string(), Some(rest.split('>').next().unwrap_or_default().to_string()))
-        }
+        Some((name, rest)) => (name.trim().to_string(), Some(rest.split('>').next().unwrap_or_default().to_string())),
     }
 }
 

@@ -29,11 +29,7 @@ fn wrapped(s: &str) -> Option<usize> {
         }
         '(' | '`' => {
             let close = if first == '(' { ')' } else { '`' };
-            general(&s[1..])
-                .into_iter()
-                .filter(|n| s[1 + n..].starts_with(close))
-                .map(|n| n + 2)
-                .find(quoted)
+            general(&s[1..]).into_iter().filter(|n| s[1 + n..].starts_with(close)).map(|n| n + 2).find(quoted)
         }
         _ => general(s).into_iter().find(quoted),
     }

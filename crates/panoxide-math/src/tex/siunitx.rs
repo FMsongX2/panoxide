@@ -13,11 +13,7 @@ fn times() -> Exp {
 }
 
 fn sup(base: Exp, sup: Exp) -> Exp {
-    Exp::Scripts {
-        base: Box::new(base),
-        sub: None,
-        sup: Some(Box::new(sup)),
-    }
+    Exp::Scripts { base: Box::new(base), sub: None, sup: Some(Box::new(sup)) }
 }
 
 const GAP: f64 = 4.0 / 18.0;
@@ -62,15 +58,7 @@ impl<'a> Parser<'a> {
                 let a = self.number_arg()?;
                 let b = self.number_arg()?;
                 let u = self.unit_arg()?;
-                Ok(Exp::Group(vec![
-                    a,
-                    Exp::Space(GAP),
-                    u.clone(),
-                    text("–"),
-                    b,
-                    Exp::Space(GAP),
-                    u,
-                ]))
+                Ok(Exp::Group(vec![a, Exp::Space(GAP), u.clone(), text("–"), b, Exp::Space(GAP), u]))
             }
             _ => self.number_list(),
         }
@@ -233,10 +221,7 @@ fn number(s: &str) -> Option<Exp> {
             Some(r) => (true, r),
             None => (false, rest.strip_prefix('+').unwrap_or(rest)),
         };
-        let n = r
-            .bytes()
-            .take_while(|b| b.is_ascii_digit() || *b == b'.')
-            .count();
+        let n = r.bytes().take_while(|b| b.is_ascii_digit() || *b == b'.').count();
         if n == 0 {
             return None;
         }

@@ -80,7 +80,9 @@ pub fn find_program(name: &str) -> Option<std::path::PathBuf> {
     }
     let path = std::env::var_os("PATH")?;
     let suffix = std::env::consts::EXE_SUFFIX;
-    std::env::split_paths(&path).flat_map(|d| [d.join(name), d.join(format!("{name}{suffix}"))]).find(|p| is_executable(p))
+    std::env::split_paths(&path)
+        .flat_map(|d| [d.join(name), d.join(format!("{name}{suffix}"))])
+        .find(|p| is_executable(p))
 }
 
 /// The program and first argument that run a filter. Scripts that are not
@@ -151,11 +153,14 @@ fn reader_options_json(o: &ReaderOptions) -> String {
         ("indented-code-classes", json!(o.indented_code_classes)),
         ("abbreviations", json!(o.abbreviations)),
         ("default-image-extension", json!(o.default_image_extension)),
-        ("track-changes", json!(match o.track_changes {
-            TrackChanges::Accept => "accept-changes",
-            TrackChanges::Reject => "reject-changes",
-            TrackChanges::All => "all-changes",
-        })),
+        (
+            "track-changes",
+            json!(match o.track_changes {
+                TrackChanges::Accept => "accept-changes",
+                TrackChanges::Reject => "reject-changes",
+                TrackChanges::All => "all-changes",
+            }),
+        ),
         ("strip-comments", json!(o.strip_comments)),
         ("typst-inputs", json!(o.typst_inputs)),
     ];

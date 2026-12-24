@@ -54,11 +54,15 @@ impl Writer<'_> {
                     out += self.word(s, v.get(i + 1), line_start);
                 }
                 Inline::LineBreak if self.in_heading && self.variant != Variant::Commonmark => {
-                    out += if self.escape_spaces && self.variant == Variant::Markdown { literal("\\ ") } else { space() };
+                    out +=
+                        if self.escape_spaces && self.variant == Variant::Markdown { literal("\\ ") } else { space() };
                 }
                 Inline::Space | Inline::SoftBreak => {
                     let before_marker = matches!(&v[i + 1..], [word, next, ..] if is_space(next) && self.single_word(word).is_some_and(|s| self.starts_block(s)));
-                    out += if matches!(inline, Inline::SoftBreak) && self.opts.wrap == WrapOption::Preserve && !self.in_heading {
+                    out += if matches!(inline, Inline::SoftBreak)
+                        && self.opts.wrap == WrapOption::Preserve
+                        && !self.in_heading
+                    {
                         cr()
                     } else if self.escape_spaces && self.variant == Variant::Markdown {
                         literal("\\ ")
@@ -137,7 +141,9 @@ impl Writer<'_> {
 
     pub fn inline(&mut self, i: &Inline) -> Result<Doc> {
         Ok(match i {
-            Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::Link(..) => self.inlines(std::slice::from_ref(i))?,
+            Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::Link(..) => {
+                self.inlines(std::slice::from_ref(i))?
+            }
             Inline::Emph(v) => match v.as_slice() {
                 [Inline::Emph(v)] => self.inlines(v)?,
                 _ => self.emphasis("*", v)?,
@@ -211,7 +217,11 @@ impl Writer<'_> {
             Inline::RawInline(format, s) => self.raw_inline(format, s),
             Inline::Image(attr, alt, target) => self.image(attr, alt, target)?,
             Inline::Note(blocks) => {
-                self.notes.push(Rc::new(Note { blocks: blocks.clone(), uppercase: self.uppercase, in_heading: self.in_heading }));
+                self.notes.push(Rc::new(Note {
+                    blocks: blocks.clone(),
+                    uppercase: self.uppercase,
+                    in_heading: self.in_heading,
+                }));
                 let n = self.notes_written + self.notes.len();
                 literal(&self.note_marker(n))
             }
@@ -267,7 +277,14 @@ impl Writer<'_> {
 
     /// A superscript or subscript. Plain text uses the characters given by
     /// `convert` where possible.
-    fn script(&mut self, v: &[Inline], ext: panoxide_core::Extension, mark: &str, tag: &str, convert: fn(char) -> Option<char>) -> Result<Doc> {
+    fn script(
+        &mut self,
+        v: &[Inline],
+        ext: panoxide_core::Extension,
+        mark: &str,
+        tag: &str,
+        convert: fn(char) -> Option<char>,
+    ) -> Result<Doc> {
         let native = self.has(ext) || self.variant == Variant::Markua;
         let html = !native && self.raw_html();
         let before = self.escape_spaces;
@@ -282,7 +299,8 @@ impl Writer<'_> {
         } else {
             let text = contents.render(None);
             // Only unformatted subscripts get the right digits.
-            let simple = |i: &Inline| matches!(i, Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::Span(..));
+            let simple =
+                |i: &Inline| matches!(i, Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::Span(..));
             let convert = if v.iter().all(simple) && !self.opts.ascii { convert } else { superscript };
             match text.chars().map(convert).collect::<Option<String>>() {
                 Some(s) => Doc::from(s),
@@ -414,7 +432,13 @@ impl Writer<'_> {
     fn link(&mut self, attr: &Attr, text: &[Inline], target: &Target, next: &[Inline]) -> Result<Doc> {
         if self.variant != Variant::Markua && is_plain_link(attr) {
             if let Some(address) = bare_address(text, target) {
-                return if self.plain() && !self.opts.ascii { self.inlines(text) } else if self.plain() { Ok(literal(address)) } else { Ok(literal(&format!("<{address}>"))) };
+                return if self.plain() && !self.opts.ascii {
+                    self.inlines(text)
+                } else if self.plain() {
+                    Ok(literal(address))
+                } else {
+                    Ok(literal(&format!("<{address}>")))
+                };
             }
         }
         if let Some(link) = self.wikilink(attr, text, target) {
@@ -492,7 +516,9 @@ impl Writer<'_> {
 
     fn markua_link(&self, contents: Doc, attr: &Attr, Target(url, title): &Target) -> Doc {
         let extra = if title.is_empty() { Vec::new() } else { vec![("title", literal(title))] };
-        inside("[", "]", contents) + literal(&format!("({url})")) + markua_attributes(&self.opts.identifier_prefix, attr, extra)
+        inside("[", "]", contents)
+            + literal(&format!("({url})"))
+            + markua_attributes(&self.opts.identifier_prefix, attr, extra)
     }
 
     pub fn image(&mut self, attr: &Attr, alt: &[Inline], target: &Target) -> Result<Doc> {
@@ -523,7 +549,11 @@ impl Writer<'_> {
             let width = (self.opts.wrap == WrapOption::Auto).then_some(self.opts.columns);
             let mut extra = vec![("alt", literal(&second.render(width))), ("title", literal(&target.1))];
             extra.retain(|(_, v)| !v.is_empty());
-            return Ok(cr() + markua_attributes(&self.opts.identifier_prefix, attr, extra) + cr() + literal(&format!("![]({})", target.0)) + cr());
+            return Ok(cr()
+                + markua_attributes(&self.opts.identifier_prefix, attr, extra)
+                + cr()
+                + literal(&format!("![]({})", target.0))
+                + cr());
         }
         Ok(literal("!") + self.link_to(contents, attr, target, self.full_references)?)
     }
@@ -531,7 +561,9 @@ impl Writer<'_> {
     fn span(&mut self, attr: &Attr, v: &[Inline]) -> Result<Doc> {
         let Attr(id, classes, kvs) = attr;
         if self.variant == Variant::Markua {
-            return Ok(inside("`", "`", self.inlines(v)?) + markua_attributes(&self.opts.identifier_prefix, attr, Vec::new()));
+            return Ok(
+                inside("`", "`", self.inlines(v)?) + markua_attributes(&self.opts.identifier_prefix, attr, Vec::new())
+            );
         }
         if classes.first().is_some_and(|c| c == "emoji") {
             if let (true, Some((_, name))) = (self.has(EMOJI), kvs.iter().find(|(k, _)| k == "data-emoji")) {

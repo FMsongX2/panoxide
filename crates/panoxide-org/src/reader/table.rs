@@ -8,13 +8,7 @@ use panoxide_core::{builder, gridtable};
 
 impl Reader<'_> {
     /// The table at line `i`; nothing if tables are not exported.
-    pub(super) fn table(
-        &mut self,
-        src: &Source,
-        i: usize,
-        end: usize,
-        a: &Attributes,
-    ) -> (Option<Block>, usize) {
+    pub(super) fn table(&mut self, src: &Source, i: usize, end: usize, a: &Attributes) -> (Option<Block>, usize) {
         let mut alignments = Vec::new();
         let mut head = Vec::new();
         let mut ruled = false;
@@ -42,12 +36,7 @@ impl Reader<'_> {
         if !self.settings.tables {
             return (None, next);
         }
-        let columns = head
-            .iter()
-            .chain(&rows)
-            .map(|r| r.1.len())
-            .next()
-            .unwrap_or(0);
+        let columns = head.iter().chain(&rows).map(|r| r.1.len()).next().unwrap_or(0);
         alignments.resize(columns, (Alignment::AlignDefault, None));
         let widths = alignments.iter().any(|a| a.1.is_some());
         let total: usize = alignments.iter().map(|a| a.1.unwrap_or(1)).sum();
@@ -81,25 +70,12 @@ impl Reader<'_> {
         };
         let from = src.offset(i) + indent(src.lines[i]) + 1;
         let (cells, reached) = self.table_cells(&src.text[..src.offset(end)], from);
-        let cells = cells
-            .into_iter()
-            .map(|c| builder::simple_cell(plain(c)))
-            .collect();
+        let cells = cells.into_iter().map(|c| builder::simple_cell(plain(c))).collect();
         (Row(Attr::empty(), cells), src.line_at(reached, i) + 1)
     }
 
-    pub(super) fn grid_table(
-        &mut self,
-        src: &Source,
-        i: usize,
-        end: usize,
-        a: &Attributes,
-    ) -> Parsed {
-        let lines: Vec<&str> = src.lines[i..end]
-            .iter()
-            .take_while(|l| !is_blank(l))
-            .copied()
-            .collect();
+    pub(super) fn grid_table(&mut self, src: &Source, i: usize, end: usize, a: &Attributes) -> Parsed {
+        let lines: Vec<&str> = src.lines[i..end].iter().take_while(|l| !is_blank(l)).copied().collect();
         let (table, n) = gridtable::parse(&lines)?;
         let specs = table.col_specs(self.columns);
         let (head_rows, foot_start) = (table.head_rows, table.foot_start);
@@ -111,22 +87,12 @@ impl Reader<'_> {
                 let blocks = self.blocks_of(&cell_text(&c.lines), Context::Normal);
                 simple &= matches!(blocks.as_slice(), [] | [Block::Para(_) | Block::Plain(_)]);
                 let (rows, columns) = (c.row_span as i64, c.col_span as i64);
-                cells.push(Cell(
-                    Attr::empty(),
-                    Alignment::AlignDefault,
-                    rows,
-                    columns,
-                    blocks,
-                ));
+                cells.push(Cell(Attr::empty(), Alignment::AlignDefault, rows, columns, blocks));
             }
             rows.push(Row(Attr::empty(), cells));
         }
         if simple {
-            for block in rows
-                .iter_mut()
-                .flat_map(|r| &mut r.1)
-                .flat_map(|c| &mut c.4)
-            {
+            for block in rows.iter_mut().flat_map(|r| &mut r.1).flat_map(|c| &mut c.4) {
                 if let Block::Para(content) = block {
                     *block = Block::Plain(std::mem::take(content));
                 }
@@ -153,9 +119,7 @@ impl Reader<'_> {
 /// The text of a cell without the space before each line.
 fn cell_text(lines: &[&str]) -> String {
     let mut out = String::new();
-    let spaced = lines
-        .iter()
-        .all(|l| l.trim_end().is_empty() || l.starts_with(' '));
+    let spaced = lines.iter().all(|l| l.trim_end().is_empty() || l.starts_with(' '));
     for line in lines {
         out.push_str(line[usize::from(spaced).min(line.len())..].trim_end());
         out.push('\n');
@@ -178,9 +142,7 @@ fn alignment_row(line: &str) -> Option<Vec<(Alignment, Option<usize>)>> {
             };
             match width {
                 "" => Some((alignment, None)),
-                w if w.bytes().all(|b| b.is_ascii_digit()) => {
-                    Some((alignment, Some(w.parse().ok()?)))
-                }
+                w if w.bytes().all(|b| b.is_ascii_digit()) => Some((alignment, Some(w.parse().ok()?))),
                 _ => None,
             }
         })

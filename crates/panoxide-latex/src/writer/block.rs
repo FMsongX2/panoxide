@@ -58,11 +58,15 @@ impl Writer<'_> {
                     let breaks = l.iter().rev().take_while(|i| in_cell && **i == Inline::LineBreak).count();
                     l[..l.len() - breaks].to_vec()
                 };
-                let v: Vec<Inline> = lines.iter().map(line).reduce(|mut a, b| {
-                    a.push(Inline::LineBreak);
-                    a.extend(b);
-                    a
-                }).unwrap_or_default();
+                let v: Vec<Inline> = lines
+                    .iter()
+                    .map(line)
+                    .reduce(|mut a, b| {
+                        a.push(Inline::LineBreak);
+                        a.extend(b);
+                        a
+                    })
+                    .unwrap_or_default();
                 let cell = if in_cell { CellMode::None } else { self.cell };
                 with!(self.cell = cell, self.paragraph(&v))
             }
@@ -306,11 +310,7 @@ impl Writer<'_> {
         let saved = std::mem::replace(&mut self.in_heading, true);
         self.empty_line = true;
         let title = self.inlines(v);
-        let plain = if self.cell == CellMode::Simple {
-            stringify(&without_line_breaks(v))
-        } else {
-            stringify(v)
-        };
+        let plain = if self.cell == CellMode::Simple { stringify(&without_line_breaks(v)) } else { stringify(v) };
         let plain = self.escaper.escape(escape::Context::Text, &plain);
         let contents = if title.render(None) == plain {
             title
@@ -334,10 +334,13 @@ impl Writer<'_> {
             doc += literal(&format!("\\label{{{}}}", label(id)));
         }
         if unnumbered && !has("unlisted") {
-            let short: Vec<Inline> = short.into_iter().map(|i| match i {
-                Inline::Link(_, v, _) => Inline::Span(Attr::empty(), v),
-                i => i,
-            }).collect();
+            let short: Vec<Inline> = short
+                .into_iter()
+                .map(|i| match i {
+                    Inline::Link(_, v, _) => Inline::Span(Attr::empty(), v),
+                    i => i,
+                })
+                .collect();
             doc += cr() + literal(&format!("\\addcontentsline{{toc}}{{{command}}}")) + braces(self.inlines(&short));
         }
         self.in_heading = saved;
@@ -391,12 +394,9 @@ impl Writer<'_> {
             self.features.subfigure |= self.in_figure;
             return cr() + contents;
         }
-        let placement = attr.2.iter().find(|(k, _)| k == "latex-placement").map(|(_, v)| format!("[{v}]")).unwrap_or_default();
-        cr() + vcat([
-            literal(&format!("\\begin{{figure}}{placement}")),
-            contents,
-            literal("\\end{figure}"),
-        ])
+        let placement =
+            attr.2.iter().find(|(k, _)| k == "latex-placement").map(|(_, v)| format!("[{v}]")).unwrap_or_default();
+        cr() + vcat([literal(&format!("\\begin{{figure}}{placement}")), contents, literal("\\end{figure}")])
     }
 
     fn figure_contents(&mut self, attr: &Attr, caption: &Caption, bs: &[Block]) -> Doc {
@@ -428,20 +428,23 @@ impl Writer<'_> {
     /// Several figures or other blocks side by side.
     fn subfigures(&mut self, bs: &[Block]) -> Doc {
         let width = inline::decimal(0.9 / bs.len() as f64);
-        let parts: Vec<Doc> = bs.iter().map(|b| {
-            let (env, contents) = match b {
-                Block::Figure(attr, caption, bs) => {
-                    self.features.subfigure = true;
-                    ("subfigure", self.figure_contents(attr, caption, bs))
-                }
-                b => ("minipage", self.bare_block(b)),
-            };
-            vcat([
-                literal(&format!("\\begin{{{env}}}[t]{{{width}\\linewidth}}")),
-                contents,
-                literal(&format!("\\end{{{env}}}")),
-            ])
-        }).collect();
+        let parts: Vec<Doc> = bs
+            .iter()
+            .map(|b| {
+                let (env, contents) = match b {
+                    Block::Figure(attr, caption, bs) => {
+                        self.features.subfigure = true;
+                        ("subfigure", self.figure_contents(attr, caption, bs))
+                    }
+                    b => ("minipage", self.bare_block(b)),
+                };
+                vcat([
+                    literal(&format!("\\begin{{{env}}}[t]{{{width}\\linewidth}}")),
+                    contents,
+                    literal(&format!("\\end{{{env}}}")),
+                ])
+            })
+            .collect();
         let mut lines = Vec::new();
         for (i, p) in parts.into_iter().enumerate() {
             if i > 0 {

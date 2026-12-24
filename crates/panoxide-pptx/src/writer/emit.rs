@@ -12,7 +12,8 @@ use std::collections::HashMap;
 use std::fmt::Write;
 
 /// Around shapes with formulas.
-const MATH_START: &str = "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\">\
+const MATH_START: &str =
+    "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\">\
     <mc:Choice xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\" Requires=\"a14\">";
 const MATH_END: &str = "</mc:Choice></mc:AlternateContent>";
 
@@ -578,11 +579,8 @@ impl<'a> Emitter<'a> {
         let (w, h) = if inner.w / inner.h < ratio { (inner.w, inner.w / ratio) } else { (inner.h * ratio, inner.h) };
         let place = Area { x: inner.x + (inner.w - w) / 2.0, y: inner.y + (inner.h - h) / 2.0, w, h };
         let description = if p.title.is_empty() { p.src.clone() } else { format!("{}\n\n{}", p.title, p.src) };
-        let _ = write!(
-            out,
-            "<p:pic><p:nvPicPr><p:cNvPr descr=\"{}\" id=\"0\" name=\"Picture 1\"",
-            escape(&description)
-        );
+        let _ =
+            write!(out, "<p:pic><p:nvPicPr><p:cNvPr descr=\"{}\" id=\"0\" name=\"Picture 1\"", escape(&description));
         match self.link(p.link.as_ref())? {
             Some((id, slide)) => {
                 out.push('>');
@@ -782,8 +780,8 @@ impl<'a> Emitter<'a> {
 
     fn notes(&mut self, index: usize, paras: &[Paragraph]) -> Result<String> {
         let number_id = self.reference.notes_number_id.as_deref();
-        let number_id = number_id
-            .ok_or_else(|| Error::Other(63, "No field id for slide numbers in notesMaster.xml".into()))?;
+        let number_id =
+            number_id.ok_or_else(|| Error::Other(63, "No field id for slide numbers in notesMaster.xml".into()))?;
         let mut out = format!(
             "{DECL}<p:notes {NAMESPACES}><p:cSld><p:spTree>{GROUP}<p:sp><p:nvSpPr>\
              <p:cNvPr id=\"2\" name=\"Slide Image Placeholder 1\" /><p:cNvSpPr>\

@@ -54,9 +54,7 @@ fn fix_control(c: char) -> char {
 /// newlines hard line breaks.
 pub fn parse(s: &str, markup: TextMarkup, quotes: QuoteContext, pre: bool) -> Vec<Inline> {
     let last_close = |q: char, any: bool| {
-        s.char_indices()
-            .rfind(|&(i, c)| c == q && (any || !s[i + 1..].starts_with(is_alnum)))
-            .map_or(0, |(i, _)| i + 1)
+        s.char_indices().rfind(|&(i, c)| c == q && (any || !s[i + 1..].starts_with(is_alnum))).map_or(0, |(i, _)| i + 1)
     };
     let mut p = Text {
         s,
@@ -146,16 +144,24 @@ impl<'a> Text<'a> {
             '"' | '\'' => {
                 let double = c == '"';
                 let own = if double { QuoteContext::Double } else { QuoteContext::Single };
-                let can_open = self.quotes != own
-                    && !after_str
-                    && rest[1..].chars().next().is_some_and(|c| !SPACES.contains(&c));
+                let can_open =
+                    self.quotes != own && !after_str && rest[1..].chars().next().is_some_and(|c| !SPACES.contains(&c));
                 if can_open {
                     if let Some(content) = self.quoted(own) {
                         let kind = if double { QuoteType::DoubleQuote } else { QuoteType::SingleQuote };
                         return Some(Inline::Quoted(kind, content));
                     }
                 }
-                (1, if !double { "’" } else if can_open { "“" } else { "”" })
+                (
+                    1,
+                    if !double {
+                        "’"
+                    } else if can_open {
+                        "“"
+                    } else {
+                        "”"
+                    },
+                )
             }
             _ => return None,
         };
@@ -344,7 +350,16 @@ fn delimited(s: &str, close: &str) -> Option<usize> {
 }
 
 const MATH_ENVIRONMENTS: &[&str] = &[
-    "align", "alignat", "displaymath", "dmath", "eqnarray", "equation", "flalign", "gather", "math", "multline",
+    "align",
+    "alignat",
+    "displaymath",
+    "dmath",
+    "eqnarray",
+    "equation",
+    "flalign",
+    "gather",
+    "math",
+    "multline",
     "subequations",
 ];
 

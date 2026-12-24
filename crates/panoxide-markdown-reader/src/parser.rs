@@ -33,7 +33,7 @@ pub struct Parser<'s, 'p, 'o> {
     /// Character, length and position of a code fence without a closing one.
     pub unclosed_fence: Option<(u8, usize, usize)>,
     /// By length of backtick runs, where a search for the closing one failed.
-    pub no_code_end: HashMap<usize, usize>,
+    pub no_code_end: HashMap<usize, std::ops::Range<usize>>,
     /// Positions of delimiters that turned out to have no partner.
     pub unclosed: HashSet<usize>,
     /// Range of the MultiMarkdown label of the heading being parsed.
@@ -227,7 +227,7 @@ impl<'s, 'p, 'o> Parser<'s, 'p, 'o> {
 /// The line starting at `pos`, without its newline.
 pub fn line_at(src: &str, pos: usize) -> &str {
     let rest = &src[pos..];
-    match memchr(b'\n', rest.as_bytes()) {
+    match rest.find('\n') {
         Some(n) => &rest[..n],
         None => rest,
     }
@@ -235,6 +235,11 @@ pub fn line_at(src: &str, pos: usize) -> &str {
 
 pub fn memchr(b: u8, s: &[u8]) -> Option<usize> {
     s.iter().position(|c| *c == b)
+}
+
+/// Whether the line starting at `pos` is blank.
+pub fn blank_at(src: &str, pos: usize) -> bool {
+    !src.as_bytes()[pos.min(src.len())..].iter().take_while(|c| **c != b'\n').any(|c| !matches!(c, b' ' | b'\t'))
 }
 
 pub fn is_blank(l: &str) -> bool {

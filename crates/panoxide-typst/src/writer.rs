@@ -31,15 +31,14 @@ struct Writer<'a> {
 }
 
 pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output> {
-    let mut w = Writer { opts, env, smart: opts.has(ext::SMART), in_term: false, bibliography: None, highlighted: false };
+    let mut w =
+        Writer { opts, env, smart: opts.has(ext::SMART), in_term: false, bibliography: None, highlighted: false };
     let mut context = Context::new();
     if opts.standalone() {
         let cell = std::cell::RefCell::new(&mut w);
-        context = meta_context(
-            &doc.meta,
-            &mut |bs| cell.borrow_mut().blocks(bs),
-            &mut |is| Ok(cell.borrow_mut().inlines(is)?.chomp()),
-        )?;
+        context = meta_context(&doc.meta, &mut |bs| cell.borrow_mut().blocks(bs), &mut |is| {
+            Ok(cell.borrow_mut().inlines(is)?.chomp())
+        })?;
     }
     let body = w.blocks(&doc.blocks)?;
     if opts.standalone() {
@@ -246,7 +245,8 @@ impl Writer<'_> {
                 } else {
                     literal("#block(") + list(&p.element) + ")["
                 };
-                let set_text = if p.text.is_empty() { Doc::Empty } else { literal("#set text(") + list(&p.text) + ");" };
+                let set_text =
+                    if p.text.is_empty() { Doc::Empty } else { literal("#set text(") + list(&p.text) + ");" };
                 let label = text::label(self.id(attr));
                 let end = if label.is_empty() { literal("]") } else { literal("]") + space() + label };
                 start + cr() + set_text.above(self.blocks(body)?) + cr() + end
@@ -471,7 +471,8 @@ impl Writer<'_> {
 
     /// A call of `image`, without a hash.
     fn image(&mut self, attr: &Attr, alt: &[Inline], Target(src, _): &Target) -> Doc {
-        let source = if src.starts_with("data:") { self.bytes(src) } else { text::string(&resource::percent_decode(src)) };
+        let source =
+            if src.starts_with("data:") { self.bytes(src) } else { text::string(&resource::percent_decode(src)) };
         let mut out = format!("image({source}");
         for name in ["height", "width"] {
             let size = Dimension::from_attr(attr, name).map(|d| match d {

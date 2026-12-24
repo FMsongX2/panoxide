@@ -21,7 +21,11 @@ pub fn now() -> i64 {
 /// Seconds since 1970: `SOURCE_DATE_EPOCH` if set to a number, otherwise the current time.
 pub fn timestamp() -> i64 {
     let fixed = || std::env::var("SOURCE_DATE_EPOCH").ok()?.trim().parse().ok();
-    if FROZEN.get().is_some() { now() } else { fixed().unwrap_or_else(now) }
+    if FROZEN.get().is_some() {
+        now()
+    } else {
+        fixed().unwrap_or_else(now)
+    }
 }
 
 /// Year, month and day in the local time zone.
@@ -68,7 +72,17 @@ pub fn iso8601(t: i64) -> String {
 }
 
 const MONTHS: [&str; 12] = [
-    "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
     "december",
 ];
 
@@ -131,8 +145,15 @@ mod tests {
     #[test]
     fn date_notations() {
         let known = [
-            "2020-01-05", "01/05/2020", "01/05/20", "20200105", "January 5, 2020", "JANUARY  05, 2020", "jan. 5, 2020",
-            "5 January 2020", "05 Jan 2020",
+            "2020-01-05",
+            "01/05/2020",
+            "01/05/20",
+            "20200105",
+            "January 5, 2020",
+            "JANUARY  05, 2020",
+            "jan. 5, 2020",
+            "5 January 2020",
+            "05 Jan 2020",
         ];
         for s in known {
             assert_eq!(super::normalize_date(s).as_deref(), Some("2020-01-05"), "{s}");
@@ -141,8 +162,20 @@ mod tests {
         assert_eq!(super::normalize_date("201902").as_deref(), Some("2019-02-01"));
         assert_eq!(super::normalize_date("01/05/69").as_deref(), Some("1969-01-05"));
         let unknown = [
-            "", "Jan 5, 2020", "5 Jan 2020", "January 5 2020", "2019-02-29", "2020-1-5", "1/5/2020", "13/05/2020",
-            "1600", "1500-01-01", "20201", "2020-01-05T10:00:00Z", "May 2020", "01/05/202",
+            "",
+            "Jan 5, 2020",
+            "5 Jan 2020",
+            "January 5 2020",
+            "2019-02-29",
+            "2020-1-5",
+            "1/5/2020",
+            "13/05/2020",
+            "1600",
+            "1500-01-01",
+            "20201",
+            "2020-01-05T10:00:00Z",
+            "May 2020",
+            "01/05/202",
         ];
         for s in unknown {
             assert_eq!(super::normalize_date(s), None, "{s}");

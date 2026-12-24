@@ -56,10 +56,7 @@ pub struct Quotes {
 
 impl Default for Quotes {
     fn default() -> Self {
-        Quotes {
-            outer: ("\u{201C}".into(), "\u{201D}".into()),
-            inner: ("\u{2018}".into(), "\u{2019}".into()),
-        }
+        Quotes { outer: ("\u{201C}".into(), "\u{201D}".into()), inner: ("\u{2018}".into(), "\u{2019}".into()) }
     }
 }
 

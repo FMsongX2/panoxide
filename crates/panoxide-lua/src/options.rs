@@ -15,8 +15,8 @@ use std::sync::LazyLock;
 
 /// Abbreviations known to pandoc's `smart` readers by default.
 pub const DEFAULT_ABBREVIATIONS: &[&str] = &[
-    "Capt.", "Dr.", "Gen.", "Gov.", "Hon.", "M.A.", "M.D.", "Mr.", "Mrs.", "Ms.", "Ph.D.", "Pres.", "Prof.",
-    "Rep.", "Rev.", "Sen.", "Sgt.", "St.", "cf.", "ch.", "cp.", "e.g.", "i.e.", "p.", "pp.", "sec.", "vol.", "vs.",
+    "Capt.", "Dr.", "Gen.", "Gov.", "Hon.", "M.A.", "M.D.", "Mr.", "Mrs.", "Ms.", "Ph.D.", "Pres.", "Prof.", "Rep.",
+    "Rev.", "Sen.", "Sgt.", "St.", "cf.", "ch.", "cp.", "e.g.", "i.e.", "p.", "pp.", "sec.", "vol.", "vs.",
 ];
 
 /// Names of enabled extensions.
@@ -140,27 +140,41 @@ impl UserData for ReaderOpts {
                     l.push_str(&show_reader_options(&o));
                     Ok(1)
                 })
-                .prop("abbreviations", g("abbreviations"), setter!(l, i, o => {
-                    let kv = force(retrieving("Set", peek_pairs(l, i, peek_text, peek_bool)))?;
-                    o.opts.abbreviations = kv.into_iter().filter(|x| x.1).map(|x| x.0).collect();
-                }))
+                .prop(
+                    "abbreviations",
+                    g("abbreviations"),
+                    setter!(l, i, o => {
+                        let kv = force(retrieving("Set", peek_pairs(l, i, peek_text, peek_bool)))?;
+                        o.opts.abbreviations = kv.into_iter().filter(|x| x.1).map(|x| x.0).collect();
+                    }),
+                )
                 .prop("columns", g("columns"), setter!(l, i, o => o.opts.columns = peek_natural(l, i)?))
-                .prop("default_image_extension", g("default_image_extension"),
-                    setter!(l, i, o => o.opts.default_image_extension = force(peek_text(l, i))?))
+                .prop(
+                    "default_image_extension",
+                    g("default_image_extension"),
+                    setter!(l, i, o => o.opts.default_image_extension = force(peek_text(l, i))?),
+                )
                 .prop("extensions", g("extensions"), setter!(l, i, o => o.extensions = peek_extension_names(l, i)?))
-                .prop("indented_code_classes", g("indented_code_classes"),
-                    setter!(l, i, o => o.opts.indented_code_classes = peek_strings(l, i)?))
+                .prop(
+                    "indented_code_classes",
+                    g("indented_code_classes"),
+                    setter!(l, i, o => o.opts.indented_code_classes = peek_strings(l, i)?),
+                )
                 .prop("standalone", g("standalone"), setter!(l, i, o => o.opts.standalone = l.to_bool(i)))
                 .prop("strip_comments", g("strip_comments"), setter!(l, i, o => o.opts.strip_comments = l.to_bool(i)))
                 .prop("tab_stop", g("tab_stop"), setter!(l, i, o => o.opts.tab_stop = peek_natural(l, i)?))
-                .prop("track_changes", g("track_changes"), setter!(l, i, o => {
-                    o.opts.track_changes = match force(peek_text(l, i))?.as_str() {
-                        "accept" | "accept-changes" | "AcceptChanges" => TrackChanges::Accept,
-                        "reject" | "reject-changes" | "RejectChanges" => TrackChanges::Reject,
-                        "all" | "all-changes" | "AllChanges" => TrackChanges::All,
-                        _ => return Err(LuaError::msg("all choices failed")),
-                    }
-                }))
+                .prop(
+                    "track_changes",
+                    g("track_changes"),
+                    setter!(l, i, o => {
+                        o.opts.track_changes = match force(peek_text(l, i))?.as_str() {
+                            "accept" | "accept-changes" | "AcceptChanges" => TrackChanges::Accept,
+                            "reject" | "reject-changes" | "RejectChanges" => TrackChanges::Reject,
+                            "all" | "all-changes" | "AllChanges" => TrackChanges::All,
+                            _ => return Err(LuaError::msg("all choices failed")),
+                        }
+                    }),
+                )
         });
         &T
     }
@@ -181,8 +195,15 @@ impl UserData for FixedReaderOpts {
                     // pandoc's metamethod only accepts the modifiable type.
                     Args::new(l, "").req(1, "opts", peek_ud::<ReaderOpts>).map(|_| 0)
                 }),
-                "abbreviations", "columns", "default_image_extension", "extensions", "indented_code_classes",
-                "standalone", "strip_comments", "tab_stop", "track_changes"
+                "abbreviations",
+                "columns",
+                "default_image_extension",
+                "extensions",
+                "indented_code_classes",
+                "standalone",
+                "strip_comments",
+                "tab_stop",
+                "track_changes"
             )
         });
         &T
@@ -400,9 +421,8 @@ macro_rules! number {
 impl UserData for WriterOpts {
     fn ty() -> &'static UdType<WriterOpts> {
         static T: LazyLock<UdType<WriterOpts>> = LazyLock::new(|| {
-            let t = UdType::<WriterOpts>::new(c"WriterOptions").op("__tostring", |_| {
-                Err(LuaError::Pandoc(Error::not_implemented("printing WriterOptions")))
-            });
+            let t = UdType::<WriterOpts>::new(c"WriterOptions")
+                .op("__tostring", |_| Err(LuaError::Pandoc(Error::not_implemented("printing WriterOptions"))));
             let t = flag!(t,
                 "epub_title_page" => epub_title_page,
                 "html_q_tags" => html_q_tags,
@@ -426,13 +446,24 @@ impl UserData for WriterOpts {
                 "tab_stop" => tab_stop,
                 "toc_depth" => toc_depth,
             );
-            t.prop("chunk_template", |l, o| push_s(l, &o.opts.chunk_template),
-                    setter!(l, i, o => o.opts.chunk_template = force(peek_text(l, i))?))
-                .prop("cite_method", |l, o| push_s(l, match o.opts.cite_method {
-                    CiteMethod::Citeproc => "citeproc",
-                    CiteMethod::Natbib => "natbib",
-                    CiteMethod::Biblatex => "biblatex",
-                }), setter!(l, i, o => {
+            t.prop(
+                "chunk_template",
+                |l, o| push_s(l, &o.opts.chunk_template),
+                setter!(l, i, o => o.opts.chunk_template = force(peek_text(l, i))?),
+            )
+            .prop(
+                "cite_method",
+                |l, o| {
+                    push_s(
+                        l,
+                        match o.opts.cite_method {
+                            CiteMethod::Citeproc => "citeproc",
+                            CiteMethod::Natbib => "natbib",
+                            CiteMethod::Biblatex => "biblatex",
+                        },
+                    )
+                },
+                setter!(l, i, o => {
                     let s = force(peek_text(l, i))?;
                     o.opts.cite_method = match s.as_str() {
                         "citeproc" => CiteMethod::Citeproc,
@@ -440,38 +471,69 @@ impl UserData for WriterOpts {
                         "biblatex" => CiteMethod::Biblatex,
                         _ => return undecodable("citation method:", &s),
                     }
-                }))
-                .prop("email_obfuscation", |l, o| push_s(l, match o.opts.email_obfuscation {
-                    ObfuscationMethod::None => "none",
-                    ObfuscationMethod::References => "references",
-                    ObfuscationMethod::JavaScript => "javascript",
-                }), setter!(l, i, o => o.opts.email_obfuscation = peek_choice(l, i, "obfuscation method", &[
+                }),
+            )
+            .prop(
+                "email_obfuscation",
+                |l, o| {
+                    push_s(
+                        l,
+                        match o.opts.email_obfuscation {
+                            ObfuscationMethod::None => "none",
+                            ObfuscationMethod::References => "references",
+                            ObfuscationMethod::JavaScript => "javascript",
+                        },
+                    )
+                },
+                setter!(l, i, o => o.opts.email_obfuscation = peek_choice(l, i, "obfuscation method", &[
                     ("none", ObfuscationMethod::None),
                     ("references", ObfuscationMethod::References),
                     ("javascript", ObfuscationMethod::JavaScript),
-                ])?))
-                .prop("epub_fonts", |l, o| push_strings(l, &o.opts.epub_fonts),
-                    setter!(l, i, o => o.opts.epub_fonts = peek_strings(l, i)?))
-                .prop("epub_metadata", |l, o| push_opt_str(l, &o.opts.epub_metadata),
-                    setter!(l, i, o => o.opts.epub_metadata = peek_opt_text(l, i)?))
-                .prop("epub_subdirectory", |l, o| push_s(l, &o.opts.epub_subdirectory),
-                    setter!(l, i, o => o.opts.epub_subdirectory = force(peek_text(l, i))?))
-                .prop("extensions", |l, o| push_strings(l, &o.extensions),
-                    setter!(l, i, o => o.extensions = peek_extension_names(l, i)?))
-                .prop("figure_caption_position", |l, o| push_s(l, caption_name(o.opts.figure_caption_position)),
-                    setter!(l, i, o => o.opts.figure_caption_position =
-                        peek_choice(l, i, "caption position", CAPTION_POSITIONS)?))
-                .prop("table_caption_position", |l, o| push_s(l, caption_name(o.opts.table_caption_position)),
-                    setter!(l, i, o => o.opts.table_caption_position =
-                        peek_choice(l, i, "caption position", CAPTION_POSITIONS)?))
-                .prop("highlight_method", |l, o| match &o.opts.highlighting {
+                ])?),
+            )
+            .prop(
+                "epub_fonts",
+                |l, o| push_strings(l, &o.opts.epub_fonts),
+                setter!(l, i, o => o.opts.epub_fonts = peek_strings(l, i)?),
+            )
+            .prop(
+                "epub_metadata",
+                |l, o| push_opt_str(l, &o.opts.epub_metadata),
+                setter!(l, i, o => o.opts.epub_metadata = peek_opt_text(l, i)?),
+            )
+            .prop(
+                "epub_subdirectory",
+                |l, o| push_s(l, &o.opts.epub_subdirectory),
+                setter!(l, i, o => o.opts.epub_subdirectory = force(peek_text(l, i))?),
+            )
+            .prop(
+                "extensions",
+                |l, o| push_strings(l, &o.extensions),
+                setter!(l, i, o => o.extensions = peek_extension_names(l, i)?),
+            )
+            .prop(
+                "figure_caption_position",
+                |l, o| push_s(l, caption_name(o.opts.figure_caption_position)),
+                setter!(l, i, o => o.opts.figure_caption_position =
+                        peek_choice(l, i, "caption position", CAPTION_POSITIONS)?),
+            )
+            .prop(
+                "table_caption_position",
+                |l, o| push_s(l, caption_name(o.opts.table_caption_position)),
+                setter!(l, i, o => o.opts.table_caption_position =
+                        peek_choice(l, i, "caption position", CAPTION_POSITIONS)?),
+            )
+            .prop(
+                "highlight_method",
+                |l, o| match &o.opts.highlighting {
                     Highlighting::None => push_s(l, "none"),
                     Highlighting::Idiomatic => push_s(l, "idiomatic"),
                     Highlighting::Style(s) if s == "pygments" => push_s(l, "default"),
                     Highlighting::Style(_) => {
                         Err(LuaError::Pandoc(Error::not_implemented("highlighting styles as Lua tables")))
                     }
-                }, setter!(l, i, o => {
+                },
+                setter!(l, i, o => {
                     let s = force(peek_text(l, i))?;
                     o.opts.highlighting = match s.as_str() {
                         "none" => Highlighting::None,
@@ -479,54 +541,92 @@ impl UserData for WriterOpts {
                         "default" => Highlighting::Style("pygments".into()),
                         _ => return Err(LuaError::msg(format!("failed to decode: Unknown highlighting method {s}"))),
                     }
-                }))
-                .prop("html_math_method", |l, o| match &o.opts.html_math_method {
+                }),
+            )
+            .prop(
+                "html_math_method",
+                |l, o| match &o.opts.html_math_method {
                     HtmlMathMethod::Plain => push_s(l, "plain"),
                     HtmlMathMethod::MathML => push_s(l, "mathml"),
                     HtmlMathMethod::GladTeX => push_s(l, "gladtex"),
                     HtmlMathMethod::WebTeX(u) => math_table(l, "webtex", u),
                     HtmlMathMethod::MathJax(u) => math_table(l, "mathjax", u),
                     HtmlMathMethod::KaTeX(u) => math_table(l, "katex", u),
-                }, setter!(l, i, o => o.opts.html_math_method = peek_math_method(l, i)?))
-                .prop("identifier_prefix", |l, o| push_s(l, &o.opts.identifier_prefix),
-                    setter!(l, i, o => o.opts.identifier_prefix = force(peek_text(l, i))?))
-                .prop("number_offset", |l, o| push_list(l, &o.opts.number_offset, |l, n| push_i(l, *n).map(|_| ()))
-                    .map(|_| 1),
-                    setter!(l, i, o => o.opts.number_offset = force(peek_list(l, i, peek_int))?))
-                .prop("reference_doc", |l, o| push_opt_str(l, &o.opts.reference_doc),
-                    setter!(l, i, o => o.opts.reference_doc = peek_opt_text(l, i)?))
-                .prop("reference_location", |l, o| push_s(l, match o.opts.reference_location {
-                    ReferenceLocation::EndOfBlock => "end-of-block",
-                    ReferenceLocation::EndOfSection => "end-of-section",
-                    ReferenceLocation::EndOfDocument => "end-of-document",
-                }), setter!(l, i, o => o.opts.reference_location = peek_choice(l, i, "reference location", &[
+                },
+                setter!(l, i, o => o.opts.html_math_method = peek_math_method(l, i)?),
+            )
+            .prop(
+                "identifier_prefix",
+                |l, o| push_s(l, &o.opts.identifier_prefix),
+                setter!(l, i, o => o.opts.identifier_prefix = force(peek_text(l, i))?),
+            )
+            .prop(
+                "number_offset",
+                |l, o| push_list(l, &o.opts.number_offset, |l, n| push_i(l, *n).map(|_| ())).map(|_| 1),
+                setter!(l, i, o => o.opts.number_offset = force(peek_list(l, i, peek_int))?),
+            )
+            .prop(
+                "reference_doc",
+                |l, o| push_opt_str(l, &o.opts.reference_doc),
+                setter!(l, i, o => o.opts.reference_doc = peek_opt_text(l, i)?),
+            )
+            .prop(
+                "reference_location",
+                |l, o| {
+                    push_s(
+                        l,
+                        match o.opts.reference_location {
+                            ReferenceLocation::EndOfBlock => "end-of-block",
+                            ReferenceLocation::EndOfSection => "end-of-section",
+                            ReferenceLocation::EndOfDocument => "end-of-document",
+                        },
+                    )
+                },
+                setter!(l, i, o => o.opts.reference_location = peek_choice(l, i, "reference location", &[
                     ("block", ReferenceLocation::EndOfBlock),
                     ("end-of-block", ReferenceLocation::EndOfBlock),
                     ("section", ReferenceLocation::EndOfSection),
                     ("end-of-section", ReferenceLocation::EndOfSection),
                     ("document", ReferenceLocation::EndOfDocument),
                     ("end-of-document", ReferenceLocation::EndOfDocument),
-                ])?))
-                .prop("slide_level", |l, o| match o.opts.slide_level {
+                ])?),
+            )
+            .prop(
+                "slide_level",
+                |l, o| match o.opts.slide_level {
                     Some(n) => push_i(l, n),
                     None => {
                         l.push_nil();
                         Ok(1)
                     }
-                }, setter!(l, i, o => o.opts.slide_level = force(optional(peek_int(l, i)))?))
-                .prop("template", |l, o| match &o.template {
+                },
+                setter!(l, i, o => o.opts.slide_level = force(optional(peek_int(l, i)))?),
+            )
+            .prop(
+                "template",
+                |l, o| match &o.template {
                     Some(t) => push_template(l, t).map(|_| 1),
                     None => {
                         l.push_nil();
                         Ok(1)
                     }
-                }, setter!(l, i, o => o.template = force(optional(peek_template(l, i)))?))
-                .prop("top_level_division", |l, o| push_s(l, match o.opts.top_level_division {
-                    TopLevelDivision::Default => "top-level-default",
-                    TopLevelDivision::Part => "top-level-part",
-                    TopLevelDivision::Chapter => "top-level-chapter",
-                    TopLevelDivision::Section => "top-level-section",
-                }), setter!(l, i, o => o.opts.top_level_division = peek_choice(l, i, "top level division", &[
+                },
+                setter!(l, i, o => o.template = force(optional(peek_template(l, i)))?),
+            )
+            .prop(
+                "top_level_division",
+                |l, o| {
+                    push_s(
+                        l,
+                        match o.opts.top_level_division {
+                            TopLevelDivision::Default => "top-level-default",
+                            TopLevelDivision::Part => "top-level-part",
+                            TopLevelDivision::Chapter => "top-level-chapter",
+                            TopLevelDivision::Section => "top-level-section",
+                        },
+                    )
+                },
+                setter!(l, i, o => o.opts.top_level_division = peek_choice(l, i, "top level division", &[
                     ("default", TopLevelDivision::Default),
                     ("top-level-default", TopLevelDivision::Default),
                     ("part", TopLevelDivision::Part),
@@ -535,26 +635,41 @@ impl UserData for WriterOpts {
                     ("top-level-chapter", TopLevelDivision::Chapter),
                     ("section", TopLevelDivision::Section),
                     ("top-level-section", TopLevelDivision::Section),
-                ])?))
-                .prop("variables", |l, o| {
-                    let c = o.opts.variables.iter().map(|(k, v)| (k.as_str(), panoxide_template::Val::from(v))).collect();
+                ])?),
+            )
+            .prop(
+                "variables",
+                |l, o| {
+                    let c =
+                        o.opts.variables.iter().map(|(k, v)| (k.as_str(), panoxide_template::Val::from(v))).collect();
                     push_context(l, &c).map(|_| 1)
-                }, setter!(l, i, o => {
+                },
+                setter!(l, i, o => {
                     let c = force(peek_context(l, i))?;
                     o.opts.variables = c.0.iter().map(|(k, v)| (k.clone(), v.to_json())).collect();
-                }))
-                .prop("wrap_text", |l, o| push_s(l, match o.opts.wrap {
-                    WrapOption::Auto => "wrap-auto",
-                    WrapOption::None => "wrap-none",
-                    WrapOption::Preserve => "wrap-preserve",
-                }), setter!(l, i, o => o.opts.wrap = peek_choice(l, i, "wrap method", &[
+                }),
+            )
+            .prop(
+                "wrap_text",
+                |l, o| {
+                    push_s(
+                        l,
+                        match o.opts.wrap {
+                            WrapOption::Auto => "wrap-auto",
+                            WrapOption::None => "wrap-none",
+                            WrapOption::Preserve => "wrap-preserve",
+                        },
+                    )
+                },
+                setter!(l, i, o => o.opts.wrap = peek_choice(l, i, "wrap method", &[
                     ("auto", WrapOption::Auto),
                     ("wrap-auto", WrapOption::Auto),
                     ("none", WrapOption::None),
                     ("wrap-none", WrapOption::None),
                     ("preserve", WrapOption::Preserve),
                     ("wrap-preserve", WrapOption::Preserve),
-                ])?))
+                ])?),
+            )
         });
         &T
     }

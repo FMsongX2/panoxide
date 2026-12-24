@@ -47,25 +47,23 @@ impl Resolver<'_, '_> {
 
     fn block(&mut self, b: &mut Block) {
         match b {
-            Block::Para(i) => {
-                match self.block_substitution(i) {
-                    Some(content) => {
-                        *b = content;
-                        if !matches!(b, Block::Para(_)) {
-                            self.block(b);
-                        }
+            Block::Para(i) => match self.block_substitution(i) {
+                Some(content) => {
+                    *b = content;
+                    if !matches!(b, Block::Para(_)) {
+                        self.block(b);
                     }
-                    None => {
-                        let whole = self.is_substitution(i);
-                        self.inlines(i);
-                        if let [Inline::Span(_, content)] = i.as_mut_slice() {
-                            if whole {
-                                *i = std::mem::take(content);
-                            }
+                }
+                None => {
+                    let whole = self.is_substitution(i);
+                    self.inlines(i);
+                    if let [Inline::Span(_, content)] = i.as_mut_slice() {
+                        if whole {
+                            *i = std::mem::take(content);
                         }
                     }
                 }
-            }
+            },
             Block::Plain(i) | Block::Header(_, _, i) => self.inlines(i),
             Block::LineBlock(lines) => lines.iter_mut().for_each(|l| self.inlines(l)),
             Block::BlockQuote(x) | Block::Div(_, x) => self.blocks(x),

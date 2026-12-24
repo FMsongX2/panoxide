@@ -28,7 +28,7 @@ pub fn run(name: &str, value: Option<&str>, o: &Opts, env: &mut Env) -> Result<b
                 panoxide_highlight::set_syntax_directory(&d.join("syntax"));
             }
             panoxide_highlight::languages().iter().map(|l| format!("{l}\n")).collect()
-        },
+        }
         "print-highlight-style" => panoxide_highlight::style_to_json(&load_style(value)?) + "\n",
         "print-default-template" => panoxide_template::default_template(value)
             .ok_or_else(|| missing(&format!("templates/default.{value}")))?
@@ -118,9 +118,7 @@ fn data_file(name: &str) -> Result<Vec<u8>> {
         ("pptx", path) => part(panoxide_pptx::default_reference_doc()?, path)?,
         ("dzslides", "template.html") => text(panoxide_html::DZSLIDES_CORE),
         ("templates", file) => panoxide_template::template_file(file).and_then(text),
-        ("translations", file) => {
-            file.strip_suffix(".yaml").and_then(translations::yaml).and_then(|t| text(&t))
-        }
+        ("translations", file) => file.strip_suffix(".yaml").and_then(translations::yaml).and_then(|t| text(&t)),
         _ => None,
     };
     found.ok_or_else(|| missing(name))
@@ -135,7 +133,9 @@ fn choices(name: &str, arg: args::Arg) -> Vec<&'static str> {
         "from" => formats(|f| f.1),
         "to" | "print-default-template" => formats(|f| f.2),
         "list-extensions" => formats(|_| true),
-        "syntax-highlighting" | "highlight-style" | "print-highlight-style" => panoxide_highlight::style_names().to_vec(),
+        "syntax-highlighting" | "highlight-style" | "print-highlight-style" => {
+            panoxide_highlight::style_names().to_vec()
+        }
         "pdf-engine" => args::PDF_ENGINES.to_vec(),
         "math-method" => vec!["plain", "mathml", "webtex", "mathjax", "katex", "gladtex"],
         "completion" => vec!["bash", "zsh", "fish"],

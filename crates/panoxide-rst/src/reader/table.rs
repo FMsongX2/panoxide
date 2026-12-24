@@ -28,9 +28,8 @@ fn compact_cells<'c>(rows: impl IntoIterator<Item = &'c mut RawRow>) {
 
 fn build(caption: Vec<Block>, specs: Vec<ColSpec>, head: Vec<RawRow>, body: Vec<RawRow>, foot: Vec<RawRow>) -> Block {
     let rows = |rows: Vec<RawRow>| -> Vec<Row> {
-        let cell = |c: RawCell| {
-            Cell(Attr::empty(), Alignment::AlignDefault, c.row_span as i64, c.col_span as i64, c.blocks)
-        };
+        let cell =
+            |c: RawCell| Cell(Attr::empty(), Alignment::AlignDefault, c.row_span as i64, c.col_span as i64, c.blocks);
         rows.into_iter().map(|r| Row(Attr::empty(), r.into_iter().map(cell).collect())).collect()
     };
     builder::table(
@@ -135,7 +134,11 @@ impl Reader<'_> {
                         .map(|(col_span, text)| {
                             let blocks = if head {
                                 let content = self.inlines(&text);
-                                if content.is_empty() { Vec::new() } else { vec![Block::Plain(content)] }
+                                if content.is_empty() {
+                                    Vec::new()
+                                } else {
+                                    vec![Block::Plain(content)]
+                                }
                             } else {
                                 self.blocks(&text.lines().collect::<Vec<_>>())
                             };

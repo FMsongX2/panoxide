@@ -44,8 +44,23 @@ fn parents(e: &Entry, by_key: &HashMap<String, usize>) -> Vec<usize> {
 }
 
 const NOT_INHERITED: &[&str] = &[
-    "crossref", "entryset", "entrysubtype", "execute", "ids", "label", "options", "presort", "related",
-    "relatedoptions", "relatedstring", "relatedtype", "shorthand", "shorthandintro", "sortkey", "xdata", "xref",
+    "crossref",
+    "entryset",
+    "entrysubtype",
+    "execute",
+    "ids",
+    "label",
+    "options",
+    "presort",
+    "related",
+    "relatedoptions",
+    "relatedstring",
+    "relatedtype",
+    "shorthand",
+    "shorthandintro",
+    "sortkey",
+    "xdata",
+    "xref",
 ];
 
 const TITLES: &[&str] = &["title", "subtitle", "titleaddon"];

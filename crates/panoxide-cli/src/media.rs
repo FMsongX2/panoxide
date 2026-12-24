@@ -49,11 +49,8 @@ pub fn extract(doc: Pandoc, target: &str, env: &mut Env) -> Result<Pandoc> {
     } else {
         target.strip_suffix('/').unwrap_or(target)
     };
-    let items: Vec<(String, String)> = env
-        .media
-        .iter()
-        .filter_map(|(k, _)| Some((k.clone(), env.media.output_path(k)?)))
-        .collect();
+    let items: Vec<(String, String)> =
+        env.media.iter().filter_map(|(k, _)| Some((k.clone(), env.media.output_path(k)?))).collect();
     if zip {
         env.info(format!("Extracting {target}..."));
         let entries = items.iter().filter_map(|(k, name)| Some((name.clone(), env.media.get(k)?.contents.clone())));

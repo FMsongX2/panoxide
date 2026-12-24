@@ -404,7 +404,10 @@ impl Parser<'_> {
         let plain = matches!(&t, Template::Interpolate(v) if v.pipes.is_empty());
         self.skip_blanks();
         if !self.close(closer) {
-            let expected = format!("expecting \".\", \"/\", \"(\", \":\", \"[\" or \"{}\"", if closer == Closer::Brace { '}' } else { '$' });
+            let expected = format!(
+                "expecting \".\", \"/\", \"(\", \":\", \"[\" or \"{}\"",
+                if closer == Closer::Brace { '}' } else { '$' }
+            );
             return Err(self.error(plain.then_some(expected)));
         }
         Ok(Some(self.handle_nesting(false, begin, t)))

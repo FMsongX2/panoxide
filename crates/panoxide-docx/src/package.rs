@@ -51,7 +51,8 @@ impl Archive {
         let stamp = u16::try_from(year)
             .ok()
             .and_then(|y| {
-                zip::DateTime::from_date_and_time(y, month as u8, day as u8, hour as u8, minute as u8, second as u8).ok()
+                zip::DateTime::from_date_and_time(y, month as u8, day as u8, hour as u8, minute as u8, second as u8)
+                    .ok()
             })
             .unwrap_or_default();
         let options = SimpleFileOptions::default().last_modified_time(stamp);

@@ -153,8 +153,7 @@ fn collapse_group<O: CiteprocOutput>(
     let same_suffixes = ws == nameless;
     let year_only = collapse == Collapsing::Year;
     let after = after.clone().or_else(|| layout_delim.clone());
-    let has_locator =
-        ws.iter().any(|x| x.find(|y| matches!(y, Out::Tagged(Tag::Locator, _)).then_some(())).is_some());
+    let has_locator = ws.iter().any(|x| x.find(|y| matches!(y, Out::Tagged(Tag::Locator, _)).then_some(())).is_some());
     let between = if unchanged || (same_suffixes && !(year_only && has_locator)) {
         Some(group_delim.clone())
     } else {

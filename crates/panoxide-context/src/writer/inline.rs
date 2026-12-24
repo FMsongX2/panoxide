@@ -93,7 +93,10 @@ impl Writer<'_> {
         if let Some(c) = "\"'`()-+=%,.:;".chars().find(|c| !s.contains(*c)) {
             return literal(&format!("\\type{c}{s}{c}"));
         }
-        let s = s.replace('{', "\0").replace('}', "/BTEX\\letterclosebrace /ETEX").replace('\0', "/BTEX\\letteropenbrace /ETEX");
+        let s = s
+            .replace('{', "\0")
+            .replace('}', "/BTEX\\letterclosebrace /ETEX")
+            .replace('\0', "/BTEX\\letteropenbrace /ETEX");
         literal(&format!("\\type[escape=yes]{{{s}}}"))
     }
 

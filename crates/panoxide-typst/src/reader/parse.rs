@@ -1142,10 +1142,7 @@ impl<'a> Parser<'a> {
                 return Ok(root);
             }
             let x = self.math()?;
-            return Ok(Expr::FuncCall(
-                Rc::new(root),
-                vec![Arg::Normal(Expr::Content(vec![x].into()))].into(),
-            ));
+            return Ok(Expr::FuncCall(Rc::new(root), vec![Arg::Normal(Expr::Content(vec![x].into()))].into()));
         }
         let id = self.attempt(|p| {
             let start = p.pos;
@@ -1368,15 +1365,11 @@ impl<'a> Parser<'a> {
     }
 
     fn sum(&mut self) -> P<Expr> {
-        self.left_assoc(Self::product, |p| {
-            alt!(p; p.op("+").map(|_| BinOp::Plus), p.op("-").map(|_| BinOp::Minus))
-        })
+        self.left_assoc(Self::product, |p| alt!(p; p.op("+").map(|_| BinOp::Plus), p.op("-").map(|_| BinOp::Minus)))
     }
 
     fn product(&mut self) -> P<Expr> {
-        self.left_assoc(Self::signed, |p| {
-            alt!(p; p.op("*").map(|_| BinOp::Times), p.op("/").map(|_| BinOp::Divided))
-        })
+        self.left_assoc(Self::signed, |p| alt!(p; p.op("*").map(|_| BinOp::Times), p.op("/").map(|_| BinOp::Divided)))
     }
 
     fn signed(&mut self) -> P<Expr> {
@@ -1613,13 +1606,7 @@ impl<'a> Parser<'a> {
 
     fn code_block(&mut self) -> P<Expr> {
         let es = self.enclosed("{", '}', |p| {
-            p.sep_end_by(Self::expr, |p| {
-                if p.peek() == Some(';') {
-                    p.sym(";")
-                } else {
-                    p.ws()
-                }
-            })
+            p.sep_end_by(Self::expr, |p| if p.peek() == Some(';') { p.sym(";") } else { p.ws() })
         })?;
         Ok(Expr::CodeBlock(es.into()))
     }
@@ -1875,9 +1862,7 @@ impl<'a> Parser<'a> {
         }
         match (params, value, name) {
             (None, e, _) => Ok(Expr::Let(Rc::new(bind), Rc::new(e.unwrap_or(Expr::Literal(Literal::None))))),
-            (Some(params), Some(e), Some(name)) => {
-                Ok(Expr::LetFunc(name.clone(), params.into(), Rc::new(e)))
-            }
+            (Some(params), Some(e), Some(name)) => Ok(Expr::LetFunc(name.clone(), params.into(), Rc::new(e))),
             _ => self.fail(),
         }
     }

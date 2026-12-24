@@ -4,9 +4,9 @@ use super::frames::figure;
 use super::styles::{ListLevel, ListStyle};
 use super::{is, Reader, TABLE, TEXT};
 use panoxide_core::ast::*;
-use panoxide_core::{builder, Result};
 use panoxide_core::util::{auto_identifier, stringify};
 use panoxide_core::xml::Element;
+use panoxide_core::{builder, Result};
 use std::rc::Rc;
 
 /// Copies of a cell made at most for `number-columns-repeated`, which
@@ -224,12 +224,10 @@ fn finish(items: Vec<Item>) -> Vec<Block> {
                     _ => out.push(figure(caption)),
                 }
             }
-            Item::Block(table @ Block::Table(..)) => {
-                match items.next_if(|i| matches!(i, Item::Caption(_))) {
-                    Some(Item::Caption(content)) => out.push(with_caption(table, Block::Para(content))),
-                    _ => out.push(table),
-                }
-            }
+            Item::Block(table @ Block::Table(..)) => match items.next_if(|i| matches!(i, Item::Caption(_))) {
+                Some(Item::Caption(content)) => out.push(with_caption(table, Block::Para(content))),
+                _ => out.push(table),
+            },
             Item::Block(block) => out.push(match block {
                 Block::BlockQuote(b) => Block::BlockQuote(b.into_iter().map(figure).collect()),
                 block => figure(block),

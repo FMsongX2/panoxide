@@ -397,10 +397,7 @@ impl<'a> InlineParser<'a> {
                 .enclosed("__")
                 .map(|v| Inline::Emph(vec![Inline::Strong(v)]))
                 .or_else(|| self.enclosed("_").map(Inline::Emph)),
-            '=' => self
-                .code("==")
-                .map(|c| Inline::Strong(vec![c]))
-                .or_else(|| self.code("=")),
+            '=' => self.code("==").map(|c| Inline::Strong(vec![c])).or_else(|| self.code("=")),
             '<' => {
                 if let Some(n) = html::comment(self.p.rest()) {
                     self.p.pos += n;

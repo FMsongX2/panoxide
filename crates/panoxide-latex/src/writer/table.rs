@@ -111,7 +111,8 @@ impl Writer<'_> {
         });
         let printed_head = self.rows(&head, &columns, true);
         // Printed on every page after the first, where footnotes would be repeated.
-        let repeated_head = if caption.is_some() && !float && self.opts.table_caption_position == CaptionPosition::Above {
+        let repeated_head = if caption.is_some() && !float && self.opts.table_caption_position == CaptionPosition::Above
+        {
             with!(self.skip_notes = true, self.rows(&head, &columns, true))
         } else {
             Doc::Empty

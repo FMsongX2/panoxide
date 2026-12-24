@@ -48,9 +48,9 @@ fn is_list_char(c: u8) -> bool {
 /// The kind of a known element. Other tags are text.
 pub fn kind(name: &str) -> Option<TagKind> {
     Some(match name {
-        "abbr" | "b" | "bdi" | "bdo" | "big" | "br" | "cite" | "code" | "data" | "del" | "dfn" | "em" | "font" | "i"
-        | "ins" | "kbd" | "link" | "mark" | "q" | "rb" | "rt" | "rtc" | "ruby" | "s" | "samp" | "small" | "span"
-        | "strike" | "strong" | "sub" | "sup" | "tt" | "u" | "var" | "wbr" => TagKind::Inline,
+        "abbr" | "b" | "bdi" | "bdo" | "big" | "br" | "cite" | "code" | "data" | "del" | "dfn" | "em" | "font"
+        | "i" | "ins" | "kbd" | "link" | "mark" | "q" | "rb" | "rt" | "rtc" | "ruby" | "s" | "samp" | "small"
+        | "span" | "strike" | "strong" | "sub" | "sup" | "tt" | "u" | "var" | "wbr" => TagKind::Inline,
         "blockquote" | "caption" | "center" | "col" | "colgroup" | "dd" | "div" | "dl" | "dt" | "gallery" | "h1"
         | "h2" | "h3" | "h4" | "h5" | "h6" | "haskell" | "hr" | "li" | "meta" | "ol" | "p" | "pre" | "references"
         | "rp" | "source" | "syntaxhighlight" | "table" | "td" | "th" | "time" | "tr" | "ul" => TagKind::Block,
@@ -180,13 +180,7 @@ impl<'a> Reader<'a> {
         Ok(out)
     }
 
-    fn read_blocks(
-        &mut self,
-        s: &str,
-        pos: &mut usize,
-        within: Option<&str>,
-        out: &mut Vec<Block>,
-    ) -> Result<()> {
+    fn read_blocks(&mut self, s: &str, pos: &mut usize, within: Option<&str>, out: &mut Vec<Block>) -> Result<()> {
         while *pos < s.len() {
             let rest = &s[*pos..];
             if within.is_some_and(|name| ends_element(rest.trim_start_matches(' '), name)) {
@@ -604,7 +598,11 @@ fn paragraph(mut content: Vec<Inline>) -> Block {
     if let [Inline::Image(..)] = content.as_slice() {
         if let Some(Inline::Image(a, alt, target)) = content.pop() {
             let image = Inline::Image(a, Vec::new(), target);
-            return Block::Figure(Attr::empty(), Caption(None, vec![Block::Plain(alt)]), vec![Block::Plain(vec![image])]);
+            return Block::Figure(
+                Attr::empty(),
+                Caption(None, vec![Block::Plain(alt)]),
+                vec![Block::Plain(vec![image])],
+            );
         }
     }
     Block::Para(content)

@@ -16,9 +16,7 @@ pub fn breakable_attributes(prefix: &str, attr: &Attr) -> Doc {
 fn items<'a>(prefix: &str, Attr(id, classes, kvs): &'a Attr) -> impl Iterator<Item = String> + use<'a> {
     let id = (!id.is_empty()).then(|| format!("#{}", escaped(&format!("{prefix}{id}"))));
     let classes = classes.iter().filter(|c| !c.is_empty()).map(|c| format!(".{}", escaped(c)));
-    id.into_iter().chain(classes).chain(kvs.iter().map(|(k, v)| {
-        format!("{k}=\"{}\"", escaped(v))
-    }))
+    id.into_iter().chain(classes).chain(kvs.iter().map(|(k, v)| format!("{k}=\"{}\"", escaped(v))))
 }
 
 fn escaped(s: &str) -> String {

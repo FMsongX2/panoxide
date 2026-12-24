@@ -21,10 +21,7 @@ pub fn write(_doc: &Pandoc, _opts: &WriterOptions, _env: &mut Env) -> Result<Out
 
 /// Intermediate formats with the engines that read them, the default engine first.
 const ENGINES: &[(&[&str], &[&str])] = &[
-    (
-        &["latex", "beamer"],
-        &["pdflatex", "lualatex", "xelatex", "latexmk", "tectonic", "pdflatex-dev", "lualatex-dev"],
-    ),
+    (&["latex", "beamer"], &["pdflatex", "lualatex", "xelatex", "latexmk", "tectonic", "pdflatex-dev", "lualatex-dev"]),
     (&["html", "html5"], &["weasyprint", "wkhtmltopdf", "pagedjs-cli", "prince"]),
     (&["ms"], &["groff", "pdfroff"]),
     (&["typst"], &["typst"]),
@@ -163,7 +160,8 @@ impl Target {
         printer: &mut Printer,
     ) -> Result<Vec<u8>> {
         let render = |doc: &Pandoc, env: &mut Env| -> Result<String> {
-            let write = crate::registry::writer(&opts.format).ok_or_else(|| Error::UnknownWriter(opts.format.clone()))?;
+            let write =
+                crate::registry::writer(&opts.format).ok_or_else(|| Error::UnknownWriter(opts.format.clone()))?;
             match write(doc, opts, env)? {
                 Output::Text(s) => Ok(s),
                 Output::Bytes(b) => Ok(String::from_utf8_lossy(&b).into_owned()),
@@ -273,7 +271,8 @@ impl Target {
         let mut settings: Vec<String> = Vec::new();
         if self.program() == "wkhtmltopdf" {
             if matches!(opts.html_math_method, HtmlMathMethod::MathJax(_)) {
-                let wait = "MathJax.Hub.Register.StartupHook('End Typeset', function() { window.status = 'mathjax_loaded' });";
+                let wait =
+                    "MathJax.Hub.Register.StartupHook('End Typeset', function() { window.status = 'mathjax_loaded' });";
                 settings.extend(["--run-script", wait, "--window-status", "mathjax_loaded"].map(String::from));
             }
             let variable = |k: &str| match opts.variables.get(k)? {
@@ -310,7 +309,14 @@ impl Target {
         self.via_files(html, "html", arrange, o, env, printer)
     }
 
-    fn context(&self, source: &str, dir: &Temporary, o: &Opts, env: &mut Env, printer: &mut Printer) -> Result<Vec<u8>> {
+    fn context(
+        &self,
+        source: &str,
+        dir: &Temporary,
+        o: &Opts,
+        env: &mut Env,
+        printer: &mut Printer,
+    ) -> Result<Vec<u8>> {
         std::fs::write(dir.0.join("input.tex"), source)?;
         let mut args = vec!["--batchmode".to_string()];
         args.extend(o.pdf_engine_opts.iter().cloned());
@@ -328,7 +334,9 @@ impl Target {
         let tmp = dir.path();
         let file = format!("{tmp}/input.tex");
         let user_dir = o.pdf_engine_opts.iter().rev().find_map(|a| {
-            ["-output-directory=", "--output-directory=", "-outdir=", "--outdir="].iter().find_map(|p| a.strip_prefix(p))
+            ["-output-directory=", "--output-directory=", "-outdir=", "--outdir="]
+                .iter()
+                .find_map(|p| a.strip_prefix(p))
         });
         let out_dir = user_dir.unwrap_or(&tmp).to_string();
         let texinputs = format!("{tmp}:{}", std::env::var("TEXINPUTS").unwrap_or_default());
@@ -336,7 +344,8 @@ impl Target {
         let text = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let (mut args, last, vars) = match self.program() {
             "latexmk" => {
-                let args = ["-interaction=batchmode", "-halt-on-error", "-pdf", "-quiet", &format!("-outdir={out_dir}")];
+                let args =
+                    ["-interaction=batchmode", "-halt-on-error", "-pdf", "-quiet", &format!("-outdir={out_dir}")];
                 (text(&args), file.clone(), tex_vars)
             }
             "tectonic" => (text(&["--outdir", &out_dir]), "-".to_string(), vec![]),
@@ -472,7 +481,8 @@ mod tests {
 
     #[test]
     fn engines_must_fit_the_format() {
-        let o = |engine: &str| Opts { pdf_engine: Some(engine.into()), output: Some("x.pdf".into()), ..Default::default() };
+        let o =
+            |engine: &str| Opts { pdf_engine: Some(engine.into()), output: Some("x.pdf".into()), ..Default::default() };
         let error = |e, to| target(&o(e), to).err().unwrap().to_string();
         assert_eq!(error("typst", "latex+smart"), "pdf-engine typst is not compatible with output format latex");
         assert_eq!(error("groff", "man"), "pdf-engine groff is not compatible with output format man");

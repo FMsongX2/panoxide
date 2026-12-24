@@ -150,46 +150,24 @@ pub fn expand(tex: &str) -> Cow<'_, str> {
     Cow::Owned(cur)
 }
 
-fn definition(
-    p: &mut Scan,
-    commands: &mut Vec<Command>,
-    environments: &mut Vec<Environment>,
-) -> Option<()> {
+fn definition(p: &mut Scan, commands: &mut Vec<Command>, environments: &mut Vec<Environment>) -> Option<()> {
     match p.command()? {
         "newcommand" | "renewcommand" | "providecommand" => {
             p.eat("*");
             p.skip_space();
-            let name = if p.s.starts_with('{') {
-                Scan { s: p.braced()? }.command()?
-            } else {
-                p.command()?
-            };
+            let name = if p.s.starts_with('{') { Scan { s: p.braced()? }.command()? } else { p.command()? };
             let (args, default) = signature(p)?;
             let body = p.braced()?.to_string();
             commands.retain(|c| c.name != name);
-            commands.push(Command {
-                name: name.to_string(),
-                args,
-                default,
-                body,
-            });
+            commands.push(Command { name: name.to_string(), args, default, body });
         }
         "DeclareMathOperator" => {
             let star = if p.eat("*") { "*" } else { "" };
             p.skip_space();
-            let name = if p.s.starts_with('{') {
-                Scan { s: p.braced()? }.command()?
-            } else {
-                p.command()?
-            };
+            let name = if p.s.starts_with('{') { Scan { s: p.braced()? }.command()? } else { p.command()? };
             let body = format!("\\operatorname{star}{{{}}}", p.braced()?);
             commands.retain(|c| c.name != name);
-            commands.push(Command {
-                name: name.to_string(),
-                args: 0,
-                default: None,
-                body,
-            });
+            commands.push(Command { name: name.to_string(), args: 0, default: None, body });
         }
         "newenvironment" | "renewenvironment" => {
             p.eat("*");
@@ -198,13 +176,7 @@ fn definition(
             let begin = p.braced()?.to_string();
             let end = p.braced()?.to_string();
             environments.retain(|e| e.name != name);
-            environments.push(Environment {
-                name,
-                args,
-                default,
-                begin,
-                end,
-            });
+            environments.push(Environment { name, args, default, begin, end });
         }
         _ => return None,
     }
@@ -243,15 +215,10 @@ fn pass(s: &str, commands: &[Command], environments: &[Environment]) -> Option<S
                 })
                 .map(|t| (t, q.s))
         } else {
-            commands
-                .iter()
-                .rev()
-                .find(|c| c.name == name)
-                .and_then(|c| {
-                    let mut q = Scan { s: after };
-                    substitute(&mut q, &c.body, c.args, &c.default)
-                        .map(|t| (format!("{{{t}}}"), q.s))
-                })
+            commands.iter().rev().find(|c| c.name == name).and_then(|c| {
+                let mut q = Scan { s: after };
+                substitute(&mut q, &c.body, c.args, &c.default).map(|t| (format!("{{{t}}}"), q.s))
+            })
         };
         match found {
             Some((text, rest)) => {

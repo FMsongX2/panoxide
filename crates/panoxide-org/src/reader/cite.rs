@@ -8,19 +8,12 @@ use panoxide_core::util::is_alnum;
 
 /// Citation styles that count as normal citations.
 const NORMAL_STYLES: &[&str] = &[
-    "a", "author", "b", "bare", "bc", "bf", "c", "caps", "f", "ft", "full", "n", "nb", "nil",
-    "nocite", "note", "numeric",
+    "a", "author", "b", "bare", "bc", "bf", "c", "caps", "f", "ft", "full", "n", "nb", "nil", "nocite", "note",
+    "numeric",
 ];
 
 fn citation(id: &str, mode: CitationMode) -> Citation {
-    Citation {
-        id: id.into(),
-        prefix: vec![],
-        suffix: vec![],
-        mode,
-        note_num: 0,
-        hash: 0,
-    }
+    Citation { id: id.into(), prefix: vec![], suffix: vec![], mode, note_num: 0, hash: 0 }
 }
 
 /// Length of the citation key at the start of `s`: letters, digits and
@@ -100,11 +93,7 @@ impl Reader<'_> {
             None => ("nil", rest.strip_prefix(':')?),
         };
         let (style, variant) = style.split_once('/').unwrap_or((style, "x"));
-        if variant.is_empty()
-            || !variant
-                .chars()
-                .all(|c| is_alnum(c) || matches!(c, '-' | '_'))
-        {
+        if variant.is_empty() || !variant.chars().all(|c| is_alnum(c) || matches!(c, '-' | '_')) {
             return None;
         }
         let first_mode = match style {
@@ -135,11 +124,7 @@ impl Reader<'_> {
                 }
                 continue;
             };
-            let mode = if citations.is_empty() {
-                first_mode
-            } else {
-                CitationMode::NormalCitation
-            };
+            let mode = if citations.is_empty() { first_mode } else { CitationMode::NormalCitation };
             let mut c = citation(&part[at + 1..at + 1 + n], mode);
             c.prefix = self.cite_text(&part[..at]);
             trim_inlines(&mut c.prefix);
@@ -148,10 +133,7 @@ impl Reader<'_> {
         }
         let last = citations.last_mut()?;
         last.suffix.extend(common_suffix);
-        for c in citations
-            .iter_mut()
-            .filter(|c| c.mode == CitationMode::AuthorInText)
-        {
+        for c in citations.iter_mut().filter(|c| c.mode == CitationMode::AuthorInText) {
             trim_inlines(&mut c.suffix);
         }
         let first = &mut citations[0];

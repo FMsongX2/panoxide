@@ -182,7 +182,9 @@ impl Notebook<'_> {
                 Block::CodeBlock(attr, s) if attr.is_empty() => {
                     out.data.insert("text/plain".into(), Data::Text(s.clone()));
                 }
-                Block::CodeBlock(Attr(id, classes, kvs), s) if id.is_empty() && kvs.is_empty() && classes == &["json"] => {
+                Block::CodeBlock(Attr(id, classes, kvs), s)
+                    if id.is_empty() && kvs.is_empty() && classes == &["json"] =>
+                {
                     if let Some(v) = Json::parse(s) {
                         out.data.insert("application/json".into(), Data::Json(v));
                     }

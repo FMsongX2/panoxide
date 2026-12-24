@@ -21,11 +21,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
         let format = match &self.ctx.substitute_names_format {
             None => format.clone(),
             Some(subs) => Rc::new(NamesFormat {
-                label: if self.ctx.in_sort_key {
-                    None
-                } else {
-                    format.label.clone().or_else(|| subs.label.clone())
-                },
+                label: if self.ctx.in_sort_key { None } else { format.label.clone().or_else(|| subs.label.clone()) },
                 et_al: format.et_al.clone().or_else(|| subs.et_al.clone()),
                 name: format.name.clone().or_else(|| subs.name.clone()),
                 label_before_name: if format.name.is_some() && format.label.is_some() {
@@ -249,11 +245,8 @@ impl<O: CiteprocOutput> Eval<'_, O> {
             }
             None => {
                 let term: Str = "et-al".into();
-                let x = if ellipsis {
-                    Out::text("\u{2026} ")
-                } else {
-                    self.term(&Term::new(term.clone(), TermForm::Long))
-                };
+                let x =
+                    if ellipsis { Out::text("\u{2026} ") } else { self.term(&Term::new(term.clone(), TermForm::Long)) };
                 (term, Out::Formatted(Formatting::prefixed(before), vec![x]))
             }
         };

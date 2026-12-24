@@ -163,7 +163,11 @@ impl AutoStyles {
             let attrs = [("style:name", column.as_str()), ("style:family", "table-column")];
             self.tables.push(if *w > 0.0 {
                 let width = format!("{}*", (w * 65535.0).floor() as i64);
-                block("style:style", &attrs, empty("style:table-column-properties", &[("style:rel-column-width", &width)]))
+                block(
+                    "style:style",
+                    &attrs,
+                    empty("style:table-column-properties", &[("style:rel-column-width", &width)]),
+                )
             } else {
                 empty("style:style", &attrs)
             });
@@ -182,7 +186,14 @@ impl AutoStyles {
             )
         });
         let formulas = [
-            ("fr2", &[("style:horizontal-pos", "center"), ("style:horizontal-rel", "paragraph-content"), ("style:wrap", "none")][..]),
+            (
+                "fr2",
+                &[
+                    ("style:horizontal-pos", "center"),
+                    ("style:horizontal-rel", "paragraph-content"),
+                    ("style:wrap", "none"),
+                ][..],
+            ),
             ("fr1", &[]),
         ]
         .into_iter()

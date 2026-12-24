@@ -100,7 +100,13 @@ fn treat_strings_as_paths(l: Lua) -> LuaResult<c_int> {
     for f in FUNCTIONS {
         let method = matches!(
             f.name,
-            "directory" | "filename" | "is_absolute" | "is_relative" | "normalize" | "split" | "split_extension"
+            "directory"
+                | "filename"
+                | "is_absolute"
+                | "is_relative"
+                | "normalize"
+                | "split"
+                | "split_extension"
                 | "split_search_path"
         );
         if method {

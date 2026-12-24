@@ -71,10 +71,7 @@ impl Package<'_> {
             let id = format!("epub-id-{}", i + 1);
             let scheme = x.scheme.as_deref();
             out.push(
-                elem("dc:identifier")
-                    .attr("id", &id)
-                    .attr_opt("opf:scheme", scheme.filter(|_| !v3))
-                    .text(&x.text),
+                elem("dc:identifier").attr("id", &id).attr_opt("opf:scheme", scheme.filter(|_| !v3)).text(&x.text),
             );
             if let (true, Some(scheme)) = (v3, scheme) {
                 let code = identifier_code(scheme);
@@ -84,9 +81,7 @@ impl Package<'_> {
         for (i, x) in m.titles.iter().enumerate() {
             let id = format!("epub-title-{}", i + 1);
             let file_as = x.file_as.as_deref();
-            out.push(
-                elem("dc:title").attr("id", &id).attr_opt("opf:file-as", file_as.filter(|_| !v3)).text(&x.text),
-            );
+            out.push(elem("dc:title").attr("id", &id).attr_opt("opf:file-as", file_as.filter(|_| !v3)).text(&x.text));
             if v3 {
                 out.extend(file_as.map(|f| refine(&id, "file-as").text(f)));
                 out.extend(x.kind.as_ref().map(|k| refine(&id, "title-type").text(k)));
@@ -184,8 +179,11 @@ impl Package<'_> {
             elem("item").attr("id", id).attr("href", path).attr("media-type", mime)
         };
         let page = |p: &Page| {
-            let used: Vec<&str> =
-                [("<math", "mathml"), ("<svg", "svg")].iter().filter(|(t, _)| p.contents.contains(t)).map(|(_, n)| *n).collect();
+            let used: Vec<&str> = [("<math", "mathml"), ("<svg", "svg")]
+                .iter()
+                .filter(|(t, _)| p.contents.contains(t))
+                .map(|(_, n)| *n)
+                .collect();
             item(file_id(&p.path), &p.path, "application/xhtml+xml")
                 .attr_opt("properties", (v3 && !used.is_empty()).then(|| used.join(" ")))
         };
@@ -198,18 +196,18 @@ impl Package<'_> {
         };
         elem("manifest")
             .child(item("ncx".into(), "toc.ncx", "application/x-dtbncx+xml"))
-            .child(
-                item("nav".into(), "nav.xhtml", "application/xhtml+xml")
-                    .attr_opt("properties", v3.then_some("nav")),
+            .child(item("nav".into(), "nav.xhtml", "application/xhtml+xml").attr_opt("properties", v3.then_some("nav")))
+            .children(
+                self.stylesheets
+                    .iter()
+                    .enumerate()
+                    .map(|(i, (path, _))| item(format!("stylesheet{}", i + 1), path, "text/css")),
             )
-            .children(self.stylesheets.iter().enumerate().map(|(i, (path, _))| {
-                item(format!("stylesheet{}", i + 1), path, "text/css")
-            }))
             .children(self.cover.iter().chain(&self.title_page).copied().chain(self.chapters).map(page))
             .children(self.media.iter().map(media))
-            .children(self.fonts.iter().map(|(path, _)| {
-                item(file_id(path), path, mime_type_for(path).unwrap_or_default())
-            }))
+            .children(
+                self.fonts.iter().map(|(path, _)| item(file_id(path), path, mime_type_for(path).unwrap_or_default())),
+            )
     }
 
     fn spine(&self) -> Elem {

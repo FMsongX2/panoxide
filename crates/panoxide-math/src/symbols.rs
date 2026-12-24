@@ -4,10 +4,7 @@ use crate::ast::{Class, Exp};
 use crate::tables::{self, Kind};
 
 pub fn command(name: &str) -> Option<(&'static str, Kind)> {
-    tables::COMMANDS
-        .binary_search_by(|e| e.0.cmp(name))
-        .ok()
-        .map(|i| (tables::COMMANDS[i].1, tables::COMMANDS[i].2))
+    tables::COMMANDS.binary_search_by(|e| e.0.cmp(name)).ok().map(|i| (tables::COMMANDS[i].1, tables::COMMANDS[i].2))
 }
 
 fn in_ranges(ranges: &[(u32, u32)], c: char) -> bool {
@@ -61,10 +58,7 @@ pub fn sym(kind: Kind, s: &str) -> Exp {
 
 /// Accent command: mark and whether it goes below the base.
 pub fn accent(name: &str) -> Option<(&'static str, bool)> {
-    tables::ACCENTS
-        .binary_search_by(|e| e.0.cmp(name))
-        .ok()
-        .map(|i| (tables::ACCENTS[i].1, tables::ACCENTS[i].2))
+    tables::ACCENTS.binary_search_by(|e| e.0.cmp(name)).ok().map(|i| (tables::ACCENTS[i].1, tables::ACCENTS[i].2))
 }
 
 pub fn is_accent_char(c: char) -> bool {
@@ -72,24 +66,15 @@ pub fn is_accent_char(c: char) -> bool {
 }
 
 pub fn unit(name: &str) -> Option<(&'static str, bool)> {
-    tables::UNITS
-        .binary_search_by(|e| e.0.cmp(name))
-        .ok()
-        .map(|i| (tables::UNITS[i].1, tables::UNITS[i].2))
+    tables::UNITS.binary_search_by(|e| e.0.cmp(name)).ok().map(|i| (tables::UNITS[i].1, tables::UNITS[i].2))
 }
 
 pub fn negated(c: char) -> Option<char> {
-    tables::NEGATED
-        .binary_search_by(|e| e.0.cmp(&c))
-        .ok()
-        .map(|i| tables::NEGATED[i].1)
+    tables::NEGATED.binary_search_by(|e| e.0.cmp(&c)).ok().map(|i| tables::NEGATED[i].1)
 }
 
 pub fn text_accent(accent: char, letter: char) -> Option<char> {
-    tables::TEXT_ACCENTS
-        .binary_search_by(|e| (e.0, e.1).cmp(&(accent, letter)))
-        .ok()
-        .map(|i| tables::TEXT_ACCENTS[i].2)
+    tables::TEXT_ACCENTS.binary_search_by(|e| (e.0, e.1).cmp(&(accent, letter))).ok().map(|i| tables::TEXT_ACCENTS[i].2)
 }
 
 pub fn typst_name(c: char) -> Option<&'static str> {
@@ -101,23 +86,16 @@ pub fn eqn_name(c: char) -> Option<&'static str> {
 }
 
 fn lookup(table: &[(char, &'static str)], c: char) -> Option<&'static str> {
-    table
-        .binary_search_by(|e| e.0.cmp(&c))
-        .ok()
-        .map(|i| table[i].1)
+    table.binary_search_by(|e| e.0.cmp(&c)).ok().map(|i| table[i].1)
 }
 
 /// Operators whose limits go above and below in display math.
 pub fn has_movable_limits(e: &Exp) -> bool {
     match e {
-        Exp::Sym(Class::Op, s) => matches!(
-            s.as_str(),
-            "∏" | "∐" | "∑" | "⋀" | "⋁" | "⋂" | "⋃" | "⨅" | "⨆"
-        ),
-        Exp::Func(s) => matches!(
-            s.as_str(),
-            "Pr" | "det" | "gcd" | "inf" | "lim" | "liminf" | "limsup" | "max" | "min" | "sup"
-        ),
+        Exp::Sym(Class::Op, s) => matches!(s.as_str(), "∏" | "∐" | "∑" | "⋀" | "⋁" | "⋂" | "⋃" | "⨅" | "⨆"),
+        Exp::Func(s) => {
+            matches!(s.as_str(), "Pr" | "det" | "gcd" | "inf" | "lim" | "liminf" | "limsup" | "max" | "min" | "sup")
+        }
         _ => false,
     }
 }
@@ -125,9 +103,9 @@ pub fn has_movable_limits(e: &Exp) -> bool {
 /// Function names that are written as a TeX command of their own.
 pub fn is_function(s: &str) -> bool {
     const NAMES: &[&str] = &[
-        "Pr", "arccos", "arcsin", "arctan", "arg", "cos", "cosh", "cot", "coth", "csc", "deg",
-        "det", "dim", "exp", "gcd", "hom", "inf", "ker", "lg", "lim", "liminf", "limsup", "ln",
-        "log", "max", "min", "sec", "sin", "sinh", "sup", "tan", "tanh",
+        "Pr", "arccos", "arcsin", "arctan", "arg", "cos", "cosh", "cot", "coth", "csc", "deg", "det", "dim", "exp",
+        "gcd", "hom", "inf", "ker", "lg", "lim", "liminf", "limsup", "ln", "log", "max", "min", "sec", "sin", "sinh",
+        "sup", "tan", "tanh",
     ];
     NAMES.binary_search(&s).is_ok()
 }

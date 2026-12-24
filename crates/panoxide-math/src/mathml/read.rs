@@ -12,14 +12,7 @@ type Res<T> = Result<T, String>;
 const MAX_DEPTH: usize = 400;
 
 pub fn read(math: &Element) -> Res<Vec<Exp>> {
-    let r = Reader {
-        depth: 0,
-        style: None,
-        outer: 0,
-        script: false,
-        accent: None,
-        root: true,
-    };
+    let r = Reader { depth: 0, style: None, outer: 0, script: false, accent: None, root: true };
     Ok(match r.row(math)? {
         Exp::Group(l) => l,
         e => vec![e],
@@ -47,11 +40,7 @@ impl Script {
             Script::Sub(e) => (Some(Box::new(e)), None),
             Script::Sup(e) => (None, Some(Box::new(e))),
         };
-        Exp::Scripts {
-            base: Box::new(base),
-            sub,
-            sup,
-        }
+        Exp::Scripts { base: Box::new(base), sub, sup }
     }
 }
 
@@ -100,9 +89,8 @@ fn variant(s: &str) -> Option<Style> {
 
 /// Operators of several characters that the operator dictionary knows.
 const DIGRAPHS: &[&str] = &[
-    "≂̸", "≎̸", "≏̸", "≦̸", "≪̸", "≫̸", "≿̸", "⊏̸", "⊐̸", "⧏̸", "⧐̸", "⩽̸", "⩾̸", "⪡̸", "⪢̸", "⪯̸", "⪰̸", "⫝̸", "⊂⃒",
-    "⊃⃒", "!!", "!=", "&&", "**", "*=", "++", "+=", "--", "-=", "->", "//", "/=", ":=", "<=", "<>",
-    "==", ">=", "..", "...",
+    "≂̸", "≎̸", "≏̸", "≦̸", "≪̸", "≫̸", "≿̸", "⊏̸", "⊐̸", "⧏̸", "⧐̸", "⩽̸", "⩾̸", "⪡̸", "⪢̸", "⪯̸", "⪰̸", "⫝̸", "⊂⃒", "⊃⃒", "!!", "!=",
+    "&&", "**", "*=", "++", "+=", "--", "-=", "->", "//", "/=", ":=", "<=", "<>", "==", ">=", "..", "...",
 ];
 
 /// Width in math units of a MathML length.
@@ -126,10 +114,7 @@ fn length(s: &str) -> Option<f64> {
         _ => {}
     }
     let digits = s.strip_prefix('-').unwrap_or(s);
-    let n = digits
-        .bytes()
-        .take_while(|b| b.is_ascii_digit() || *b == b'.')
-        .count();
+    let n = digits.bytes().take_while(|b| b.is_ascii_digit() || *b == b'.').count();
     let (number, unit) = digits.split_at(n);
     if !number.starts_with(|c: char| c.is_ascii_digit()) || number.ends_with('.') {
         return None;
@@ -148,11 +133,7 @@ fn length(s: &str) -> Option<f64> {
         _ => return None,
     };
     let mu = v * ems * 18.0;
-    Some(if mu < 0.0 {
-        (mu - 1e-6).ceil()
-    } else {
-        (mu + 1e-6).floor()
-    })
+    Some(if mu < 0.0 { (mu - 1e-6).ceil() } else { (mu + 1e-6).floor() })
 }
 
 /// Combining characters, braces and brackets, which are accents in any case.
@@ -169,11 +150,7 @@ impl Reader {
         if self.depth >= MAX_DEPTH {
             return Err("MathML nested too deeply".into());
         }
-        Ok(Reader {
-            depth: self.depth + 1,
-            root: false,
-            ..*self
-        })
+        Ok(Reader { depth: self.depth + 1, root: false, ..*self })
     }
 
     /// Children of an element with an inferred row.
@@ -183,8 +160,7 @@ impl Reader {
 
     fn row_of(&self, children: &[&Element]) -> Res<Exp> {
         let mut r = self.deeper()?;
-        r.root = self.root
-            && matches!(children, [c] if c.is("mrow") || c.is("mstyle") && r.new_style(c).is_none());
+        r.root = self.root && matches!(children, [c] if c.is("mrow") || c.is("mstyle") && r.new_style(c).is_none());
         let visible = |e: &&Element| !(e.is("mrow") && e.elements().next().is_none());
         let first = children.iter().position(visible).unwrap_or(0);
         let last = children.iter().rposition(visible).unwrap_or(0);
@@ -211,12 +187,10 @@ impl Reader {
     fn item(&self, e: &Element, position: Position, out: &mut Vec<Item>) -> Res<()> {
         match e.name.as_str() {
             "mo" => out.push(match self.operator(e, position) {
-                Item::Open(s) | Item::Close(s) | Item::Middle(s) if self.script => {
-                    Item::Exp(match s.chars().next() {
-                        None => Exp::Func(s),
-                        Some(c) => Exp::Sym(self.class(c), s),
-                    })
-                }
+                Item::Open(s) | Item::Close(s) | Item::Middle(s) if self.script => Item::Exp(match s.chars().next() {
+                    None => Exp::Func(s),
+                    Some(c) => Exp::Sym(self.class(c), s),
+                }),
                 i => i,
             }),
             name @ ("msub" | "msup") => {
@@ -231,11 +205,7 @@ impl Reader {
                 if let Item::Exp(_) = fence {
                     let base = self.child(e, 0)?;
                     let script = Some(self.script(e, 1)?);
-                    let (sub, sup) = if name == "msub" {
-                        (script, None)
-                    } else {
-                        (None, script)
-                    };
+                    let (sub, sup) = if name == "msub" { (script, None) } else { (None, script) };
                     self.arity(e, 2)?;
                     out.push(Item::Exp(Exp::Scripts { base, sub, sup }));
                     return Ok(());
@@ -284,10 +254,7 @@ impl Reader {
 
     fn operator(&self, e: &Element, position: Position) -> Item {
         if let Some(accent) = e.attr("accent") {
-            let r = Reader {
-                accent: Some(accent == "true"),
-                ..*self
-            };
+            let r = Reader { accent: Some(accent == "true"), ..*self };
             return r.operator_of(e, position);
         }
         self.operator_of(e, position)
@@ -317,19 +284,13 @@ impl Reader {
         };
         if s.len() > c.len_utf8() && !matches!(s, "||" | "|||") {
             let s = self.plain(s);
-            return Item::Exp(if DIGRAPHS.contains(&&*s) {
-                Exp::Sym(Class::Ord, s)
-            } else {
-                Exp::Func(s)
-            });
+            return Item::Exp(if DIGRAPHS.contains(&&*s) { Exp::Sym(Class::Ord, s) } else { Exp::Func(s) });
         }
         if ('\u{2061}'..='\u{2064}').contains(&c) {
             return Item::Exp(Exp::Sym(Class::Ord, String::new()));
         }
         let (infix, prefix, postfix) = forms(c);
-        let is_fence = [infix, prefix, postfix]
-            .iter()
-            .any(|f| matches!(f, Form::Open | Form::Close));
+        let is_fence = [infix, prefix, postfix].iter().any(|f| matches!(f, Form::Open | Form::Close));
         let form = match e.attr("form") {
             Some("prefix") => prefix,
             Some("postfix") => postfix,
@@ -383,10 +344,7 @@ impl Reader {
     }
 
     fn script(&self, e: &Element, i: usize) -> Res<Box<Exp>> {
-        let r = Reader {
-            script: true,
-            ..*self
-        };
+        let r = Reader { script: true, ..*self };
         Ok(match *r.child(e, i)? {
             // Only a single prime turns into an apostrophe.
             x @ Exp::Sym(..) if matches!(&x, Exp::Sym(_, s) if matches!(s.as_str(), "″" | "‴" | "⁗")) => {
@@ -403,9 +361,7 @@ impl Reader {
             Exp::Sym(_, ref s)
                 if e.elements().nth(i).is_some_and(|c| {
                     !c.is("mo")
-                        || self.accent == Some(false)
-                            && c.attr("accent") != Some("true")
-                            && !s.starts_with(is_mark)
+                        || self.accent == Some(false) && c.attr("accent") != Some("true") && !s.starts_with(is_mark)
                 }) =>
             {
                 Box::new(Exp::Group(vec![*x]))
@@ -416,11 +372,7 @@ impl Reader {
 
     fn exp(&self, e: &Element) -> Res<Exp> {
         match e.attr("accent").or(e.attr("accentunder")) {
-            Some(accent) if !e.is("mo") => Reader {
-                accent: Some(accent == "true"),
-                ..*self
-            }
-            .exp_of(e),
+            Some(accent) if !e.is("mo") => Reader { accent: Some(accent == "true"), ..*self }.exp_of(e),
             _ => self.exp_of(e),
         }
     }
@@ -450,10 +402,7 @@ impl Reader {
                 }
             }
             "ms" => {
-                let (l, r) = (
-                    e.attr("lquote").unwrap_or("“"),
-                    e.attr("rquote").unwrap_or("”"),
-                );
+                let (l, r) = (e.attr("lquote").unwrap_or("“"), e.attr("rquote").unwrap_or("”"));
                 Exp::Text(
                     self.style_of(e).unwrap_or(Style::Normal),
                     format!("{l}{}{r}", e.own_text().trim_matches(is_space)),
@@ -471,13 +420,8 @@ impl Reader {
             "mfrac" => {
                 let thickness = e.attr("linethickness").unwrap_or("");
                 // Thin lines still count in units smaller than an em.
-                let thin = !thickness.ends_with("em")
-                    && thickness.contains(|c| matches!(c, '1'..='9'));
-                let kind = if length(thickness) == Some(0.0) && !thin {
-                    FracKind::NoBar
-                } else {
-                    FracKind::Normal
-                };
+                let thin = !thickness.ends_with("em") && thickness.contains(|c| matches!(c, '1'..='9'));
+                let kind = if length(thickness) == Some(0.0) && !thin { FracKind::NoBar } else { FracKind::Normal };
                 Exp::Frac(kind, self.child(e, 0)?, self.child(e, 1)?)
             }
             "msub" | "msup" => {
@@ -485,23 +429,15 @@ impl Reader {
                 self.item(e, Position::Alone, &mut items)?;
                 Exp::from_vec(group(items, self.accent.is_none()))
             }
-            "msubsup" => Exp::Scripts {
-                base: self.child(e, 0)?,
-                sub: Some(self.script(e, 1)?),
-                sup: Some(self.script(e, 2)?),
-            },
-            "munder" => Exp::Limits {
-                movable: false,
-                base: self.limit_base(e)?,
-                under: Some(self.accent(e, 1)?),
-                over: None,
-            },
-            "mover" => Exp::Limits {
-                movable: false,
-                base: self.limit_base(e)?,
-                under: None,
-                over: Some(self.accent(e, 1)?),
-            },
+            "msubsup" => {
+                Exp::Scripts { base: self.child(e, 0)?, sub: Some(self.script(e, 1)?), sup: Some(self.script(e, 2)?) }
+            }
+            "munder" => {
+                Exp::Limits { movable: false, base: self.limit_base(e)?, under: Some(self.accent(e, 1)?), over: None }
+            }
+            "mover" => {
+                Exp::Limits { movable: false, base: self.limit_base(e)?, under: None, over: Some(self.accent(e, 1)?) }
+            }
             "munderover" => Exp::Limits {
                 movable: false,
                 base: self.child(e, 0)?,
@@ -563,11 +499,7 @@ impl Reader {
     }
 
     fn within(&self, style: Style) -> Reader {
-        Reader {
-            style: Some(style),
-            outer: self.outer | 1 << style as u32,
-            ..*self
-        }
+        Reader { style: Some(style), outer: self.outer | 1 << style as u32, ..*self }
     }
 
     /// Replaces characters of a mathematical alphabet by plain ones where the
@@ -588,10 +520,7 @@ impl Reader {
     fn multiscripts(&self, e: &Element) -> Res<Exp> {
         let r = self.deeper()?;
         let l: Vec<&Element> = e.elements().collect();
-        let split = l
-            .iter()
-            .position(|e| e.is("mprescripts"))
-            .unwrap_or(l.len());
+        let split = l.iter().position(|e| e.is("mprescripts")).unwrap_or(l.len());
         let (post, pre) = l.split_at(split);
         let base = match post.first() {
             Some(b) => r.exp(b)?,
@@ -613,11 +542,7 @@ impl Reader {
             };
             Ok(match (side(0)?, side(1)?) {
                 (None, None) => base,
-                (sub, sup) => Exp::Scripts {
-                    base: Box::new(base),
-                    sub,
-                    sup,
-                },
+                (sub, sup) => Exp::Scripts { base: Box::new(base), sub, sup },
             })
         };
         Ok(Exp::Group(vec![
@@ -650,10 +575,7 @@ impl Reader {
                 if !td.is("mtd") {
                     return Err(format!("unexpected <{}> in <mtr>", td.name));
                 }
-                let a = align(td)
-                    .or(table_align)
-                    .or(row_align)
-                    .unwrap_or(Align::Center);
+                let a = align(td).or(table_align).or(row_align).unwrap_or(Align::Center);
                 match aligns.get_mut(i) {
                     None => aligns.push(a),
                     // Cells that disagree center the column.
@@ -672,11 +594,7 @@ impl Reader {
 
     /// Shorthand for a row of operators around and between the children.
     fn mfenced(&self, e: &Element) -> Res<Exp> {
-        let operator = |s: String| Element {
-            name: "mo".into(),
-            nodes: vec![Node::Text(s)],
-            ..Element::default()
-        };
+        let operator = |s: String| Element { name: "mo".into(), nodes: vec![Node::Text(s)], ..Element::default() };
         let fence = |name, default| {
             let s = e.attr(name).unwrap_or(default).trim();
             (!s.is_empty()).then(|| operator(s.to_string()))
@@ -741,11 +659,7 @@ struct Level {
 
 impl Level {
     fn new(open: String) -> Level {
-        Level {
-            open,
-            body: Vec::new(),
-            start: 0,
-        }
+        Level { open, body: Vec::new(), start: 0 }
     }
 
     fn push(&mut self, f: Fence) {
@@ -759,13 +673,8 @@ impl Level {
 
     /// The body, where infix fences without neighbours are plain operators.
     fn into_body(self) -> Vec<Fence> {
-        let edge = |i: Option<usize>| {
-            i.and_then(|i| self.body.get(i))
-                .is_none_or(|(_, fenced)| *fenced)
-        };
-        let alone: Vec<bool> = (0..self.body.len())
-            .map(|i| edge(i.checked_sub(1)) && edge(Some(i + 1)))
-            .collect();
+        let edge = |i: Option<usize>| i.and_then(|i| self.body.get(i)).is_none_or(|(_, fenced)| *fenced);
+        let alone: Vec<bool> = (0..self.body.len()).map(|i| edge(i.checked_sub(1)) && edge(Some(i + 1))).collect();
         self.body
             .into_iter()
             .zip(alone)
@@ -779,12 +688,7 @@ impl Level {
     fn finish(self, close: String, accents: bool) -> Exp {
         let open = self.open.clone();
         let mut body = self.into_body();
-        if let [Fence::Exp(Exp::Fenced {
-            open,
-            close,
-            body: inner,
-        })] = body.as_mut_slice()
-        {
+        if let [Fence::Exp(Exp::Fenced { open, close, body: inner })] = body.as_mut_slice() {
             if open.is_empty() && close.is_empty() {
                 body = std::mem::take(inner);
             }
@@ -820,10 +724,7 @@ fn group(items: Vec<Item>, accents: bool) -> Vec<Exp> {
     for item in items {
         match item {
             Item::Exp(e) => stack.last_mut().unwrap_or(&mut bottom).push(Fence::Exp(e)),
-            Item::Middle(s) => stack
-                .last_mut()
-                .unwrap_or(&mut bottom)
-                .push(Fence::Middle(s)),
+            Item::Middle(s) => stack.last_mut().unwrap_or(&mut bottom).push(Fence::Middle(s)),
             Item::Open(s) => stack.push(Level::new(s)),
             Item::Close(s) => {
                 let e = close(&mut stack, &mut bottom).finish(s, accents);
@@ -841,11 +742,7 @@ fn group(items: Vec<Item>, accents: bool) -> Vec<Exp> {
     }
     let body = bottom.into_body();
     if body.iter().any(|f| matches!(f, Fence::Middle(_))) {
-        return vec![Exp::Fenced {
-            open: String::new(),
-            close: String::new(),
-            body,
-        }];
+        return vec![Exp::Fenced { open: String::new(), close: String::new(), body }];
     }
     body.into_iter()
         .filter_map(|f| match f {

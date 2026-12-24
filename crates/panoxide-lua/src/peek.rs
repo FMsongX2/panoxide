@@ -196,9 +196,7 @@ pub fn read_float(s: &str) -> Option<f64> {
     }
     // Digits are required on both sides of the decimal point.
     let first = body.bytes().next()?.is_ascii_digit();
-    let dot_ok = body
-        .find('.')
-        .is_none_or(|p| body.as_bytes().get(p + 1).is_some_and(|b| b.is_ascii_digit()));
+    let dot_ok = body.find('.').is_none_or(|p| body.as_bytes().get(p + 1).is_some_and(|b| b.is_ascii_digit()));
     (first && dot_ok).then(|| t.parse().ok()).flatten()
 }
 
@@ -274,8 +272,7 @@ pub fn peek_pairs<K, V>(
     let mut out = Vec::new();
     l.push_nil();
     while l.next(i) {
-        let r = retrieving("key", key(l, top + 1))
-            .and_then(|k| retrieving("value", value(l, top + 2)).map(|v| (k, v)));
+        let r = retrieving("key", key(l, top + 1)).and_then(|k| retrieving("value", value(l, top + 2)).map(|v| (k, v)));
         match r {
             Ok(kv) => out.push(kv),
             Err(e) => {

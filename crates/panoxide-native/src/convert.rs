@@ -13,11 +13,7 @@ fn list<T>(xs: &[T], f: impl Fn(&T) -> Value) -> Value {
 }
 
 pub fn attr(a: &Attr) -> Value {
-    Value::Tuple(vec![
-        s(&a.0),
-        list(&a.1, |c| s(c)),
-        list(&a.2, |(k, v)| Value::Tuple(vec![s(k), s(v)])),
-    ])
+    Value::Tuple(vec![s(&a.0), list(&a.1, |c| s(c)), list(&a.2, |(k, v)| Value::Tuple(vec![s(k), s(v)]))])
 }
 
 fn target(t: &Target) -> Value {
@@ -52,10 +48,13 @@ pub fn inline(i: &Inline) -> Value {
         Inline::SmallCaps(v) => con("SmallCaps", vec![inlines(v)]),
         Inline::Quoted(q, v) => con(
             "Quoted",
-            vec![Value::atom(match q {
-                QuoteType::SingleQuote => "SingleQuote",
-                QuoteType::DoubleQuote => "DoubleQuote",
-            }), inlines(v)],
+            vec![
+                Value::atom(match q {
+                    QuoteType::SingleQuote => "SingleQuote",
+                    QuoteType::DoubleQuote => "DoubleQuote",
+                }),
+                inlines(v),
+            ],
         ),
         Inline::Cite(cs, v) => con("Cite", vec![list(cs, citation), inlines(v)]),
         Inline::Code(a, t) => con("Code", vec![attr(a), s(t)]),
@@ -64,10 +63,13 @@ pub fn inline(i: &Inline) -> Value {
         Inline::LineBreak => Value::atom("LineBreak"),
         Inline::Math(m, t) => con(
             "Math",
-            vec![Value::atom(match m {
-                MathType::DisplayMath => "DisplayMath",
-                MathType::InlineMath => "InlineMath",
-            }), s(t)],
+            vec![
+                Value::atom(match m {
+                    MathType::DisplayMath => "DisplayMath",
+                    MathType::InlineMath => "InlineMath",
+                }),
+                s(t),
+            ],
         ),
         Inline::RawInline(f, t) => con("RawInline", vec![format(f), s(t)]),
         Inline::Link(a, v, t) => con("Link", vec![attr(a), inlines(v), target(t)]),
@@ -163,10 +165,9 @@ pub fn block(b: &Block) -> Value {
         Block::BlockQuote(v) => con("BlockQuote", vec![blocks(v)]),
         Block::OrderedList(la, items) => con("OrderedList", vec![list_attributes(la), list(items, |i| blocks(i))]),
         Block::BulletList(items) => con("BulletList", vec![list(items, |i| blocks(i))]),
-        Block::DefinitionList(items) => con(
-            "DefinitionList",
-            vec![list(items, |(t, ds)| Value::Tuple(vec![inlines(t), list(ds, |d| blocks(d))]))],
-        ),
+        Block::DefinitionList(items) => {
+            con("DefinitionList", vec![list(items, |(t, ds)| Value::Tuple(vec![inlines(t), list(ds, |d| blocks(d))]))])
+        }
         Block::Header(n, a, v) => con("Header", vec![Value::int(*n), attr(a), inlines(v)]),
         Block::HorizontalRule => Value::atom("HorizontalRule"),
         Block::Table(a, cap, specs, TableHead(ha, hrows), bodies, TableFoot(fa, frows)) => con(
@@ -210,17 +211,11 @@ pub fn meta_value(m: &MetaValue) -> Value {
 }
 
 fn from_list(map: &BTreeMap<String, MetaValue>) -> Value {
-    con(
-        "fromList",
-        vec![Value::List(map.iter().map(|(k, v)| Value::Tuple(vec![s(k), meta_value(v)])).collect())],
-    )
+    con("fromList", vec![Value::List(map.iter().map(|(k, v)| Value::Tuple(vec![s(k), meta_value(v)])).collect())])
 }
 
 pub fn pandoc(doc: &Pandoc) -> Value {
-    con(
-        "Pandoc",
-        vec![Value::Rec("Meta".into(), vec![("unMeta".into(), from_list(&doc.meta))]), blocks(&doc.blocks)],
-    )
+    con("Pandoc", vec![Value::Rec("Meta".into(), vec![("unMeta".into(), from_list(&doc.meta))]), blocks(&doc.blocks)])
 }
 
 // ------------------------------------------------------------------ back
@@ -498,7 +493,12 @@ pub fn to_block(v: &Value) -> R<Block> {
                 .iter()
                 .map(|b| {
                     let x = args(b, "TableBody", 4)?;
-                    Ok(TableBody(to_attr(&x[0])?, wrapped_int(&x[1], "RowHeadColumns")?, to_rows(&x[2])?, to_rows(&x[3])?))
+                    Ok(TableBody(
+                        to_attr(&x[0])?,
+                        wrapped_int(&x[1], "RowHeadColumns")?,
+                        to_rows(&x[2])?,
+                        to_rows(&x[3])?,
+                    ))
                 })
                 .collect::<R<_>>()?;
             let foot = args(&a[5], "TableFoot", 2)?;

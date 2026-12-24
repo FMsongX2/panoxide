@@ -29,12 +29,7 @@ fn alphabet(style: Style) -> Option<Alphabet> {
         Style::SansBoldItalic => (0x1D63C, 0, 0x1D790),
         Style::Mono => (0x1D670, 0x1D7F6, 0),
     };
-    Some(Alphabet {
-        upper,
-        lower: upper + 26,
-        digits,
-        greek,
-    })
+    Some(Alphabet { upper, lower: upper + 26, digits, greek })
 }
 
 /// Reserved code points of the block and the characters used instead.

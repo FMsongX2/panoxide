@@ -43,11 +43,8 @@ pub fn write_jats_articleauthoring(doc: &Pandoc, opts: &WriterOptions, env: &mut
 }
 
 fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env, tag_set: TagSet) -> Result<Output> {
-    let references = if opts.has(ext::ELEMENT_CITATIONS) {
-        panoxide_citeproc::cited_references(doc, env)?
-    } else {
-        Vec::new()
-    };
+    let references =
+        if opts.has(ext::ELEMENT_CITATIONS) { panoxide_citeproc::cited_references(doc, env)? } else { Vec::new() };
     let mut w = Writer { opts, env, tag_set, notes: BTreeMap::new(), references, in_item: false };
     let mut blocks = doc.blocks.clone();
     mark_references(&mut blocks);
@@ -55,8 +52,9 @@ fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env, tag_set: TagSet) -> 
         SectionOptions { number_sections: opts.number_sections, number_offset: vec![0; 6], ..Default::default() };
     let (blocks, back) = split_back_matter(make_sections(&sections, blocks));
     let cell = std::cell::RefCell::new(&mut w);
-    let mut ctx =
-        meta_context(&doc.meta, &mut |b| cell.borrow_mut().blocks(b), &mut |i| Ok(cell.borrow_mut().inlines(i)?.chomp()))?;
+    let mut ctx = meta_context(&doc.meta, &mut |b| cell.borrow_mut().blocks(b), &mut |i| {
+        Ok(cell.borrow_mut().inlines(i)?.chomp())
+    })?;
     if let Some(author) = ctx.0.get_mut("author") {
         add_role_names(author);
     }
@@ -157,7 +155,10 @@ fn split_back_matter(sections: Vec<Block>) -> (Vec<Block>, Vec<BackMatter>) {
     for b in sections {
         match b {
             Block::Div(attr, mut contents)
-                if attr.0 != "refs" && contents.len() > 1 && is_references(&contents[1]) && is_heading(&contents[0]) =>
+                if attr.0 != "refs"
+                    && contents.len() > 1
+                    && is_references(&contents[1])
+                    && is_heading(&contents[0]) =>
             {
                 rests.push(contents.split_off(2));
                 let references = contents.pop();
@@ -343,7 +344,8 @@ impl Writer<'_> {
         }
         attrs.extend(allowed(attr, &["content-type", "specific-use"]));
         let boxed = allowed(attr, &["orientation", "position"]);
-        let tag = if boxed.is_empty() && body.iter().all(|b| matches!(b, Block::Plain(_))) { "p" } else { "boxed-text" };
+        let tag =
+            if boxed.is_empty() && body.iter().all(|b| matches!(b, Block::Plain(_))) { "p" } else { "boxed-text" };
         attrs.extend(boxed);
         let contents = self.blocks(body)?;
         Ok(if attrs.is_empty() { contents } else { block_tag(tag, &attrs, contents) })
@@ -410,8 +412,14 @@ impl Writer<'_> {
         attrs.extend(allowed(
             attr,
             &[
-                "baseline-shift", "content-type", "specific-use", "xlink:actuate", "xlink:href", "xlink:role",
-                "xlink:show", "xlink:type",
+                "baseline-shift",
+                "content-type",
+                "specific-use",
+                "xlink:actuate",
+                "xlink:href",
+                "xlink:role",
+                "xlink:show",
+                "xlink:type",
             ],
         ));
         let text = stringify(alt);
@@ -427,7 +435,9 @@ impl Writer<'_> {
         let mut parts = Vec::new();
         if t.colspecs.iter().any(|c| c.1 != ColWidth::ColWidthDefault) {
             let cols = t.colspecs.iter().map(|c| match c.1 {
-                ColWidth::ColWidth(w) => empty_tag("col", &[("width", format!("{}%", (w * 100.0).round_ties_even()).into())]),
+                ColWidth::ColWidth(w) => {
+                    empty_tag("col", &[("width", format!("{}%", (w * 100.0).round_ties_even()).into())])
+                }
                 ColWidth::ColWidthDefault => empty_tag("col", &[]),
             });
             parts.push(block_tag("colgroup", &[], vcat(cols)));
@@ -458,19 +468,22 @@ impl Writer<'_> {
         attrs.extend(allowed(
             t.attr,
             &[
-                "border", "cellpadding", "cellspacing", "content-type", "frame", "rules", "specific-use", "style",
-                "summary", "width",
+                "border",
+                "cellpadding",
+                "cellspacing",
+                "content-type",
+                "frame",
+                "rules",
+                "specific-use",
+                "style",
+                "summary",
+                "width",
             ],
         ));
         Ok(block_tag("table-wrap", &[], caption.above(block_tag("table", &attrs, vcat(parts)))))
     }
 
-    fn table_rows(
-        &mut self,
-        t: &Table,
-        rows: &[Row],
-        placed: Vec<Vec<PlacedCell>>,
-    ) -> Result<Doc> {
+    fn table_rows(&mut self, t: &Table, rows: &[Row], placed: Vec<Vec<PlacedCell>>) -> Result<Doc> {
         let mut out = Vec::with_capacity(rows.len());
         for (Row(attr, _), cells) in rows.iter().zip(placed) {
             let (head, body): (Vec<_>, Vec<_>) = cells.iter().partition(|c| c.is_head);
@@ -504,9 +517,7 @@ impl Writer<'_> {
         attrs.extend(id_attribute(&attr.0));
         attrs.extend(allowed(
             attr,
-            &[
-                "abbr", "align", "axis", "char", "charoff", "content-type", "headers", "scope", "style", "valign",
-            ],
+            &["abbr", "align", "axis", "char", "charoff", "content-type", "headers", "scope", "style", "valign"],
         ));
         let contents = match contents.as_slice() {
             [Block::Plain(i)] => self.inlines_with_breaks(i)?,
@@ -670,7 +681,13 @@ fn code_attributes<'a>(attr: &'a Attr, plain_tag: &'a str, code_tag: &'a str) ->
     attrs.extend(allowed(
         attr,
         &[
-            "code-type", "code-version", "executable", "language-version", "orientation", "platforms", "position",
+            "code-type",
+            "code-version",
+            "executable",
+            "language-version",
+            "orientation",
+            "platforms",
+            "position",
             "specific-use",
         ],
     ));

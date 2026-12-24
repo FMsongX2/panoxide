@@ -116,9 +116,8 @@ pub fn table(p: &mut Parser, attrs: &Attrs) -> Res<Block> {
     let aligns = column_alignments(body_rows().next());
     let simple = all_rows().all(|r| r.1.iter().all(|c| is_simple(&c.4)));
     let widths = column_widths(widths, count, simple);
-    let specs = (0..count)
-        .map(|i| ColSpec(aligns.get(i).copied().unwrap_or(Alignment::AlignDefault), widths[i]))
-        .collect();
+    let specs =
+        (0..count).map(|i| ColSpec(aligns.get(i).copied().unwrap_or(Alignment::AlignDefault), widths[i])).collect();
     let bodies = bodies.into_iter().map(|(a, rows, _)| body(a, rows)).collect();
     Ok(builder::table(to_attr(attrs, &[]), Caption(None, caption), specs, head, bodies, foot))
 }
@@ -264,10 +263,8 @@ fn cell(attrs: &Attrs, blocks: Vec<Block>) -> Cell {
         })
     };
     let style = get(attrs, "style").unwrap_or("");
-    let alignment = get(attrs, "align")
-        .or_else(|| css_get(style, "text-align"))
-        .and_then(align)
-        .unwrap_or(Alignment::AlignDefault);
+    let alignment =
+        get(attrs, "align").or_else(|| css_get(style, "text-align")).and_then(align).unwrap_or(Alignment::AlignDefault);
     let mut attr = to_attr(attrs, &["align", "colspan", "rowspan"]);
     if let Some(i) = attr.2.iter().position(|(k, _)| k == "style") {
         let rest: Vec<String> = css_declarations(style)

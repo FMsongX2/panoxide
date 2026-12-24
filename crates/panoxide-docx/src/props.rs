@@ -22,9 +22,12 @@ pub fn core(meta: &Meta) -> String {
         escape(&text("title")),
         escape(&authors.join("; "))
     );
-    for (field, element) in
-        [("category", "cp:category"), ("description", "dc:description"), ("lang", "dc:language"), ("subject", "dc:subject")]
-    {
+    for (field, element) in [
+        ("category", "cp:category"),
+        ("description", "dc:description"),
+        ("lang", "dc:language"),
+        ("subject", "dc:subject"),
+    ] {
         if let Some(v) = meta.get(field) {
             let text = match v {
                 MetaValue::MetaBlocks(bs) if field == "description" => {

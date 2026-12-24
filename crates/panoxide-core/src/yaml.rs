@@ -134,11 +134,13 @@ impl<'a> Parser<'a> {
                 unsafe_sys::YAML_SCALAR_EVENT => {
                     let s = &ev.data.scalar;
                     let bytes = std::slice::from_raw_parts(s.value, s.length as usize);
-                    let tagged = !s.tag.is_null()
-                        && CStr::from_ptr(s.tag.cast()).to_bytes() == b"tag:yaml.org,2002:str";
+                    let tagged =
+                        !s.tag.is_null() && CStr::from_ptr(s.tag.cast()).to_bytes() == b"tag:yaml.org,2002:str";
                     let plain = matches!(
                         s.style,
-                        unsafe_sys::YAML_PLAIN_SCALAR_STYLE | unsafe_sys::YAML_LITERAL_SCALAR_STYLE | unsafe_sys::YAML_ANY_SCALAR_STYLE
+                        unsafe_sys::YAML_PLAIN_SCALAR_STYLE
+                            | unsafe_sys::YAML_LITERAL_SCALAR_STYLE
+                            | unsafe_sys::YAML_ANY_SCALAR_STYLE
                     );
                     Event::Scalar {
                         anchor: text(s.anchor),
@@ -166,10 +168,7 @@ impl<'a> Parser<'a> {
             let context = text(p.context.cast()).unwrap_or_default();
             let mark = p.problem_mark;
             let sep = if context.is_empty() { ":\n".to_string() } else { format!(",\n{context}:\n") };
-            YamlError(format!(
-                "YAML parse exception at line {}, column {}{sep}{problem}",
-                mark.line, mark.column
-            ))
+            YamlError(format!("YAML parse exception at line {}, column {}{sep}{problem}", mark.line, mark.column))
         }
     }
 }
@@ -246,8 +245,7 @@ impl Composer<'_> {
     }
 
     fn alias(&mut self, name: &str) -> Result<Yaml, YamlError> {
-        let value =
-            self.anchors.get(name).ok_or_else(|| YamlError(format!("Unknown alias `{name}`")))?;
+        let value = self.anchors.get(name).ok_or_else(|| YamlError(format!("Unknown alias `{name}`")))?;
         self.alias_nodes += value.size();
         if self.alias_nodes > MAX_ALIAS_NODES {
             return Err(YamlError("YAML aliases expand to too many nodes".into()));
@@ -303,10 +301,9 @@ impl Composer<'_> {
             let value = self.value(event)?;
             let sources = match value {
                 Yaml::Map(m) if key == "<<" => vec![m],
-                Yaml::Seq(items) if key == "<<" => items
-                    .into_iter()
-                    .filter_map(|i| if let Yaml::Map(m) = i { Some(m) } else { None })
-                    .collect(),
+                Yaml::Seq(items) if key == "<<" => {
+                    items.into_iter().filter_map(|i| if let Yaml::Map(m) = i { Some(m) } else { None }).collect()
+                }
                 value => {
                     match index.get(&key) {
                         Some(&i) => {
@@ -345,8 +342,8 @@ fn format_path<'a>(steps: impl Iterator<Item = &'a Step>) -> String {
             Step::Index(i) => out.push_str(&format!("[{i}]")),
             Step::Key(k) => {
                 let mut cs = k.chars();
-                let identifier = cs.next().is_some_and(char::is_alphabetic)
-                    && cs.all(|c| c.is_alphanumeric() || c == '_');
+                let identifier =
+                    cs.next().is_some_and(char::is_alphabetic) && cs.all(|c| c.is_alphanumeric() || c == '_');
                 if identifier {
                     out.push('.');
                     out.push_str(k);
@@ -384,9 +381,7 @@ fn plain_scalar(s: String) -> Yaml {
     match s.as_str() {
         "null" | "Null" | "NULL" | "~" | "" => Yaml::Null,
         "y" | "Y" | "yes" | "Yes" | "YES" | "on" | "On" | "ON" | "true" | "True" | "TRUE" => Yaml::Bool(true),
-        "n" | "N" | "no" | "No" | "NO" | "off" | "Off" | "OFF" | "false" | "False" | "FALSE" => {
-            Yaml::Bool(false)
-        }
+        "n" | "N" | "no" | "No" | "NO" | "off" | "Off" | "OFF" | "false" | "False" | "FALSE" => Yaml::Bool(false),
         _ => match number(&s) {
             Some(n) => Yaml::Num(n),
             None => Yaml::Str(s),

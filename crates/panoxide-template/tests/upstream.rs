@@ -6,7 +6,9 @@ use panoxide_template::{compile, Context, Val};
 use std::path::Path;
 
 fn render(path: &str, template: &str, json: &str) -> String {
-    let Val::Map(ctx) = Val::from(&serde_json::from_str::<serde_json::Value>(json).unwrap()) else { panic!("context is not a map") };
+    let Val::Map(ctx) = Val::from(&serde_json::from_str::<serde_json::Value>(json).unwrap()) else {
+        panic!("context is not a map")
+    };
     compile(path, template, None).unwrap().render(&ctx).render(None)
 }
 
@@ -32,9 +34,11 @@ fn golden() {
 
 #[test]
 fn errors_and_reflow() {
-    for (template, position) in
-        [("$if(x$and$endif$", "(line 1, column 6)"), ("$foo/nope$", "(line 1, column 10)"), ("$foo/left a$", "(line 1, column 11)")]
-    {
+    for (template, position) in [
+        ("$if(x$and$endif$", "(line 1, column 6)"),
+        ("$foo/nope$", "(line 1, column 10)"),
+        ("$foo/left a$", "(line 1, column 11)"),
+    ] {
         let e = compile("", template, None).unwrap_err().to_string();
         assert!(e.contains(position), "{e}");
     }

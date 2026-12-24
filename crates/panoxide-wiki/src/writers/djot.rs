@@ -6,12 +6,14 @@
 
 use super::common::*;
 use panoxide_core::ast::{
-    self, Alignment, Attr, Block, ListAttributes, ListNumberDelim, ListNumberStyle, MathType, Pandoc, QuoteType, Table, Target,
+    self, Alignment, Attr, Block, ListAttributes, ListNumberDelim, ListNumberStyle, MathType, Pandoc, QuoteType, Table,
+    Target,
 };
 use panoxide_core::util::stringify;
 use panoxide_core::{Env, Output, Result, WrapOption, WriterOptions};
 use panoxide_layout::{
-    after_break, blankline, cblock, char, cr, hang, hcat, lblock, literal, prefixed, rblock, space, vcat, vfill, vsep, Doc,
+    after_break, blankline, cblock, char, cr, hang, hcat, lblock, literal, prefixed, rblock, space, vcat, vfill, vsep,
+    Doc,
 };
 use panoxide_writer::{list_marker, make_sections, SectionOptions, SimpleTable};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -82,11 +84,8 @@ enum Part {
 
 fn render(blocks: &[Block], opts: &WriterOptions, sections: bool) -> Doc {
     let mut c = Converter { reference_links: opts.reference_links, ..Default::default() };
-    let parts = if sections {
-        c.blocks(&make_sections(&SectionOptions::default(), blocks.to_vec()))
-    } else {
-        c.blocks(blocks)
-    };
+    let parts =
+        if sections { c.blocks(&make_sections(&SectionOptions::default(), blocks.to_vec())) } else { c.blocks(blocks) };
     let mut r = Renderer {
         auto_ids: c.auto_ids,
         note_order: HashMap::new(),
@@ -231,12 +230,15 @@ impl Converter {
             Block::RawBlock(f, s) if f == "djot" => node(Part::Raw(s.clone())),
             Block::RawBlock(f, s) => node(Part::Code(format!("={f}"), s.clone())),
             Block::BlockQuote(bs) => node(Part::Quote(self.blocks(bs))),
-            Block::BulletList(items) => node(Part::Bullet(is_compact(items), items.iter().map(|i| self.blocks(i)).collect())),
+            Block::BulletList(items) => {
+                node(Part::Bullet(is_compact(items), items.iter().map(|i| self.blocks(i)).collect()))
+            }
             Block::OrderedList(a, items) => {
                 node(Part::Ordered(a.clone(), is_compact(items), items.iter().map(|i| self.blocks(i)).collect()))
             }
             Block::DefinitionList(items) => {
-                let tight = items.iter().all(|(_, defs)| defs.first().is_none_or(|d| is_compact(std::slice::from_ref(d))));
+                let tight =
+                    items.iter().all(|(_, defs)| defs.first().is_none_or(|d| is_compact(std::slice::from_ref(d))));
                 let items = items.iter().map(|(term, defs)| {
                     let term = self.inlines(term);
                     let mut out = Vec::new();
@@ -448,7 +450,11 @@ fn normalize_label(s: &str) -> String {
 fn identifier(s: &str) -> String {
     let words = s.split(|c: char| c.is_whitespace() || "][~!@#$%^&*(){}`,.<>\\|=+/".contains(c));
     let id = words.filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-");
-    if id.is_empty() { "sec".to_string() } else { id }
+    if id.is_empty() {
+        "sec".to_string()
+    } else {
+        id
+    }
 }
 
 struct Renderer {
@@ -677,7 +683,9 @@ fn nested_divs(bs: &[Node<Part>], n: usize) -> usize {
 }
 
 fn marker(ListAttributes(_, style, delim): &ListAttributes, n: i64) -> String {
-    let letter = |first: u8| char::from_u32(u32::from(first) + (n - 1).rem_euclid(26) as u32).map_or(String::new(), String::from);
+    let letter = |first: u8| {
+        char::from_u32(u32::from(first) + (n - 1).rem_euclid(26) as u32).map_or(String::new(), String::from)
+    };
     let number = match style {
         ListNumberStyle::UpperAlpha => letter(b'A'),
         ListNumberStyle::LowerAlpha => letter(b'a'),

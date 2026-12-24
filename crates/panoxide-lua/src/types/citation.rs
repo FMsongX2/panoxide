@@ -25,22 +25,38 @@ impl UserData for Citation {
                     Ok(1)
                 })
                 .op("__tojson", |l| push_json(l, &Args::new(l, "").req(1, "self", peek_citation)?))
-                .prop("id", |l, c| one(l, &c.id, push_text), |l, i, mut c| {
-                    c.id = force(peek_text(l, i))?;
-                    Ok(c)
-                })
-                .prop("mode", |l, c| push_enum(l, &c.mode), |l, i, mut c| {
-                    c.mode = force(peek_enum(l, i, CITATION_MODES))?;
-                    Ok(c)
-                })
-                .prop("prefix", |l, c| one(l, &c.prefix, |l, x| push_inlines(l, x)), |l, i, mut c| {
-                    c.prefix = force(peek_inlines_fuzzy(l, i))?;
-                    Ok(c)
-                })
-                .prop("suffix", |l, c| one(l, &c.suffix, |l, x| push_inlines(l, x)), |l, i, mut c| {
-                    c.suffix = force(peek_inlines_fuzzy(l, i))?;
-                    Ok(c)
-                })
+                .prop(
+                    "id",
+                    |l, c| one(l, &c.id, push_text),
+                    |l, i, mut c| {
+                        c.id = force(peek_text(l, i))?;
+                        Ok(c)
+                    },
+                )
+                .prop(
+                    "mode",
+                    |l, c| push_enum(l, &c.mode),
+                    |l, i, mut c| {
+                        c.mode = force(peek_enum(l, i, CITATION_MODES))?;
+                        Ok(c)
+                    },
+                )
+                .prop(
+                    "prefix",
+                    |l, c| one(l, &c.prefix, |l, x| push_inlines(l, x)),
+                    |l, i, mut c| {
+                        c.prefix = force(peek_inlines_fuzzy(l, i))?;
+                        Ok(c)
+                    },
+                )
+                .prop(
+                    "suffix",
+                    |l, c| one(l, &c.suffix, |l, x| push_inlines(l, x)),
+                    |l, i, mut c| {
+                        c.suffix = force(peek_inlines_fuzzy(l, i))?;
+                        Ok(c)
+                    },
+                )
                 .prop(
                     "note_num",
                     |l, c| {
@@ -101,9 +117,7 @@ pub fn peek_list_attributes(l: Lua, i: c_int) -> Peek<ListAttributes> {
         for n in 1..=3 {
             l.raw_geti(i, n);
         }
-        let r = (|| {
-            Ok(ListAttributes(peek_int(l, top + 1)?, peek_style(l, top + 2)?, peek_delim(l, top + 3)?))
-        })();
+        let r = (|| Ok(ListAttributes(peek_int(l, top + 1)?, peek_style(l, top + 2)?, peek_delim(l, top + 3)?)))();
         l.set_top(top);
         r
     };
@@ -128,14 +142,22 @@ impl UserData for ListAttributes {
                         Ok(a)
                     },
                 )
-                .prop("style", |l, a| push_enum(l, &a.1), |l, i, mut a| {
-                    a.1 = force(peek_style(l, i))?;
-                    Ok(a)
-                })
-                .prop("delimiter", |l, a| push_enum(l, &a.2), |l, i, mut a| {
-                    a.2 = force(peek_delim(l, i))?;
-                    Ok(a)
-                })
+                .prop(
+                    "style",
+                    |l, a| push_enum(l, &a.1),
+                    |l, i, mut a| {
+                        a.1 = force(peek_style(l, i))?;
+                        Ok(a)
+                    },
+                )
+                .prop(
+                    "delimiter",
+                    |l, a| push_enum(l, &a.2),
+                    |l, i, mut a| {
+                        a.2 = force(peek_delim(l, i))?;
+                        Ok(a)
+                    },
+                )
                 .method("clone", |l| {
                     push_ud(l, Args::new(l, "clone").req(1, "a", peek_ud::<ListAttributes>)?).map(|_| 1)
                 })

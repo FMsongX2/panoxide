@@ -35,9 +35,7 @@ fn block_to_inlines(b: Block) -> Vec<Inline> {
         })),
         Block::RawBlock(f, t) => vec![Inline::RawInline(f, t)],
         Block::BlockQuote(bs) | Block::Div(_, bs) | Block::Figure(_, _, bs) => blocks_to_inlines(bs),
-        Block::OrderedList(_, items) | Block::BulletList(items) => {
-            concat(items.into_iter().map(blocks_to_inlines))
-        }
+        Block::OrderedList(_, items) | Block::BulletList(items) => concat(items.into_iter().map(blocks_to_inlines)),
         Block::DefinitionList(items) => concat(items.into_iter().map(|(mut term, defs)| {
             push_inline(&mut term, Inline::Str(":".to_string()));
             push_inline(&mut term, Inline::Space);

@@ -63,8 +63,7 @@ pub fn process_citations(doc: &mut Pandoc, env: &mut Env) -> Result<()> {
         after_punctuation: flag(&doc.meta, "notes-after-punctuation").unwrap_or(style.options.is_note_style),
         punctuation_in_quote: locale.punctuation_in_quote == Some(true),
     };
-    let bibliography: Vec<(Str, Inlines)> =
-        if suppress_bibliography { Vec::new() } else { result.bibliography };
+    let bibliography: Vec<(Str, Inlines)> = if suppress_bibliography { Vec::new() } else { result.bibliography };
     if style.options.is_note_style {
         for_text(doc, &mut InNotes);
         for_text(doc, &mut MakeNotes);
@@ -103,7 +102,9 @@ fn is_url(s: &str) -> bool {
 fn fetch(name: &str, env: &mut Env) -> Option<Result<Vec<u8>>> {
     if is_url(name) {
         return Some(match env.http {
-            Some(get) => get(name, env).map(|r| r.0).map_err(|e| Error::Other(61, format!("Could not fetch {name}\n{e}"))),
+            Some(get) => {
+                get(name, env).map(|r| r.0).map_err(|e| Error::Other(61, format!("Could not fetch {name}\n{e}")))
+            }
             None if env.sandbox.is_some() => return None,
             None => Err(Error::Other(61, "pandoc was compiled without HTTP support".into())),
         });
@@ -134,7 +135,8 @@ fn load_style(meta: &Meta, env: &mut Env) -> Result<Style> {
     let name = ["csl", "citation-style"].iter().find_map(|k| meta.get(*k)).and_then(meta_text);
     let text = match &name {
         Some(n) => {
-            let with_extension = |n: &str| if Path::new(n).extension().is_some() { n.into() } else { format!("{n}.csl") };
+            let with_extension =
+                |n: &str| if Path::new(n).extension().is_some() { n.into() } else { format!("{n}.csl") };
             let file = with_extension(n);
             let bytes = fetch(n, env)
                 .or_else(|| fetch(&file, env))
@@ -395,7 +397,10 @@ fn insert_bibliography(doc: &mut Pandoc, style: &Style, entries: Vec<(Str, Inlin
         classes.push("hanging-indent".into());
     }
     let mut attributes = Vec::new();
-    for (k, v) in [("entry-spacing", style.options.entry_spacing), ("line-spacing", style.options.line_spacing.filter(|n| *n > 1))] {
+    for (k, v) in [
+        ("entry-spacing", style.options.entry_spacing),
+        ("line-spacing", style.options.line_spacing.filter(|n| *n > 1)),
+    ] {
         if let Some(v) = v {
             attributes.push((k.to_string(), v.to_string()));
         }

@@ -16,8 +16,8 @@ const RELATIONSHIPS: &str = "r";
 const MAX_GRID: usize = 20_000_000;
 
 pub fn read(input: &Input) -> Result<Pandoc> {
-    let archive = Archive::open(input.bytes())
-        .map_err(|e| Error::Parse(format!("Failed to unpack XLSX archive: {e}")))?;
+    let archive =
+        Archive::open(input.bytes()).map_err(|e| Error::Parse(format!("Failed to unpack XLSX archive: {e}")))?;
     let blocks = Workbook::open(&archive).map_err(|e| Error::Parse(format!("Failed to parse XLSX: {e}")))?;
     let mut out = Vec::new();
     for (i, (name, cells)) in blocks.sheets.iter().enumerate() {
@@ -65,7 +65,8 @@ impl Workbook {
         let workbook = part(archive, path)?;
         let context = |m: &str| format!("{m} (context: Parsing workbook.xml from: {path})");
         let mut entries = Vec::new();
-        for (i, s) in workbook.child("sheets").ok_or_else(|| context("Missing <sheets>"))?.children("sheet").enumerate() {
+        for (i, s) in workbook.child("sheets").ok_or_else(|| context("Missing <sheets>"))?.children("sheet").enumerate()
+        {
             let id = s.attr_prefixed(RELATIONSHIPS, "id").ok_or_else(|| context("Missing r:id"))?;
             entries.push((s.attr("name").map_or_else(|| format!("Sheet{}", i + 1), str::to_string), id));
         }
@@ -74,7 +75,10 @@ impl Workbook {
             _ => Element::default(),
         };
         let by_type = |suffix: &str| {
-            relationships.elements().rfind(|r| r.attr("Type").is_some_and(|t| t.contains(suffix))).and_then(|r| r.attr("Target"))
+            relationships
+                .elements()
+                .rfind(|r| r.attr("Type").is_some_and(|t| t.contains(suffix)))
+                .and_then(|r| r.attr("Target"))
         };
         let strings = match by_type("sharedStrings") {
             Some(t) => part(archive, &format!("xl/{t}"))?.children("si").map(shared_string).collect(),

@@ -120,11 +120,8 @@ fn sources<'a>(text: &'a str, env: &Env) -> Vec<(String, Cow<'a, str>)> {
 
 /// Expands tabs and normalizes to NFC.
 fn prepare<'a>(text: Cow<'a, str>, opts: &ReaderOptions) -> Cow<'a, str> {
-    let text = if opts.preserve_tabs || !text.contains('\t') {
-        text
-    } else {
-        Cow::Owned(expand_tabs(&text, opts.tab_stop))
-    };
+    let text =
+        if opts.preserve_tabs || !text.contains('\t') { text } else { Cow::Owned(expand_tabs(&text, opts.tab_stop)) };
     if text.is_ascii() || is_nfc_quick(text.chars()) == IsNormalized::Yes {
         text
     } else {

@@ -306,8 +306,13 @@ impl Writer<'_> {
             }
             Inline::Note(bs) => {
                 let n = self.notes.len() + 1;
-                let mut inner =
-                    Writer { opts: self.opts, notes: Vec::new(), markers: self.markers.clone(), html: self.html, start: None };
+                let mut inner = Writer {
+                    opts: self.opts,
+                    notes: Vec::new(),
+                    markers: self.markers.clone(),
+                    html: self.html,
+                    start: None,
+                };
                 let text = inner.blocks(bs, env)?;
                 self.notes.push(format!("fn{n}. {text}\n"));
                 out.push_str(&format!("[{n}]"));

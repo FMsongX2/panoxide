@@ -141,14 +141,41 @@ struct Reader<'e, 't> {
 }
 
 const METADATA: &[&str] = &[
-    "title", "author", "subject", "keywords", "category", "comment", "doccomm", "hlinkbase", "manager", "company",
-    "operator", "generator",
+    "title",
+    "author",
+    "subject",
+    "keywords",
+    "category",
+    "comment",
+    "doccomm",
+    "hlinkbase",
+    "manager",
+    "company",
+    "operator",
+    "generator",
 ];
 
 const IGNORED_GROUPS: &[&str] = &[
-    "colortbl", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr", "footerf", "revtbl",
-    "themedata", "colorschememapping", "xmlnstbl", "filetbl", "latentstyles", "datastore", "pntxta", "pntxtb",
-    "nonesttables", "wgrffmtfilter",
+    "colortbl",
+    "header",
+    "headerl",
+    "headerr",
+    "headerf",
+    "footer",
+    "footerl",
+    "footerr",
+    "footerf",
+    "revtbl",
+    "themedata",
+    "colorschememapping",
+    "xmlnstbl",
+    "filetbl",
+    "latentstyles",
+    "datastore",
+    "pntxta",
+    "pntxtb",
+    "nonesttables",
+    "wgrffmtfilter",
 ];
 
 impl Reader<'_, '_> {
@@ -193,7 +220,8 @@ impl Reader<'_, '_> {
                 Tok::Hex(b) => {
                     if self.skip > 0 {
                         self.skip -= 1;
-                        self.segments.push(Segment { props: self.props.clone(), kind: SegmentKind::Text(String::new()) });
+                        self.segments
+                            .push(Segment { props: self.props.clone(), kind: SegmentKind::Text(String::new()) });
                     } else {
                         let c = self.charset.decode(*b);
                         self.text(c.encode_utf8(&mut [0; 4]));

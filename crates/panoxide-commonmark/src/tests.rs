@@ -165,20 +165,17 @@ fn html_blocks() {
 
 #[test]
 fn malformed_input_does_not_panic() {
-    let opts = ReaderOptions {
-        extensions: panoxide_core::ext::default_extensions("commonmark_x"),
-        ..Default::default()
-    };
+    let opts =
+        ReaderOptions { extensions: panoxide_core::ext::default_extensions("commonmark_x"), ..Default::default() };
     let read = |s: &str| read(&Input::Text(s.into()), &opts, &mut Env::default());
-    for piece in ["[", "![", "](", "`", "``` {", "$", "{.a", ":::", "[^", "*", "~", "'", "<", "|", "\\", "&#", "- ", "\u{0}"] {
+    for piece in
+        ["[", "![", "](", "`", "``` {", "$", "{.a", ":::", "[^", "*", "~", "'", "<", "|", "\\", "&#", "- ", "\u{0}"]
+    {
         for n in [1, 2, 3, 40] {
             assert!(read(&piece.repeat(n)).is_ok(), "{piece} {n}");
         }
     }
     assert!(read(&">".repeat(5000)).is_err());
     assert!(read(&"[".repeat(20_000)).is_ok());
-    assert_eq!(
-        read("{.a}\n b\n").unwrap_err().to_string(),
-        "Error at (line 2, column 2):\nunexpected b\n b\n ^"
-    );
+    assert_eq!(read("{.a}\n b\n").unwrap_err().to_string(), "Error at (line 2, column 2):\nunexpected b\n b\n ^");
 }

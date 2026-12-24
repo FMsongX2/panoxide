@@ -5,8 +5,8 @@
 //! Copyright (c) 2023, John MacFarlane. BSD-3-Clause; see licenses/typst-hs.txt.
 
 use super::func::{build_element, build_matrix, func, Closure, Func, Kind};
-use super::regex::Re;
 use super::parse::{line_column, parse_typst, ParseError};
+use super::regex::Re;
 use super::syntax::*;
 use super::value::*;
 use super::{builtins, constructors, files, mathclass, methods};
@@ -682,9 +682,7 @@ impl<'a> Env<'a> {
         };
         let matches = match (&rule.selector, c) {
             (Selector::Str(_), Content::Txt(t)) => regex.map(|(r, _)| (r.find_all(t), t)),
-            (Selector::Regex(r), Content::Txt(t)) => {
-                Some((r.find_all(t), t)).filter(|(ms, _)| !ms.is_empty())
-            }
+            (Selector::Regex(r), Content::Txt(t)) => Some((r.find_all(t), t)).filter(|(ms, _)| !ms.is_empty()),
             (Selector::Label(l), Content::Elt(e)) => {
                 if !matches!(e.get("label"), Some(Val::Label(k)) if k == l) {
                     return Ok(None);
@@ -1119,9 +1117,7 @@ impl<'a> Env<'a> {
                 let items: Vec<Val> = match self.eval(source)? {
                     Val::Str(s) => s.chars().map(|c| Val::from(&*c.encode_utf8(&mut [0; 4]))).collect(),
                     Val::Array(a) => a.to_vec(),
-                    Val::Dict(d) => {
-                        d.iter().map(|(k, v)| Val::array(vec![Val::Str(k.clone()), v.clone()])).collect()
-                    }
+                    Val::Dict(d) => d.iter().map(|(k, v)| Val::array(vec![Val::Str(k.clone()), v.clone()])).collect(),
                     _ => return fail("For expression requires an Array or Dictionary"),
                 };
                 let mut out = Val::None;

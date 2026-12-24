@@ -205,7 +205,9 @@ fn reference(record: &Record) -> Reference<Inlines> {
 fn date(s: &str) -> Date {
     match s.parse::<i64>() {
         Ok(year) => Date { parts: vec![vec![year]], ..Date::default() },
-        Err(_) => raw_date_edtf(s).filter(|_| s != "-").unwrap_or_else(|| Date { literal: Some(s.to_string()), ..Date::default() }),
+        Err(_) => raw_date_edtf(s)
+            .filter(|_| s != "-")
+            .unwrap_or_else(|| Date { literal: Some(s.to_string()), ..Date::default() }),
     }
 }
 

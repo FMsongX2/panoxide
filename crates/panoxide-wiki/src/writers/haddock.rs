@@ -78,7 +78,10 @@ impl Writer<'_> {
                 for (term, defs) in items {
                     let term = nowrap(self.inlines(term, env)?);
                     let end = if is_compact(defs) { cr() } else { blankline() };
-                    let defs = defs.iter().map(|d| Ok(nest(4, self.blocks(d, env)?) + end.clone())).collect::<Result<Vec<_>>>()?;
+                    let defs = defs
+                        .iter()
+                        .map(|d| Ok(nest(4, self.blocks(d, env)?) + end.clone()))
+                        .collect::<Result<Vec<_>>>()?;
                     out.push(literal("[") + term + literal("]") + cr() + vcat(defs));
                 }
                 vcat(out) + blankline()

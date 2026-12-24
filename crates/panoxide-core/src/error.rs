@@ -60,7 +60,7 @@ impl fmt::Display for Error {
                     f.write_str("\nPandoc can convert to PDF, but not from PDF.")?;
                 }
                 Ok(())
-            },
+            }
             Error::UnknownWriter(n) => {
                 write!(f, "Unknown output format '{n}'")?;
                 if n == "pdf" {
@@ -70,7 +70,7 @@ impl fmt::Display for Error {
                     )?;
                 }
                 Ok(())
-            },
+            }
             Error::UnsupportedExtension(e, fmt_) => {
                 write!(
                     f,

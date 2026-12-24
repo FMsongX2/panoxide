@@ -359,7 +359,8 @@ impl CustomFormat {
     /// Renders a document. Fragments end with a newline; standalone output is left as it is.
     pub fn write(&self, doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output> {
         let function = self.function(["Writer", "ByteStringWriter"], "writer")?;
-        let mut o = WriterOpts::new(opts.clone(), env.data_dir.as_deref()).map_err(|e| e.into_error(self.interpreter.l))?;
+        let mut o =
+            WriterOpts::new(opts.clone(), env.data_dir.as_deref()).map_err(|e| e.into_error(self.interpreter.l))?;
         o.extensions = self.enabled();
         let standalone = o.template.is_some();
         self.interpreter.with(env, |l| {
@@ -457,7 +458,10 @@ pub fn run_interpreter(args: &[String], env: &mut Env) -> Result<()> {
     let script_args = args.get(n + 1..).unwrap_or_default();
     let info = || {
         println!("{LUA_COPYRIGHT}");
-        println!("Embedded in panoxide {}, compatible with pandoc {REFERENCE_PANDOC_VERSION}", env!("CARGO_PKG_VERSION"));
+        println!(
+            "Embedded in panoxide {}, compatible with pandoc {REFERENCE_PANDOC_VERSION}",
+            env!("CARGO_PKG_VERSION")
+        );
     };
     let interpreter = Interpreter::new(&Globals::default(), env)?;
     interpreter.with(env, |l| {

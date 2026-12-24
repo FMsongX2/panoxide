@@ -312,8 +312,7 @@ impl Parser<'_> {
 
     /// The rest of a string literal after its opening quote.
     fn string(&mut self) -> Result<String, String> {
-        const INVALID: &str =
-            "Cannot decode input: Data.Text.Internal.Encoding.decodeUtf8: Invalid UTF-8 stream";
+        const INVALID: &str = "Cannot decode input: Data.Text.Internal.Encoding.decodeUtf8: Invalid UTF-8 stream";
         let bytes = self.src.as_bytes();
         let start = self.pos;
         let mut simple = true;

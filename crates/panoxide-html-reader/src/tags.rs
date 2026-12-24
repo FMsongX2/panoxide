@@ -285,9 +285,8 @@ impl Tokenizer<'_> {
                     let from = self.i;
                     // The first character always belongs to the name, even `=`.
                     self.i += self.cur_char().map_or(1, char::len_utf8);
-                    let stop = |c: &u8| {
-                        is_white(*c) || matches!(c, b'/' | b'=' | b'>') || (*c == b'?' && kind == Kind::Xml)
-                    };
+                    let stop =
+                        |c: &u8| is_white(*c) || matches!(c, b'/' | b'=' | b'>') || (*c == b'?' && kind == Kind::Xml);
                     self.i = self.b[self.i..].iter().position(stop).map_or(self.b.len(), |n| self.i + n);
                     attrs.push((self.src[from..self.i].to_string(), String::new()));
                     named = true;
@@ -353,11 +352,8 @@ impl Tokenizer<'_> {
                 return;
             }
             let digits = self.src[from..from + len].trim_start_matches('0');
-            let code = if digits.is_empty() {
-                Some(0)
-            } else {
-                u32::from_str_radix(digits, if hex { 16 } else { 10 }).ok()
-            };
+            let code =
+                if digits.is_empty() { Some(0) } else { u32::from_str_radix(digits, if hex { 16 } else { 10 }).ok() };
             out.push(match code {
                 Some(n) if n <= 0x10ffff => char::from_u32(n).unwrap_or('\u{fffd}'),
                 _ => '?',

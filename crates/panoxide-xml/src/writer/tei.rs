@@ -22,8 +22,9 @@ pub fn write_tei(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Ou
         return finish(opts, w.env, body, Context::new());
     }
     let cell = std::cell::RefCell::new(&mut w);
-    let ctx =
-        meta_context(&doc.meta, &mut |b| cell.borrow_mut().blocks(b), &mut |i| Ok(cell.borrow_mut().inlines(i)?.chomp()))?;
+    let ctx = meta_context(&doc.meta, &mut |b| cell.borrow_mut().blocks(b), &mut |i| {
+        Ok(cell.borrow_mut().inlines(i)?.chomp())
+    })?;
     finish(opts, env, body, ctx)
 }
 
@@ -48,9 +49,7 @@ impl Writer<'_> {
     fn block(&mut self, b: &Block) -> Result<Doc> {
         Ok(match b {
             Block::Plain(i) | Block::Para(i) => inline_tag("p", &[], self.inlines(i)?),
-            Block::LineBlock(lines) => {
-                inline_tag("p", &[], self.inlines(&lines.join(&Inline::LineBreak))?)
-            }
+            Block::LineBlock(lines) => inline_tag("p", &[], self.inlines(&lines.join(&Inline::LineBreak))?),
             Block::CodeBlock(attr, code) => {
                 let language = code_language(attr).unwrap_or_default();
                 let start = literal(&format!("<ab type='codeblock {}'>", escape(&language)));

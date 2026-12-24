@@ -51,8 +51,10 @@ impl Writer<'_> {
                 }
                 '\\' => ext.has(RAW_TEX) || !next.is_some_and(is_alnum),
                 '*' | '`' | '[' | ']' => true,
-                '_' => !(ext.has(INTRAWORD_UNDERSCORES) || commonmark)
-                    || !(prev.is_some_and(is_alnum) && next.is_some_and(is_alnum)),
+                '_' => {
+                    !(ext.has(INTRAWORD_UNDERSCORES) || commonmark)
+                        || !(prev.is_some_and(is_alnum) && next.is_some_and(is_alnum))
+                }
                 '!' if next == Some('[') => {
                     // The backslash before the exclamation mark is enough.
                     out.push_str("\\![");
@@ -67,7 +69,8 @@ impl Writer<'_> {
                         && next.is_some_and(|n| n == '_' || n == '{' || is_alnum(n))
                 }
                 '#' if prev.is_none_or(char::is_whitespace) => {
-                    !ext.has(SPACE_IN_ATX_HEADER) || rest.trim_start_matches('#').chars().next().is_none_or(char::is_whitespace)
+                    !ext.has(SPACE_IN_ATX_HEADER)
+                        || rest.trim_start_matches('#').chars().next().is_none_or(char::is_whitespace)
                 }
                 '|' => ext.has(PIPE_TABLES),
                 '^' => ext.has(SUPERSCRIPT),
@@ -160,7 +163,8 @@ fn list_marker_with(word: &str, lax: bool) -> Option<(bool, usize)> {
                 (lax || number.len() <= 9) && number.bytes().all(|b| b.is_ascii_digit())
             } else if single {
                 // An initial such as `B.` needs two spaces to start a list.
-                first == '#' || (first.is_ascii_alphabetic() && (lax || !(first.is_ascii_uppercase() && body.ends_with('.'))))
+                first == '#'
+                    || (first.is_ascii_alphabetic() && (lax || !(first.is_ascii_uppercase() && body.ends_with('.'))))
             } else {
                 is_roman(number)
             }

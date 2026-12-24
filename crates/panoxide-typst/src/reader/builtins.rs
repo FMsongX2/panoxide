@@ -46,8 +46,7 @@ fn strip_module(name: &str) -> &str {
 }
 
 fn math_module() -> Map {
-    let mut m: Map =
-        MATH_ELEMENTS.iter().map(|s| (strip_module(s.name).into(), element(s, Map::new()))).collect();
+    let mut m: Map = MATH_ELEMENTS.iter().map(|s| (strip_module(s.name).into(), element(s, Map::new()))).collect();
     m.insert(
         "mat".into(),
         Val::Func(Rc::new(Func { name: Some("mat".into()), scope: Rc::default(), kind: Kind::Matrix })),

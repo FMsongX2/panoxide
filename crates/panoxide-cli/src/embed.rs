@@ -161,7 +161,8 @@ impl Embedder<'_> {
         }
         // Avoids endless recursion of style sheets that import each other.
         self.cache.insert(src.to_string(), None);
-        let address = if is_uri(src) || src.starts_with("//") { src } else { src.split(['?', '#']).next().unwrap_or(src) };
+        let address =
+            if is_uri(src) || src.starts_with("//") { src } else { src.split(['?', '#']).next().unwrap_or(src) };
         let result = match fetch(address, self.env) {
             Ok((data, mime)) => {
                 let mime = mime.unwrap_or_else(|| "application/octet-stream".into());
@@ -204,8 +205,13 @@ impl Embedder<'_> {
     /// removed and runs of white space shortened.
     fn css(&mut self, css: &str, base: &str) -> String {
         let resolve = |url: &str| {
-            let relative = !base.is_empty() && !is_uri(url) && !url.starts_with(['/', '#']) && !url.starts_with("data:");
-            if relative { format!("{base}/{url}") } else { url.to_string() }
+            let relative =
+                !base.is_empty() && !is_uri(url) && !url.starts_with(['/', '#']) && !url.starts_with("data:");
+            if relative {
+                format!("{base}/{url}")
+            } else {
+                url.to_string()
+            }
         };
         let mut out = String::with_capacity(css.len());
         let mut rest = css;
@@ -251,14 +257,19 @@ impl Embedder<'_> {
             return None;
         }
         let text = String::from_utf8_lossy(&data);
-        let mut tags = parse_verbatim(&text).into_iter().map(|t| t.tag).skip_while(|t| !matches!(t, Tag::Open(n, _) if n == "svg"));
+        let mut tags = parse_verbatim(&text)
+            .into_iter()
+            .map(|t| t.tag)
+            .skip_while(|t| !matches!(t, Tag::Open(n, _) if n == "svg"));
         let Some(Tag::Open(_, own)) = tags.next() else { return None };
         let hash = sha1_hex(&data);
         let id = get(attrs, "id").or(get(&own, "id")).map_or_else(|| format!("svg_{}", &hash[..20]), str::to_string);
 
         let mut out: Attrs = vec![("role".into(), "img".into())];
         out.extend(get(attrs, "alt").map(|a| ("aria-label".to_string(), a.to_string())));
-        out.extend(attrs.iter().filter(|a| !["src", "class", "id", "role", "aria-label"].contains(&a.0.as_str())).cloned());
+        out.extend(
+            attrs.iter().filter(|a| !["src", "class", "id", "role", "aria-label"].contains(&a.0.as_str())).cloned(),
+        );
         for (k, v) in &own {
             let skipped = k.starts_with("xmlns") || ["id", "version", "class"].contains(&k.as_str());
             if !skipped && get(&out, k).is_none() {

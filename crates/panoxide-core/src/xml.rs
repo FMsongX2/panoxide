@@ -387,9 +387,8 @@ impl<'a> Scan<'a> {
             let radix = if self.eat("x") { 16 } else { 10 };
             let digits = self.take_until(|c| !c.is_digit(radix));
             let n = u32::from_str_radix(digits, radix).ok()?;
-            let c = char::from_u32(n).filter(|&c| {
-                matches!(c, '\t' | '\n' | '\r') || (c >= ' ' && !matches!(c, '\u{FFFE}' | '\u{FFFF}'))
-            })?;
+            let c = char::from_u32(n)
+                .filter(|&c| matches!(c, '\t' | '\n' | '\r') || (c >= ' ' && !matches!(c, '\u{FFFE}' | '\u{FFFF}')))?;
             return self.eat(";").then(|| Content::Text(c.to_string()));
         }
         let (prefix, local) = self.name()?;
@@ -516,11 +515,7 @@ impl<'a> Scan<'a> {
 
     fn instruction(&mut self) -> Result<Token, Fail> {
         let at = self.pos;
-        let name = self.ident().ok_or(Fail::new(
-            at,
-            &["instruction", "identifier"],
-            "Failed reading: takeWhile1",
-        ))?;
+        let name = self.ident().ok_or(Fail::new(at, &["instruction", "identifier"], "Failed reading: takeWhile1"))?;
         if name == "xml" {
             while self.attribute().is_some() {}
             self.skip_space();
@@ -850,15 +845,79 @@ impl<'a> Parser<'a> {
 
 /// HTML names pandoc does not know although HTML defines them.
 const UNKNOWN_ENTITIES: &[&str] = &[
-    "CenterDot", "CloseCurlyDoubleQuote", "CloseCurlyQuote", "DownArrow", "Iukcy", "Jukcy", "LeftArrow",
-    "NonBreakingSpace", "OpenCurlyDoubleQuote", "OpenCurlyQuote", "PlusMinus", "RightArrow", "ThinSpace",
-    "Uacute", "Ubrcy", "Ubreve", "Ucirc", "Ucy", "Udblac", "Ufr", "Ugrave", "Umacr", "Uogon", "Uopf",
-    "UpArrow", "Upsi", "Upsilon", "Uring", "Uscr", "Utilde", "Uuml", "VerticalLine", "VeryThinSpace", "YIcy",
-    "YUcy", "Ycy", "bigstar", "blacklozenge", "blacktriangle", "blacktriangledown", "blacktriangleleft",
-    "blacktriangleright", "bullet", "centerdot", "checkmark", "circledR", "clubsuit", "ddagger",
-    "diamondsuit", "div", "downarrow", "heartsuit", "iukcy", "jukcy", "lbrace", "lbrack", "leftarrow",
-    "lozenge", "maltese", "natural", "pm", "rbrace", "rbrack", "rightarrow", "spadesuit", "triangle",
-    "triangledown", "triangleleft", "triangleright", "uparrow", "vArr", "vert", "yicy",
+    "CenterDot",
+    "CloseCurlyDoubleQuote",
+    "CloseCurlyQuote",
+    "DownArrow",
+    "Iukcy",
+    "Jukcy",
+    "LeftArrow",
+    "NonBreakingSpace",
+    "OpenCurlyDoubleQuote",
+    "OpenCurlyQuote",
+    "PlusMinus",
+    "RightArrow",
+    "ThinSpace",
+    "Uacute",
+    "Ubrcy",
+    "Ubreve",
+    "Ucirc",
+    "Ucy",
+    "Udblac",
+    "Ufr",
+    "Ugrave",
+    "Umacr",
+    "Uogon",
+    "Uopf",
+    "UpArrow",
+    "Upsi",
+    "Upsilon",
+    "Uring",
+    "Uscr",
+    "Utilde",
+    "Uuml",
+    "VerticalLine",
+    "VeryThinSpace",
+    "YIcy",
+    "YUcy",
+    "Ycy",
+    "bigstar",
+    "blacklozenge",
+    "blacktriangle",
+    "blacktriangledown",
+    "blacktriangleleft",
+    "blacktriangleright",
+    "bullet",
+    "centerdot",
+    "checkmark",
+    "circledR",
+    "clubsuit",
+    "ddagger",
+    "diamondsuit",
+    "div",
+    "downarrow",
+    "heartsuit",
+    "iukcy",
+    "jukcy",
+    "lbrace",
+    "lbrack",
+    "leftarrow",
+    "lozenge",
+    "maltese",
+    "natural",
+    "pm",
+    "rbrace",
+    "rbrack",
+    "rightarrow",
+    "spadesuit",
+    "triangle",
+    "triangledown",
+    "triangleleft",
+    "triangleright",
+    "uparrow",
+    "vArr",
+    "vert",
+    "yicy",
 ];
 
 fn html_entity(name: &str) -> Option<&'static str> {

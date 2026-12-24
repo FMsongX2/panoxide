@@ -21,11 +21,9 @@ pub fn write_texinfo(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Resul
     Entries { writer: &mut w }.blocks(&mut blocks);
     let mut ctx = if opts.standalone() {
         let cell = RefCell::new(&mut w);
-        panoxide_template::meta_context(
-            &doc.meta,
-            &mut |b| Ok(cell.borrow_mut().blocks(b)),
-            &mut |i| Ok(cell.borrow_mut().inlines(i).chomp()),
-        )?
+        panoxide_template::meta_context(&doc.meta, &mut |b| Ok(cell.borrow_mut().blocks(b)), &mut |i| {
+            Ok(cell.borrow_mut().inlines(i).chomp())
+        })?
     } else {
         Context::new()
     };
@@ -203,7 +201,13 @@ impl Texinfo<'_> {
             Block::Div(_, x) => self.blocks(x),
             Block::Figure(_, Caption(_, caption), x) => self.figure(caption, x),
             Block::CodeBlock(_, s) => {
-                blankline() + "@verbatim" + cr() + literal(s.trim_end_matches('\n')) + cr() + "@end verbatim" + blankline()
+                blankline()
+                    + "@verbatim"
+                    + cr()
+                    + literal(s.trim_end_matches('\n'))
+                    + cr()
+                    + "@end verbatim"
+                    + blankline()
             }
             Block::RawBlock(f, s) => raw(f, s),
             Block::BlockQuote(x) => literal("@quotation") + cr() + self.blocks(x) + cr() + "@end quotation",
@@ -215,9 +219,7 @@ impl Texinfo<'_> {
             }
             Block::Header(0, _, x) => cr() + self.top(x),
             Block::Header(level, attr, x) => match section_command(*level) {
-                Some(command) => {
-                    blankline() + "@node " + literal(node(attr, NODE)) + cr() + command + self.inlines(x)
-                }
+                Some(command) => blankline() + "@node " + literal(node(attr, NODE)) + cr() + command + self.inlines(x),
                 None => self.block(&Block::Para(x.clone())),
             },
             Block::BulletList(items) => literal("@itemize") + cr() + self.items(items) + "@end itemize" + blankline(),

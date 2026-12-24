@@ -1,8 +1,8 @@
 //! Reader for FictionBook 2 e-books.
 
-use panoxide_core::xml::{parse_document, Element, Node, XLINK_NAMESPACE};
 use panoxide_core::ast::*;
 use panoxide_core::builder::{append_inlines, push_inline, text};
+use panoxide_core::xml::{parse_document, Element, Node, XLINK_NAMESPACE};
 use panoxide_core::{Env, Input, ReaderOptions, Result};
 use std::collections::HashMap;
 

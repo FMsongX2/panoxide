@@ -141,9 +141,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
             return [text(&n.family), text(&n.given)].join(" ");
         }
         let (family, particle) = match self.style.options.demote_non_dropping_particle {
-            DemoteNonDroppingParticle::Never => {
-                (cat(&n.non_dropping_particle, &n.family), text(&n.dropping_particle))
-            }
+            DemoteNonDroppingParticle::Never => (cat(&n.non_dropping_particle, &n.family), text(&n.dropping_particle)),
             _ => (text(&n.family), cat(&n.dropping_particle, &n.non_dropping_particle)),
         };
         [family, particle, text(&n.given), text(&n.suffix)].join(" ")

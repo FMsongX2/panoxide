@@ -387,21 +387,27 @@ impl Opts {
         set("epub-title-page", json!(self.epub_title_page));
         set("epub-fonts", json!(self.epub_fonts));
         set("split-level", json!(self.split_level));
-        set("ipynb-output", json!(match self.ipynb_output.as_str() {
-            "all" => "IpynbOutputAll",
-            "none" => "IpynbOutputNone",
-            _ => "IpynbOutputBest",
-        }));
+        set(
+            "ipynb-output",
+            json!(match self.ipynb_output.as_str() {
+                "all" => "IpynbOutputAll",
+                "none" => "IpynbOutputNone",
+                _ => "IpynbOutputBest",
+            }),
+        );
         set("bibliography", json!(self.bibliography));
         set("cite-method", json!(name_of(CITE_METHODS, &self.cite_method)));
-        set("math-method", match &self.math_method {
-            HtmlMathMethod::Plain => json!("plain"),
-            HtmlMathMethod::MathML => json!("mathml"),
-            HtmlMathMethod::GladTeX => json!("gladtex"),
-            HtmlMathMethod::WebTeX(u) => json!({"method": "webtex", "url": u}),
-            HtmlMathMethod::MathJax(u) => json!({"method": "mathjax", "url": u}),
-            HtmlMathMethod::KaTeX(u) => json!({"method": "katex", "url": u}),
-        });
+        set(
+            "math-method",
+            match &self.math_method {
+                HtmlMathMethod::Plain => json!("plain"),
+                HtmlMathMethod::MathML => json!("mathml"),
+                HtmlMathMethod::GladTeX => json!("gladtex"),
+                HtmlMathMethod::WebTeX(u) => json!({"method": "webtex", "url": u}),
+                HtmlMathMethod::MathJax(u) => json!({"method": "mathjax", "url": u}),
+                HtmlMathMethod::KaTeX(u) => json!({"method": "katex", "url": u}),
+            },
+        );
         set("trace", json!(self.trace));
         set("dump-args", json!(self.dump_args));
         set("ignore-args", json!(self.ignore_args));

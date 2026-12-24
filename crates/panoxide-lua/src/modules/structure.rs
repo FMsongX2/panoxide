@@ -4,8 +4,8 @@ use crate::func::{Args, Func};
 use crate::lua::*;
 use crate::options::{default_writer_options, extensions_from_names, peek_writer_options};
 use crate::peek::*;
-use crate::types::*;
 use crate::show::{record, Show};
+use crate::types::*;
 use crate::userdata::*;
 use panoxide_core::ast::*;
 use panoxide_core::ext;
@@ -69,7 +69,7 @@ impl UserData for LuaChunkedDoc {
                     let all: Vec<usize> = (0..d.0.chunks.len()).collect();
                     let contents: Vec<_> = d.0.chunks.iter().map(|c| Rc::new(c.contents.clone())).collect();
                     crate::push::push_seq(l, &all, |l, i| push_ud(l, LuaChunk::new(&d.0, &contents, *i, Links::All)))
-                    .map(|_| 1)
+                        .map(|_| 1)
                 })
                 .readonly("meta", |l, d| push_meta(l, &d.0.meta).map(|_| 1))
                 .readonly("toc", |l, d| {
@@ -212,7 +212,11 @@ impl UserData for LuaChunk {
                 Ok(1)
             }
             fn optional_text(l: Lua, i: c_int) -> Peek<Option<String>> {
-                if l.is_none_or_nil(i) { Ok(None) } else { peek_text(l, i).map(Some) }
+                if l.is_none_or_nil(i) {
+                    Ok(None)
+                } else {
+                    peek_text(l, i).map(Some)
+                }
             }
             UdType::<LuaChunk>::new(c"Chunk")
                 .op("__tostring", |l| {
@@ -235,18 +239,30 @@ impl UserData for LuaChunk {
                     assign!(section_number, optional_text),
                 )
                 .prop("path", |l, c| text(l, &c.path), assign!(path, peek_text))
-                .prop("up", |l, c| push_related(l, &c.up), |l, i, mut c| {
-                    c.up = peek_related(l, i)?;
-                    Ok(c)
-                })
-                .prop("prev", |l, c| push_related(l, &c.prev), |l, i, mut c| {
-                    c.prev = peek_related(l, i)?;
-                    Ok(c)
-                })
-                .prop("next", |l, c| push_related(l, &c.next), |l, i, mut c| {
-                    c.next = peek_related(l, i)?;
-                    Ok(c)
-                })
+                .prop(
+                    "up",
+                    |l, c| push_related(l, &c.up),
+                    |l, i, mut c| {
+                        c.up = peek_related(l, i)?;
+                        Ok(c)
+                    },
+                )
+                .prop(
+                    "prev",
+                    |l, c| push_related(l, &c.prev),
+                    |l, i, mut c| {
+                        c.prev = peek_related(l, i)?;
+                        Ok(c)
+                    },
+                )
+                .prop(
+                    "next",
+                    |l, c| push_related(l, &c.next),
+                    |l, i, mut c| {
+                        c.next = peek_related(l, i)?;
+                        Ok(c)
+                    },
+                )
                 .prop(
                     "unlisted",
                     |l, c| {
@@ -255,10 +271,14 @@ impl UserData for LuaChunk {
                     },
                     assign!(unlisted, peek_bool),
                 )
-                .prop("contents", |l, c| push_blocks(l, &c.contents).map(|_| 1), |l, i, mut c| {
-                    c.contents = Rc::new(force(peek_blocks_fuzzy(l, i))?);
-                    Ok(c)
-                })
+                .prop(
+                    "contents",
+                    |l, c| push_blocks(l, &c.contents).map(|_| 1),
+                    |l, i, mut c| {
+                        c.contents = Rc::new(force(peek_blocks_fuzzy(l, i))?);
+                        Ok(c)
+                    },
+                )
         });
         &T
     }
@@ -270,7 +290,11 @@ pub static FUNCTIONS: &[Func] = &[
         let options = l.ty(2) == LUA_TUSERDATA;
         let slide_level = field(l, 2, "slide_level", peek_int)?.map(|n| {
             // Zero asks for the level to be determined from the content.
-            if n == 0 { panoxide_writer::slide_level(&blocks) } else { n }
+            if n == 0 {
+                panoxide_writer::slide_level(&blocks)
+            } else {
+                n
+            }
         });
         let opts = SectionOptions {
             number_sections: field(l, 2, "number_sections", peek_bool)?.unwrap_or(false),
@@ -290,8 +314,7 @@ pub static FUNCTIONS: &[Func] = &[
         let doc = a.req(1, "doc", peek_pandoc)?;
         let o = a.opt(2, "opts", peek_chunk_options)?.unwrap_or_default();
         let template = o.path_template.as_deref().unwrap_or("chunk-%n");
-        let chunked =
-            split_into_chunks(template, o.number_sections, o.base_level, o.chunk_level.unwrap_or(1), doc);
+        let chunked = split_into_chunks(template, o.number_sections, o.base_level, o.chunk_level.unwrap_or(1), doc);
         push_ud(l, LuaChunkedDoc(Rc::new(chunked))).map(|_| 1)
     }),
     Func::new("table_of_contents", |l| {

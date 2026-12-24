@@ -36,7 +36,11 @@ impl Writer<'_> {
             Block::LineBlock(lines) => {
                 let line = |l: &Vec<Inline>| {
                     let line = self.inlines(l);
-                    if line.is_empty() { blankline() } else { line }
+                    if line.is_empty() {
+                        blankline()
+                    } else {
+                        line
+                    }
                 };
                 let lines = vcat(lines.iter().map(line).collect::<Vec<_>>());
                 vcat([literal("\\startlines"), lines, literal("\\stoplines")]) + blankline()
@@ -181,7 +185,8 @@ impl Writer<'_> {
     }
 
     fn section(&mut self, Attr(id, classes, _): &Attr, level: i64, title: &[Inline], contents: &[Block]) -> Doc {
-        let name = self.heading_name(level, classes.iter().any(|c| c == "unlisted")).unwrap_or_else(|| "sectionlevel".into());
+        let name =
+            self.heading_name(level, classes.iter().any(|c| c == "unlisted")).unwrap_or_else(|| "sectionlevel".into());
         let options = self.heading_options(id, classes, title);
         let contents = self.blocks(contents);
         let start = literal(&format!("\\start{name}")) + options + blankline();
@@ -208,7 +213,8 @@ impl Writer<'_> {
         } else {
             contents
         };
-        vcat([literal("\\startplacefigure") + bracketed(options, true), contents, literal("\\stopplacefigure")]) + blankline()
+        vcat([literal("\\startplacefigure") + bracketed(options, true), contents, literal("\\stopplacefigure")])
+            + blankline()
     }
 
     fn div(&mut self, attr: &Attr, bs: &[Block]) -> Doc {

@@ -176,7 +176,10 @@ impl Writer<'_> {
 
 /// A link with nothing but a class that readers add to bare addresses.
 pub fn is_plain_link(Attr(id, classes, kvs): &Attr) -> bool {
-    id.is_empty() && kvs.is_empty() && matches!(classes.as_slice(), [] | [_]) && classes.iter().all(|c| c == "uri" || c == "email")
+    id.is_empty()
+        && kvs.is_empty()
+        && matches!(classes.as_slice(), [] | [_])
+        && classes.iter().all(|c| c == "uri" || c == "email")
 }
 
 /// Text of a link that consists of its address alone.
@@ -185,4 +188,3 @@ pub fn bare_address<'t>(text: &[Inline], Target(url, _): &'t Target) -> Option<&
     let address = url.strip_prefix("mailto:").unwrap_or(url);
     (s == address && (address.len() < url.len() || panoxide_core::uri::is_absolute_uri(url))).then_some(address)
 }
-

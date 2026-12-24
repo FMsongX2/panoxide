@@ -95,7 +95,14 @@ fn ends_extended(s: &str) -> bool {
 
 impl<'a> Reader<'a> {
     pub fn new(opts: &'a ReaderOptions, known: &'a HashSet<&'a str>) -> Self {
-        Reader { opts, ids: HeadingIds::default(), known, unclosed: RefCell::default(), dead: RefCell::default(), no_list: Shared::new((0, 0)) }
+        Reader {
+            opts,
+            ids: HeadingIds::default(),
+            known,
+            unclosed: RefCell::default(),
+            dead: RefCell::default(),
+            no_list: Shared::new((0, 0)),
+        }
     }
 
     pub fn blocks(&mut self, s: &str) -> Result<Vec<Block>> {
@@ -253,7 +260,11 @@ impl<'a> Reader<'a> {
                 if !extended && s[from..].starts_with('\n') {
                     end = from + 1;
                 }
-                let text = if extended { s[from..end].trim_end_matches('\n') } else { s[from..end].strip_suffix('\n').unwrap_or(&s[from..end]) };
+                let text = if extended {
+                    s[from..end].trim_end_matches('\n')
+                } else {
+                    s[from..end].strip_suffix('\n').unwrap_or(&s[from..end])
+                };
                 out.push(Block::CodeBlock(Attr::empty(), text.to_string()));
                 *pos = end;
             }
@@ -355,7 +366,11 @@ impl<'a> Reader<'a> {
                     }
                     Err(at) => return Ok(Err(at)),
                 }
-            } else if !item.is_empty() && matches!(item.last(), Some(Block::CodeBlock(..))) && !is_blank(&s[pos..]) && next.is_none() {
+            } else if !item.is_empty()
+                && matches!(item.last(), Some(Block::CodeBlock(..)))
+                && !is_blank(&s[pos..])
+                && next.is_none()
+            {
                 // Text can go on after a code block.
                 let mut ip = InlineParser::new(self, s, pos);
                 let mut content = Inlines::from(Inline::LineBreak);

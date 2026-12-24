@@ -32,10 +32,7 @@ impl ImageSize {
 
     /// Natural size in points (1/72 inch).
     pub fn points(&self) -> (f64, f64) {
-        (
-            self.width as f64 * 72.0 / self.dpi_x as f64,
-            self.height as f64 * 72.0 / self.dpi_y as f64,
-        )
+        (self.width as f64 * 72.0 / self.dpi_x as f64, self.height as f64 * 72.0 / self.dpi_y as f64)
     }
 }
 
@@ -261,7 +258,8 @@ fn emf(b: &[u8]) -> Option<ImageSize> {
 
 fn eps(b: &[u8]) -> Option<ImageSize> {
     let line = b.split(|&c| c == b'\n').find_map(|l| l.strip_prefix(b"%%BoundingBox:"))?;
-    let v: Vec<i64> = std::str::from_utf8(line).ok()?.split_whitespace().map(|w| w.parse().ok()).collect::<Option<_>>()?;
+    let v: Vec<i64> =
+        std::str::from_utf8(line).ok()?.split_whitespace().map(|w| w.parse().ok()).collect::<Option<_>>()?;
     match v[..] {
         [x0, y0, x1, y1, ..] => Some(at_72(x1 - x0, y1 - y0)),
         _ => None,
@@ -297,7 +295,8 @@ fn media_box(b: &[u8]) -> Option<ImageSize> {
         let rest = b[at + 9..].trim_ascii_start().strip_prefix(b"[")?;
         let end = rest.iter().position(|&c| c == b']')?;
         let nums = std::str::from_utf8(&rest[..end]).ok()?.split_ascii_whitespace();
-        let v: Vec<i64> = nums.map(|w| decimal(w).filter(|r| r.1.is_empty()).map(|r| r.0 as i64)).collect::<Option<_>>()?;
+        let v: Vec<i64> =
+            nums.map(|w| decimal(w).filter(|r| r.1.is_empty()).map(|r| r.0 as i64)).collect::<Option<_>>()?;
         match v[..] {
             [x0, y0, x1, y1] => Some(at_72(x1 - x0, y1 - y0)),
             _ => None,

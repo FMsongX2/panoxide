@@ -186,7 +186,8 @@ impl Reader<'_> {
             return n;
         }
         if l.starts_with('\t') {
-            let mut inner: Vec<&str> = lines.iter().map_while(|l| l.strip_prefix('\t')).map(|l| l.trim_start_matches(' ')).collect();
+            let mut inner: Vec<&str> =
+                lines.iter().map_while(|l| l.strip_prefix('\t')).map(|l| l.trim_start_matches(' ')).collect();
             let n = inner.len();
             inner.push("");
             let blocks = self.blocks(&inner);
@@ -544,7 +545,9 @@ fn bracket(s: &str) -> Option<(Inline, usize)> {
         let r = s.strip_prefix('[')?;
         let src = &r[..r.find(']')?];
         let ok = !src.contains(char::is_whitespace)
-            && [".jpg", ".jpeg", ".gif", ".png", ".eps", ".bmp"].iter().any(|e| src.ends_with(e) && src.len() > e.len());
+            && [".jpg", ".jpeg", ".gif", ".png", ".eps", ".bmp"]
+                .iter()
+                .any(|e| src.ends_with(e) && src.len() > e.len());
         ok.then(|| (builder::image(Vec::new(), src, ""), src.len() + 2))
     };
     let r = s.strip_prefix('[')?;
@@ -571,7 +574,8 @@ fn bracket(s: &str) -> Option<(Inline, usize)> {
 /// Length of the web address at the start of `s`.
 fn address(s: &str) -> Option<usize> {
     let mut end = 0;
-    let scheme = ["https://", "http://", "ftp://", "telnet://", "gopher://", "wais://"].iter().find(|p| s.starts_with(**p));
+    let scheme =
+        ["https://", "http://", "ftp://", "telnet://", "gopher://", "wais://"].iter().find(|p| s.starts_with(**p));
     if let Some(p) = scheme {
         end = p.len();
         let r = &s[end..];

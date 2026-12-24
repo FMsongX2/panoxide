@@ -32,13 +32,7 @@ pub fn tex_to_mathml(kind: MathType, tex: &str, annotate: bool) -> Res<String> {
         let body = std::mem::take(&mut math.children);
         let mut semantics = Element::new("semantics");
         semantics.children = body;
-        math = math.child(
-            semantics.child(
-                Element::new("annotation")
-                    .attr("encoding", "application/x-tex")
-                    .text(tex),
-            ),
-        );
+        math = math.child(semantics.child(Element::new("annotation").attr("encoding", "application/x-tex").text(tex)));
     }
     Ok(math.to_html())
 }
@@ -58,10 +52,7 @@ pub fn tex_to_omml(kind: MathType, tex: &str) -> Res<String> {
     let math = omml::write(is_display(kind), &tex::parse(tex)?);
     Ok(if is_display(kind) {
         let jc = Element::new("m:jc").attr("m:val", "center");
-        Element::new("m:oMathPara")
-            .child(Element::new("m:oMathParaPr").child(jc))
-            .child(math)
-            .to_xml()
+        Element::new("m:oMathPara").child(Element::new("m:oMathParaPr").child(jc)).child(math).to_xml()
     } else {
         math.to_xml()
     })
@@ -80,8 +71,7 @@ pub fn tex_to_eqn(kind: MathType, tex: &str) -> Res<String> {
 /// StarMath 5.0 source for OpenDocument formulas, without the comment that
 /// repeats the TeX.
 pub fn tex_to_starmath(kind: MathType, tex: &str) -> Res<String> {
-    starmath::write(is_display(kind), &tex::parse(tex)?)
-        .ok_or_else(|| "delimiter without StarMath name".into())
+    starmath::write(is_display(kind), &tex::parse(tex)?).ok_or_else(|| "delimiter without StarMath name".into())
 }
 
 /// Unicode/emphasis approximation used by formats without math support.
@@ -157,15 +147,7 @@ mod tests {
 
     #[test]
     fn malformed_tex_is_an_error_not_a_panic() {
-        for tex in [
-            "{",
-            "}",
-            "\\frac{a}",
-            "a^b^",
-            "\\begin{matrix} a",
-            "\\nosuchcommand",
-            "\\",
-        ] {
+        for tex in ["{", "}", "\\frac{a}", "a^b^", "\\begin{matrix} a", "\\nosuchcommand", "\\"] {
             assert!(tex_to_mathml(INLINE, tex, true).is_err(), "{tex}");
         }
     }
@@ -189,11 +171,7 @@ mod tests {
             let tex = open.repeat(20_000) + "a" + &close.repeat(20_000);
             let _ = tex_to_mathml(INLINE, &tex, false);
         }
-        let xml = format!(
-            "<math>{}<mi>a</mi>{}</math>",
-            "<mrow>".repeat(1000),
-            "</mrow>".repeat(1000)
-        );
+        let xml = format!("<math>{}<mi>a</mi>{}</math>", "<mrow>".repeat(1000), "</mrow>".repeat(1000));
         let _ = mathml_to_tex(&xml);
     }
 
@@ -209,15 +187,9 @@ mod tests {
             ("a_{1}^{2} + b", "a_{1}^{2} + b"),
             ("\\frac{a}{b + c}", "\\frac{a}{b + c}"),
             ("\\sqrt[3]{x}", "\\sqrt[3]{x}"),
-            (
-                "\\left( \\frac{a}{b} \\right)^{2}",
-                "\\left( \\frac{a}{b} \\right)^{2}",
-            ),
+            ("\\left( \\frac{a}{b} \\right)^{2}", "\\left( \\frac{a}{b} \\right)^{2}"),
             ("\\hat{ab}", "\\widehat{ab}"),
-            (
-                "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",
-                "\\begin{pmatrix}\na & b \\\\\nc & d\n\\end{pmatrix}",
-            ),
+            ("\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}", "\\begin{pmatrix}\na & b \\\\\nc & d\n\\end{pmatrix}"),
         ];
         for (tex, expected) in cases {
             assert_eq!(mathml_to_tex(&mathml(tex)).unwrap(), expected);
@@ -229,10 +201,7 @@ mod tests {
         let xml = "<math><mo>(</mo><mfrac><mi>a</mi><mi>b</mi></mfrac></math>";
         assert_eq!(mathml_to_tex(xml).unwrap(), "\\left( \\frac{a}{b} \\right.");
         let xml = "<math><mi>x</mi><mo>\u{2192}</mo><mi>y</mi></math>";
-        assert_eq!(
-            mathml_to_tex(xml).unwrap(),
-            "\\left. x\\rightarrow y \\right."
-        );
+        assert_eq!(mathml_to_tex(xml).unwrap(), "\\left. x\\rightarrow y \\right.");
     }
 
     #[test]
@@ -243,11 +212,8 @@ mod tests {
 
     #[test]
     fn omml_round_trip() {
-        let cases = [
-            ("x^{2} + 1", "x^{2} + 1"),
-            ("\\sum_{i=1}^n i", "\\sum_{i = 1}^{n}i"),
-            ("\\binom{n}{k}", "\\binom{n}{k}"),
-        ];
+        let cases =
+            [("x^{2} + 1", "x^{2} + 1"), ("\\sum_{i=1}^n i", "\\sum_{i = 1}^{n}i"), ("\\binom{n}{k}", "\\binom{n}{k}")];
         for (tex, expected) in cases {
             let omml = tex_to_omml(DISPLAY, tex).unwrap();
             assert_eq!(omml_to_tex(&omml).unwrap(), expected);
@@ -262,15 +228,9 @@ mod tests {
 
     #[test]
     fn display_decides_about_limits_and_fraction_size() {
-        assert_eq!(
-            tex_to_starmath(DISPLAY, "\\sum_a^b x").unwrap(),
-            "sum from a to b x"
-        );
+        assert_eq!(tex_to_starmath(DISPLAY, "\\sum_a^b x").unwrap(), "sum from a to b x");
         assert_eq!(tex_to_starmath(INLINE, "\\sum_a^b x").unwrap(), "sum_a^b x");
-        assert_eq!(
-            tex_to_starmath(INLINE, "\\frac ab").unwrap(),
-            "size*0.7 {a over b}"
-        );
+        assert_eq!(tex_to_starmath(INLINE, "\\frac ab").unwrap(), "size*0.7 {a over b}");
     }
 
     #[test]

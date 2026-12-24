@@ -23,11 +23,9 @@ pub fn write_icml(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<O
     let Writer { paragraph_styles, character_styles, object_styles, links, .. } = w;
     // Styles and links in the metadata are not declared.
     let w = std::cell::RefCell::new(Writer::new(opts, env));
-    let mut ctx = meta_context(
-        &doc.meta,
-        &mut |b| w.borrow_mut().blocks(b, &Vec::new()),
-        &mut |i| w.borrow_mut().inlines(i, &Vec::new(), ""),
-    )?;
+    let mut ctx = meta_context(&doc.meta, &mut |b| w.borrow_mut().blocks(b, &Vec::new()), &mut |i| {
+        w.borrow_mut().inlines(i, &Vec::new(), "")
+    })?;
     ctx.set("parStyles", vcat(paragraph_styles.iter().map(|s| paragraph_style(s))));
     ctx.set("charStyles", vcat(character_styles.iter().map(|s| character_style(s))));
     ctx.set("objectStyles", vcat(object_styles.iter().map(|s| object_style(s))));
@@ -78,9 +76,7 @@ impl<'a> Writer<'a> {
             Block::LineBlock(lines) => {
                 self.paragraph(&with(style, "Paragraph"), &lines.join(&Inline::LineBreak), "")?
             }
-            Block::CodeBlock(_, code) => {
-                self.paragraph(&with(style, "CodeBlock"), &[Inline::Str(code.clone())], "")?
-            }
+            Block::CodeBlock(_, code) => self.paragraph(&with(style, "CodeBlock"), &[Inline::Str(code.clone())], "")?,
             Block::RawBlock(f, s) if f == "icml" => literal(s),
             Block::RawBlock(..) | Block::HorizontalRule => Doc::Empty,
             Block::BlockQuote(bs) => self.blocks(bs, &with(style, "Blockquote"))?,
@@ -143,7 +139,9 @@ impl<'a> Writer<'a> {
             out.push(self.block(first, &first_style)?);
             for b in rest {
                 out.push(match b {
-                    Block::Para(i) => self.paragraph(&with(&with(&list_style, "subParagraph"), "Paragraph"), &tabbed(i), "")?,
+                    Block::Para(i) => {
+                        self.paragraph(&with(&with(&list_style, "subParagraph"), "Paragraph"), &tabbed(i), "")?
+                    }
                     b => self.block(b, &list_style)?,
                 });
             }
@@ -278,11 +276,7 @@ impl<'a> Writer<'a> {
                 let contents = self.inlines(label, &with(style, "Link"), id)?;
                 self.links.push(url);
                 let source = format!("htss-{}", self.links.len());
-                let attrs = [
-                    ("Self", source.into()),
-                    ("Name", title.as_str().into()),
-                    ("Hidden", "false".into()),
-                ];
+                let attrs = [("Self", source.into()), ("Name", title.as_str().into()), ("Hidden", "false".into())];
                 block_tag("HyperlinkTextSource", &attrs, contents)
             }
             Inline::Image(attr, _, Target(url, _)) => self.image(attr, url, style)?,
@@ -340,8 +334,7 @@ impl<'a> Writer<'a> {
         let number = inline_tag("Content", &[], literal("<?ACE 4?>"));
         let number = block_tag("ParagraphStyleRange", &[], block_tag("CharacterStyleRange", &[], number));
         let contents = block_tag("Footnote", &[], number.above(join_paragraphs(out)));
-        let attrs =
-            [("AppliedCharacterStyle", "$ID/NormalCharacterStyle".into()), ("Position", "Superscript".into())];
+        let attrs = [("AppliedCharacterStyle", "$ID/NormalCharacterStyle".into()), ("Position", "Superscript".into())];
         Ok(block_tag("CharacterStyleRange", &attrs, contents))
     }
 

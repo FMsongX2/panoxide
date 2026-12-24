@@ -153,7 +153,7 @@ impl Writer<'_> {
             Block::Table(..) => self.table(&b.as_table().unwrap(), env)?,
             Block::BulletList(_) | Block::OrderedList(..) | Block::DefinitionList(_) => {
                 let outer = std::mem::replace(&mut self.in_list, true);
-                                self.level += 1;
+                self.level += 1;
                 let list = self.list(b, env);
                 self.level -= 1;
                 self.in_list = outer;

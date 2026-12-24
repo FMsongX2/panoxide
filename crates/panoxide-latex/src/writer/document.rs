@@ -8,15 +8,27 @@ use panoxide_core::ext;
 use panoxide_core::util::stringify;
 use panoxide_core::{CiteMethod, Error, Highlighting, Output, Result, TopLevelDivision};
 use panoxide_highlight as highlight;
-use panoxide_writer::{make_sections, SectionOptions};
 use panoxide_template::{finish, meta_context, Context, Val};
+use panoxide_writer::{make_sections, SectionOptions};
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashSet;
 
 /// Document classes that have chapters.
-const CHAPTER_CLASSES: &[&str] =
-    &["memoir", "book", "report", "scrreprt", "scrreport", "scrbook", "extreport", "extbook", "tufte-book", "ctexrep", "ctexbook", "elegantbook"];
+const CHAPTER_CLASSES: &[&str] = &[
+    "memoir",
+    "book",
+    "report",
+    "scrreprt",
+    "scrreport",
+    "scrbook",
+    "extreport",
+    "extbook",
+    "tufte-book",
+    "ctexrep",
+    "ctexbook",
+    "elegantbook",
+];
 /// Document classes with `\frontmatter`.
 const FRONTMATTER_CLASSES: &[&str] = &["memoir", "book", "scrbook", "extbook", "tufte-book", "ctexbook", "elegantbook"];
 
@@ -79,11 +91,7 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env, beamer: bool) ->
 
     let mut ctx = {
         let cell = RefCell::new(&mut w);
-        meta_context(
-            meta,
-            &mut |b| Ok(cell.borrow_mut().blocks(b)),
-            &mut |i| Ok(cell.borrow_mut().inlines(i).chomp()),
-        )?
+        meta_context(meta, &mut |b| Ok(cell.borrow_mut().blocks(b)), &mut |i| Ok(cell.borrow_mut().inlines(i).chomp()))?
     };
     let title: Vec<Inline> = meta_inlines(meta.get("title"));
     let subtitle: Vec<Inline> = meta_inlines(meta.get("subtitle"));
@@ -151,9 +159,8 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env, beamer: bool) ->
 /// Writes the names of paper sizes such as A4 in lower case, in the metadata and
 /// in variables.
 fn normalize_paper_size(opts: &mut Cow<WriterOptions>, ctx: &mut Context) {
-    let is_a_series = |s: &str| {
-        s.strip_prefix(['a', 'A']).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-    };
+    let is_a_series =
+        |s: &str| s.strip_prefix(['a', 'A']).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
     if let Some(size) = ctx.text("papersize").filter(|s| is_a_series(s)) {
         ctx.set("papersize", size.to_lowercase());
     }
@@ -226,9 +233,9 @@ fn define_highlighting(w: &Writer, ctx: &mut Context) -> Result<()> {
 }
 
 fn define_colors_and_margins(opts: &WriterOptions, ctx: &mut Context) {
-    let has_color = ["linkcolor", "filecolor", "citecolor", "urlcolor", "toccolor"].iter().any(|name| {
-        opts.variables.contains_key(*name) || !matches!(ctx.get(name), None | Some(Val::Bool(false)))
-    });
+    let has_color = ["linkcolor", "filecolor", "citecolor", "urlcolor", "toccolor"]
+        .iter()
+        .any(|name| opts.variables.contains_key(*name) || !matches!(ctx.get(name), None | Some(Val::Bool(false))));
     if has_color {
         ctx.define("colorlinks", true);
     }
@@ -305,7 +312,9 @@ fn define_languages(w: &Writer, doc: &Pandoc, ctx: &mut Context) {
                 lines.iter().for_each(|l| ignore(l));
                 return false;
             }
-            Node::Block(Block::Figure(_, Caption(Some(short), _), _) | Block::Table(_, Caption(Some(short), _), ..)) => {
+            Node::Block(
+                Block::Figure(_, Caption(Some(short), _), _) | Block::Table(_, Caption(Some(short), _), ..),
+            ) => {
                 ignore(short);
                 return false;
             }
@@ -373,15 +382,16 @@ fn define_pdf_options(opts: &WriterOptions, meta: &Meta, body: &Doc, ctx: &mut C
 fn pdf_standard(standards: &[String]) -> Val {
     let (versions, names): (Vec<&str>, Vec<&str>) =
         standards.iter().map(String::as_str).partition(|s| s.starts_with(|c: char| c.is_ascii_digit()));
-    let version = versions.first().map(|v| if v.contains('.') { v.to_string() } else { format!("{v}.0") }).or_else(|| {
-        names.iter().find_map(|n| {
-            Some(match n.to_ascii_lowercase().as_str() {
-                n if n.starts_with("a-1") => "1.4".to_string(),
-                n if n.starts_with("a-2") || n.starts_with("a-3") => "1.7".to_string(),
-                _ => return None,
+    let version =
+        versions.first().map(|v| if v.contains('.') { v.to_string() } else { format!("{v}.0") }).or_else(|| {
+            names.iter().find_map(|n| {
+                Some(match n.to_ascii_lowercase().as_str() {
+                    n if n.starts_with("a-1") => "1.4".to_string(),
+                    n if n.starts_with("a-2") || n.starts_with("a-3") => "1.7".to_string(),
+                    _ => return None,
+                })
             })
-        })
-    });
+        });
     let mut map = Context::new();
     if let Some(v) = version {
         map.set("version", v);

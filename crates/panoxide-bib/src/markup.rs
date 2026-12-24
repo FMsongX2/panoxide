@@ -116,13 +116,10 @@ impl<'a> Parser<'a> {
     fn quoted<O: CiteprocOutput>(&mut self, pos: usize, depth: usize) -> Parsed<O> {
         let quotes = self.quotes;
         let rest = &self.s[pos..];
-        let candidates: [(&str, &'a str); 4] = [
-            ("\"", "\""),
-            ("'", "'"),
-            (&quotes.outer.0, &quotes.outer.1),
-            (&quotes.inner.0, &quotes.inner.1),
-        ];
-        let (open, close) = candidates.into_iter().find(|(o, c)| !c.is_empty() && !o.is_empty() && rest.starts_with(o))?;
+        let candidates: [(&str, &'a str); 4] =
+            [("\"", "\""), ("'", "'"), (&quotes.outer.0, &quotes.outer.1), (&quotes.inner.0, &quotes.inner.1)];
+        let (open, close) =
+            candidates.into_iter().find(|(o, c)| !c.is_empty() && !o.is_empty() && rest.starts_with(o))?;
         let next = rest[open.len()..].chars().next()?;
         if matches!(next, ' ' | '\t' | '\n' | '\r') || close.strip_prefix(next) == Some("") {
             return None;

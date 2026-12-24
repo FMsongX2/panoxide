@@ -432,9 +432,7 @@ impl Converter<'_> {
                         let parts = numbers.iter().map(|n| Ok(format_number(s, n.to_int()?)));
                         Rc::new(vec![Content::Txt(parts.collect::<Res<String>>()?.into())])
                     }
-                    Some(Val::Func(f)) => {
-                        Rc::new(split_styles(&self.env.call_pure(f, numbers)?.to_content()))
-                    }
+                    Some(Val::Func(f)) => Rc::new(split_styles(&self.env.call_pure(f, numbers)?.to_content())),
                     _ => Rc::default(),
                 };
                 let inlines = self.inlines(&cs)?;
@@ -476,8 +474,7 @@ impl Converter<'_> {
         if !label.is_empty() {
             return label.into();
         }
-        util::heading_identifier(inlines, self.opts.extensions)
-            .map_or(String::new(), |id| self.used_ids.unique(&id))
+        util::heading_identifier(inlines, self.opts.extensions).map_or(String::new(), |id| self.used_ids.unique(&id))
     }
 
     /// Attributes of the span or div made from an `align`, `box` or `rotate`.

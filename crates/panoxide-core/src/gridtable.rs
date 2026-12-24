@@ -352,8 +352,7 @@ impl<'a> Grid<'a> {
     fn scan_uneven(&self, top: usize, left: usize) -> Option<(Traced, Seps)> {
         let right = self.cols - 1;
         let bottom = (top + 1..self.lines.len()).find(|&i| {
-            self.at(i, left) == '+'
-                && (left + 1..self.cols).all(|j| matches!(self.at(i, j), '+' | '-' | MISSING))
+            self.at(i, left) == '+' && (left + 1..self.cols).all(|j| matches!(self.at(i, j), '+' | '-' | MISSING))
         })?;
         let seps = Seps { rows: BTreeSet::from([bottom]), cols: BTreeSet::from([right]) };
         Some((Traced { bottom, right }, seps))

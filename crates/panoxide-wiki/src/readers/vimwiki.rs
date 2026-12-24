@@ -78,7 +78,9 @@ fn list_marker(s: &str) -> Option<Marker> {
     let end = r.find(' ')?;
     let mark = &r[..end];
     let ordered = !matches!(mark, "*" | "-");
-    let number = mark.strip_suffix(')').or_else(|| mark.strip_suffix('.').filter(|m| m.starts_with(|c: char| c.is_ascii_digit())));
+    let number = mark
+        .strip_suffix(')')
+        .or_else(|| mark.strip_suffix('.').filter(|m| m.starts_with(|c: char| c.is_ascii_digit())));
     let ok = !ordered || mark == "#" || number.is_some_and(is_list_number);
     ok.then(|| Marker { indent, ordered, len: l.len() - r[end..].trim_start_matches(' ').len() })
 }
@@ -353,7 +355,8 @@ impl<'a> Reader<'a> {
         }
         let Some(first) = table_row(&self.doc.text[*pos..]) else { return false };
         let centered = self.doc.text[*pos..].starts_with(' ');
-        let next = |pos: &mut usize| *pos = (*pos + first_line(&self.doc.text[*pos..]).len() + 1).min(self.doc.text.len());
+        let next =
+            |pos: &mut usize| *pos = (*pos + first_line(&self.doc.text[*pos..]).len() + 1).min(self.doc.text.len());
         next(pos);
         let has_head = is_separator(&self.doc.text[*pos..]);
         while is_separator(&self.doc.text[*pos..]) && has_head {
@@ -573,8 +576,7 @@ impl<'a> InlineParser<'a> {
     }
 
     fn closes(&self, delim: &str) -> bool {
-        self.p.looking_at(delim)
-            && (!matches!(delim, "*" | "_") || !self.p.rest()[1..].starts_with(is_alnum))
+        self.p.looking_at(delim) && (!matches!(delim, "*" | "_") || !self.p.rest()[1..].starts_with(is_alnum))
     }
 
     fn inline(&mut self, c: char, out: &mut Inlines) {

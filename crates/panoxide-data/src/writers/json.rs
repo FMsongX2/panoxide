@@ -31,8 +31,18 @@ impl Json {
     /// then the others by name. The first value of a key counts.
     pub fn object(fields: impl IntoIterator<Item = (String, Json)>) -> Json {
         const FIRST: [&str; 12] = [
-            "cells", "nbformat", "nbformat_minor", "cell_type", "output_type", "execution_count", "metadata", "outputs",
-            "source", "data", "name", "text",
+            "cells",
+            "nbformat",
+            "nbformat_minor",
+            "cell_type",
+            "output_type",
+            "execution_count",
+            "metadata",
+            "outputs",
+            "source",
+            "data",
+            "name",
+            "text",
         ];
         let rank = |key: &str| FIRST.iter().position(|k| *k == key).unwrap_or(FIRST.len());
         let mut fields: Vec<_> = fields.into_iter().collect();

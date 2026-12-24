@@ -18,8 +18,8 @@ const RELATIONSHIPS: &str = "r";
 type Res<T> = std::result::Result<T, String>;
 
 pub fn read(input: &Input, env: &mut Env) -> Result<Pandoc> {
-    let archive = Archive::open(input.bytes())
-        .map_err(|e| Error::Parse(format!("Failed to unpack PPTX archive: {e}")))?;
+    let archive =
+        Archive::open(input.bytes()).map_err(|e| Error::Parse(format!("Failed to unpack PPTX archive: {e}")))?;
     let blocks = slides(&archive, env).map_err(|e| Error::Parse(format!("Failed to parse PPTX: {e}")))?;
     Ok(Pandoc::new(Meta::new(), blocks))
 }
@@ -214,9 +214,9 @@ fn text_blocks(body: Option<&Element>, out: &mut Vec<Block>) {
 /// Rows keep their own number of cells; the first one is the header.
 fn table(tbl: &Element) -> Option<Block> {
     let mut rows = tbl.children("tr").map(|tr| {
-        let cells = tr.children("tc").map(|tc| {
-            simple_cell(vec![Block::Plain(vec![Inline::Str(body_text(tc.child("txBody")))])])
-        });
+        let cells = tr
+            .children("tc")
+            .map(|tc| simple_cell(vec![Block::Plain(vec![Inline::Str(body_text(tc.child("txBody")))])]));
         Row(Attr::empty(), cells.collect())
     });
     let head = rows.next()?;

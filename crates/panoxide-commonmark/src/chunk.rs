@@ -17,7 +17,12 @@ pub const MAX_DEPTH: usize = 5000;
 #[derive(Debug)]
 pub enum ChunkKind {
     /// A run of delimiter characters.
-    Delim { ch: char, can_open: bool, can_close: bool, len: usize },
+    Delim {
+        ch: char,
+        can_open: bool,
+        can_close: bool,
+        len: usize,
+    },
     Parsed(Vec<Inline>),
     /// Attributes for the preceding chunk.
     Attributes(Attributes),

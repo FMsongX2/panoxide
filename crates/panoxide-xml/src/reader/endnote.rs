@@ -1,8 +1,8 @@
 //! Reader for EndNote XML exports: every record becomes a CSL reference.
 
-use panoxide_core::xml::{parse_document, Element};
 use panoxide_core::ast::*;
 use panoxide_core::builder::{text, trim_inlines};
+use panoxide_core::xml::{parse_document, Element};
 use panoxide_core::{Env, Input, ReaderOptions, Result};
 use std::collections::BTreeMap;
 

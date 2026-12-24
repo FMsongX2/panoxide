@@ -59,9 +59,7 @@ fn mdoc_delimiters_stay_outside() {
     let code = |class: &str, t: &str| json!({"t": "Code", "c": [["", [class], []], t]});
     assert_eq!(
         got,
-        json!([para(json!([
-            s("["), code("Fl", "-a"), sp(), code("variable", "b"), s(",.]"), sp(), s("(x).")
-        ]))])
+        json!([para(json!([s("["), code("Fl", "-a"), sp(), code("variable", "b"), s(",.]"), sp(), s("(x).")]))])
     );
 }
 
@@ -77,7 +75,10 @@ fn pod_brackets_need_blanks_to_nest() {
     assert_eq!(
         got,
         json!([para(json!([
-            strong(json!([s("a"), sp(), s(">"), sp(), s("b")])), sp(), strong(json!([s("<a")])), s(">")
+            strong(json!([s("a"), sp(), s(">"), sp(), s("b")])),
+            sp(),
+            strong(json!([s("<a")])),
+            s(">")
         ]))])
     );
 }

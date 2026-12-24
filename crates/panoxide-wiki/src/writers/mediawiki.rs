@@ -4,8 +4,8 @@ use super::common::*;
 use super::pygments::known_language;
 use panoxide_core::ast::*;
 use panoxide_core::uri::is_absolute_uri;
-use panoxide_core::{Env, Output, Result, WriterOptions};
 use panoxide_core::util::stringify;
+use panoxide_core::{Env, Output, Result, WriterOptions};
 use panoxide_layout::{blankline, cr, literal, space, vcat, Doc};
 use panoxide_writer::{place_rows, PlacedCell};
 
@@ -127,7 +127,8 @@ impl Writer<'_> {
                 format!("<syntaxhighlight lang=\"{lang}\"{line}{start}>{code}</syntaxhighlight>")
             }
             None => {
-                let class = if classes.is_empty() { String::new() } else { format!(" class=\"{}\"", classes.join(" ")) };
+                let class =
+                    if classes.is_empty() { String::new() } else { format!(" class=\"{}\"", classes.join(" ")) };
                 format!("<pre{class}>{}</pre>", escape_html(code))
             }
         })

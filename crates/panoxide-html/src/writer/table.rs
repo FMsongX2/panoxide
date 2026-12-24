@@ -1,6 +1,6 @@
 //! Tables.
 
-use super::{Written, Writer};
+use super::{Writer, Written};
 use panoxide_ast::{Alignment, Attr, Block, Cell, ColWidth, Row, Table, TableBody};
 use panoxide_core::builder;
 use panoxide_core::util::css_declarations;
@@ -41,9 +41,13 @@ impl Writer<'_> {
         self.key_values(kvs);
         self.out.push(">\n");
         if !t.caption.1.is_empty() {
-            self.tagged("caption", |_| {}, |w| {
-                w.blocks(&t.caption.1);
-            });
+            self.tagged(
+                "caption",
+                |_| {},
+                |w| {
+                    w.blocks(&t.caption.1);
+                },
+            );
             self.out.push("\n");
         }
         if total > 0.0 {
@@ -170,16 +174,17 @@ impl Writer<'_> {
 fn is_regular(t: &Table) -> bool {
     let n = t.colspecs.len();
     let bodies = t.bodies.iter().flat_map(|b| b.2.iter().chain(&b.3));
-    t.head.1.iter().chain(bodies).chain(&t.foot.1).all(|Row(_, cells)| {
-        cells.len() == n && cells.iter().all(|c| c.2 == 1 && c.3 == 1)
-    })
+    t.head
+        .1
+        .iter()
+        .chain(bodies)
+        .chain(&t.foot.1)
+        .all(|Row(_, cells)| cells.len() == n && cells.iter().all(|c| c.2 == 1 && c.3 == 1))
 }
 
 /// Whether all cells are empty and without any attributes.
 fn is_blank(rows: &[Row]) -> bool {
-    let blank = |c: &Cell| {
-        c.0.is_empty() && c.1 == Alignment::AlignDefault && c.2 == 1 && c.3 == 1 && c.4.is_empty()
-    };
+    let blank = |c: &Cell| c.0.is_empty() && c.1 == Alignment::AlignDefault && c.2 == 1 && c.3 == 1 && c.4.is_empty();
     rows.iter().all(|r| r.1.iter().all(blank))
 }
 

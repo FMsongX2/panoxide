@@ -43,21 +43,12 @@ pub(super) struct Source<'t> {
 
 impl<'t> Source<'t> {
     pub fn new(text: &'t str) -> Self {
-        Source {
-            text,
-            lines: text.lines().collect(),
-            open_line: None,
-            missing: RefCell::default(),
-        }
+        Source { text, lines: text.lines().collect(), open_line: None, missing: RefCell::default() }
     }
 
     pub fn included(text: &'t str) -> Self {
         let mut src = Self::new(text);
-        src.open_line = src
-            .lines
-            .len()
-            .checked_sub(1)
-            .filter(|_| !text.ends_with('\n'));
+        src.open_line = src.lines.len().checked_sub(1).filter(|_| !text.ends_with('\n'));
         src
     }
 
@@ -126,14 +117,11 @@ pub(super) fn is_blank(line: &str) -> bool {
 
 /// Length of the leading whitespace.
 pub(super) fn indent(line: &str) -> usize {
-    line.bytes()
-        .take_while(|b| matches!(b, b' ' | b'\t'))
-        .count()
+    line.bytes().take_while(|b| matches!(b, b' ' | b'\t')).count()
 }
 
 /// Strips an ASCII prefix without regard to case.
 pub(super) fn strip_prefix_ci<'t>(s: &'t str, prefix: &str) -> Option<&'t str> {
     let head = s.get(..prefix.len())?;
-    head.eq_ignore_ascii_case(prefix)
-        .then(|| &s[prefix.len()..])
+    head.eq_ignore_ascii_case(prefix).then(|| &s[prefix.len()..])
 }

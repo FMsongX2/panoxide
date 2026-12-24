@@ -45,14 +45,7 @@ impl Value {
             Value::Rec(c, fields) => hang(
                 text(c.clone()),
                 2,
-                block(
-                    '{',
-                    '}',
-                    fields
-                        .iter()
-                        .map(|(f, v)| hang(text(format!("{f} =")), 2, v.to_doc()))
-                        .collect(),
-                ),
+                block('{', '}', fields.iter().map(|(f, v)| hang(text(format!("{f} =")), 2, v.to_doc())).collect()),
             ),
             Value::List(vs) => block('[', ']', vs.iter().map(Value::to_doc).collect()),
             Value::Tuple(vs) => block('(', ')', vs.iter().map(Value::to_doc).collect()),
@@ -75,8 +68,8 @@ impl Value {
 }
 
 const ASCII_NAMES: [&str; 32] = [
-    "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "a", "b", "t", "n", "v", "f", "r", "SO", "SI", "DLE",
-    "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB", "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US",
+    "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "a", "b", "t", "n", "v", "f", "r", "SO", "SI", "DLE", "DC1",
+    "DC2", "DC3", "DC4", "NAK", "SYN", "ETB", "CAN", "EM", "SUB", "ESC", "FS", "GS", "RS", "US",
 ];
 
 /// Haskell's `show` for strings.

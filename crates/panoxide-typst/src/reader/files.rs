@@ -205,11 +205,8 @@ pub fn load_toml(src: &str) -> Res<Val> {
                 if d.offset.is_some() {
                     return Val::string(d.to_string());
                 }
-                let date =
-                    d.date.map(|d| super::datetime::days(d.year as i64, d.month as i64, d.day as i64));
-                let time = d.time.map(|t| {
-                    t.hour as i64 * 3600 + t.minute as i64 * 60 + t.second.unwrap_or(0) as i64
-                });
+                let date = d.date.map(|d| super::datetime::days(d.year as i64, d.month as i64, d.day as i64));
+                let time = d.time.map(|t| t.hour as i64 * 3600 + t.minute as i64 * 60 + t.second.unwrap_or(0) as i64);
                 Val::DateTime(date, time)
             }
             toml::Value::Array(a) => Val::array(a.into_iter().map(go).collect()),

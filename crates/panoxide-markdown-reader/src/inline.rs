@@ -2,23 +2,28 @@
 
 use crate::abbrev::is_abbreviation;
 use crate::attr::{parse_attributes, parse_raw_attribute};
-use panoxide_core::uri::decode_entity;
-use crate::parser::{is_blank, line_at, push_str, Context, Parser};
+use crate::parser::{blank_at, is_blank, line_at, push_str, Context, Parser};
 use crate::state::MAX_DEPTH;
 use panoxide_core::ast::*;
 use panoxide_core::builder::{append_inlines, push_inline};
 use panoxide_core::ext::*;
+use panoxide_core::uri::decode_entity;
 use panoxide_core::util::is_alnum;
 
 type Inlines = Vec<Inline>;
 
 /// Characters `\` can escape without `all_symbols_escapable`.
-const ESCAPABLE: &str = "\\`*_{}[]()>#+-.!";
+pub const ESCAPABLE: &str = "\\`*_{}[]()>#+-.!";
 
 impl<'s> Parser<'s, '_, '_> {
     /// Parses a separate piece of text as inlines, in the same quote context.
     pub fn sub_inlines(&mut self, text: &str) -> Inlines {
-        let ctx = Context { inline_only: true, in_double: self.ctx.in_double, in_single: self.ctx.in_single, ..Context::default() };
+        let ctx = Context {
+            inline_only: true,
+            in_double: self.ctx.in_double,
+            in_single: self.ctx.in_single,
+            ..Context::default()
+        };
         let line = if self.has(REBASE_RELATIVE_PATHS) { self.line_number(self.pos) } else { 1 };
         let mut p = Parser::new(text, self.st, ctx);
         p.base_line = line;
@@ -129,7 +134,8 @@ impl<'s> Parser<'s, '_, '_> {
         if self.has(SMART) && w.ends_with('.') && is_abbreviation(w, &self.st.opts.abbreviations) {
             let after = rest[end..].trim_start_matches([' ', '\t']);
             let at = self.src.len() - after.len();
-            if after.len() < rest.len() - end && !after.is_empty()
+            if after.len() < rest.len() - end
+                && !after.is_empty()
                 && !(after.starts_with('\n') && after.len() + 1 < rest.len() - end && !is_blank(line_at(after, 1)))
                 && !self.citation_starts(at)
             {
@@ -200,16 +206,8 @@ impl<'s> Parser<'s, '_, '_> {
 
     /// The end of the backtick run closing one of length `n`, searching from `from`.
     pub fn code_end(&mut self, from: usize, n: usize) -> Option<usize> {
-        let end = self.find_code_end(from, n);
-        if end.is_none() {
-            self.no_code_end.insert(n, from);
-        }
-        end
-    }
-
-    fn find_code_end(&self, from: usize, n: usize) -> Option<usize> {
         // The search failed from an earlier position in the same paragraph.
-        if self.no_code_end.get(&n).is_some_and(|&p| p <= from && !self.src[p..from].contains("\n\n")) {
+        if self.no_code_end.get(&n).is_some_and(|r| r.contains(&from)) {
             return None;
         }
         let b = self.src.as_bytes();
@@ -225,14 +223,21 @@ impl<'s> Parser<'s, '_, '_> {
                 }
                 b'\n' => {
                     i += 1;
-                    if i < b.len() && is_blank(line_at(self.src, i)) {
-                        return None;
+                    if i < b.len() && self.inline_ends(i) {
+                        break;
                     }
                 }
                 _ => i += 1,
             }
         }
+        self.no_code_end.insert(n, from..i);
         None
+    }
+
+    /// Whether code spans and link texts cannot go on in the line at `pos`:
+    /// it is blank or starts a list item inside of a list.
+    pub fn inline_ends(&self, pos: usize) -> bool {
+        blank_at(self.src, pos) || self.ctx.in_list && self.item_starts(pos)
     }
 
     fn code(&mut self, out: &mut Inlines) -> bool {
@@ -270,9 +275,7 @@ impl<'s> Parser<'s, '_, '_> {
     /// Whether `n` closing delimiters start here.
     fn closes(&self, c: u8, n: usize) -> bool {
         self.run(c) >= n
-            && !(c == b'_'
-                && self.has(INTRAWORD_UNDERSCORES)
-                && self.src[self.pos + n..].starts_with(is_alnum))
+            && !(c == b'_' && self.has(INTRAWORD_UNDERSCORES) && self.src[self.pos + n..].starts_with(is_alnum))
     }
 
     fn emphasis(&mut self, out: &mut Inlines, c: u8) -> bool {
@@ -363,7 +366,7 @@ impl<'s> Parser<'s, '_, '_> {
     }
 
     /// Like [`Self::closer_ahead`] for delimiters that `ok` accepts, given the
-    /// line and the offset in it; `key` tells different conditions apart.
+    /// text and the offset in it; `key` tells different conditions apart.
     fn closer_where(
         &mut self,
         key: &'static str,
@@ -377,16 +380,19 @@ impl<'s> Parser<'s, '_, '_> {
                 return false;
             }
         }
-        let mut i = from;
-        while i < self.src.len() {
-            let line = line_at(self.src, i);
-            if i > from && is_blank(line) {
-                break;
-            }
-            if line.match_indices(delim).any(|(n, _)| ok(line, n)) {
+        let mut i = from.min(self.src.len());
+        while let Some(n) = self.src[i..].find(|c| c == '\n' || delim.starts_with(c)) {
+            i += n;
+            if self.src.as_bytes()[i] == b'\n' {
+                i += 1;
+                if blank_at(self.src, i) {
+                    break;
+                }
+            } else if self.src[i..].starts_with(delim) && ok(self.src, i) {
                 return true;
+            } else {
+                i += 1;
             }
-            i += line.len() + 1;
         }
         self.no_closer.insert(key, (from, i));
         false
@@ -409,7 +415,8 @@ impl<'s> Parser<'s, '_, '_> {
         let inner = self.attempt(|p| {
             p.pos += n;
             let mut inner = Vec::new();
-            let closed = p.inlines_until(&mut inner, |p| p.looking_at(delim) && p.space_end != p.pos);
+            // A delimiter after a space neither closes nor is part of the content.
+            let closed = p.inlines_until(&mut inner, |p| p.looking_at(delim)) && p.space_end != p.pos;
             panoxide_core::builder::trim_inlines(&mut inner);
             if !closed || inner.is_empty() {
                 return None;
@@ -428,7 +435,7 @@ impl<'s> Parser<'s, '_, '_> {
         if !self.has(STRIKEOUT) {
             return false;
         }
-        if self.looking_at("~~~") && !self.has(SUBSCRIPT) {
+        if self.looking_at("~~~") && !self.has(SUBSCRIPT) && !self.has(SHORT_SUBSUPERSCRIPTS) {
             let n = self.run(b'~');
             push_str(out, &self.rest()[..n]);
             self.pos += n;
@@ -458,10 +465,8 @@ impl<'s> Parser<'s, '_, '_> {
 
     /// `~sub~` and `^sup^`; the content cannot contain spaces.
     fn script(&mut self, out: &mut Inlines, delim: &'static str, ext: Extension, make: fn(Inlines) -> Inline) -> bool {
-        if !self.has(ext) {
-            return false;
-        }
-        let long = if self.closer_ahead(delim, 1) { self.script_text(delim.as_bytes()[0]) } else { None };
+        let long =
+            if self.has(ext) && self.closer_ahead(delim, 1) { self.script_text(delim.as_bytes()[0]) } else { None };
         if let Some(inner) = long {
             push_inline(out, make(inner));
             return true;
@@ -544,7 +549,7 @@ impl<'s> Parser<'s, '_, '_> {
                     i += self.src[i..].chars().next().map_or(0, char::len_utf8);
                 }
                 b'%' => i += line_at(self.src, i).len(),
-                b'\n' if i + 1 >= b.len() || is_blank(line_at(self.src, i + 1)) => return None,
+                b'\n' if i + 1 >= b.len() || blank_at(self.src, i + 1) => return None,
                 b'$' if depth == 0 && inline && close == "$" => return None,
                 c => {
                     match c {
@@ -573,7 +578,7 @@ impl<'s> Parser<'s, '_, '_> {
                         return Some(i + 1);
                     }
                 }
-                b'\n' if i + 1 >= b.len() || is_blank(line_at(self.src, i + 1)) => return None,
+                b'\n' if i + 1 >= b.len() || blank_at(self.src, i + 1) => return None,
                 _ => {}
             }
             i += 1;
@@ -585,7 +590,8 @@ impl<'s> Parser<'s, '_, '_> {
         let trimmed = text.trim_matches([' ', '\t', '\n']);
         // Keep the space of a final `\ `.
         let end = trimmed.as_ptr() as usize - text.as_ptr() as usize + trimmed.len();
-        let trimmed = if trimmed.ends_with('\\') && end < text.len() { &text[end - trimmed.len()..end + 1] } else { trimmed };
+        let trimmed =
+            if trimmed.ends_with('\\') && end < text.len() { &text[end - trimmed.len()..end + 1] } else { trimmed };
         let text = self.st.expand_macros(trimmed, false);
         push_inline(out, Inline::Math(kind, text));
     }
@@ -618,8 +624,9 @@ impl<'s> Parser<'s, '_, '_> {
         let Some((end, kind, range)) = self.dollar_math_at(self.pos) else { return false };
         self.pos = end;
         self.push_math(out, kind, &self.src[range]);
-        if kind == MathType::InlineMath && self.byte(0) == b'\''
-            && self.src[self.pos + 1..].starts_with(is_alnum)
+        if kind == MathType::InlineMath
+            && self.byte(0) == b'\''
+            && (self.src[self.pos + 1..].starts_with(is_alnum) || self.pos + 1 == self.src.len())
             && self.has(SMART)
         {
             self.pos += 1;
@@ -753,10 +760,12 @@ impl<'s> Parser<'s, '_, '_> {
         if opens && !self.ctx.in_double && self.closer_ahead("\"", 1) && !self.unclosed.contains(&self.pos) {
             let inner = self.attempt(|p| {
                 p.pos += 1;
+                let single = std::mem::replace(&mut p.ctx.in_single, false);
                 p.ctx.in_double = true;
                 let mut inner = Vec::new();
                 let closed = p.inlines_until(&mut inner, |p| p.byte(0) == b'"');
                 p.ctx.in_double = false;
+                p.ctx.in_single = single;
                 if !closed || inner.is_empty() {
                     return None;
                 }
@@ -771,7 +780,7 @@ impl<'s> Parser<'s, '_, '_> {
             self.unclosed.insert(self.pos);
         }
         self.pos += 1;
-        push_str(out, if opens { "\u{201c}" } else { "\u{201d}" });
+        push_str(out, if opens && !self.ctx.in_double { "\u{201c}" } else { "\u{201d}" });
         true
     }
 
@@ -781,15 +790,19 @@ impl<'s> Parser<'s, '_, '_> {
     }
 
     fn single_quote(&mut self, out: &mut Inlines) -> bool {
-        if self.quote_opens() && !self.ctx.in_single
+        if self.quote_opens()
+            && !self.ctx.in_single
             && self.closer_where("' ", "'", 1, |l, i| !l[i + 1..].starts_with(is_alnum))
-            && !self.unclosed.contains(&self.pos) {
+            && !self.unclosed.contains(&self.pos)
+        {
             let inner = self.attempt(|p| {
                 p.pos += 1;
+                let double = std::mem::replace(&mut p.ctx.in_double, false);
                 p.ctx.in_single = true;
                 let mut inner = Vec::new();
                 let closed = p.inlines_until(&mut inner, |p| p.single_closes());
                 p.ctx.in_single = false;
+                p.ctx.in_double = double;
                 if !closed || inner.is_empty() {
                     return None;
                 }

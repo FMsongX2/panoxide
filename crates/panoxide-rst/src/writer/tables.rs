@@ -23,9 +23,7 @@ impl Writer<'_> {
         };
         Ok(match caption {
             None => blankline() + table + blankline(),
-            Some(caption) => {
-                blankline() + ".. table:: " + caption + blankline() + nest(3, table) + blankline()
-            }
+            Some(caption) => blankline() + ".. table:: " + caption + blankline() + nest(3, table) + blankline(),
         })
     }
 
@@ -46,27 +44,28 @@ impl Writer<'_> {
             return Ok(None);
         }
         let mut widths = vec![0; columns];
-        let mut render = |rows: &mut dyn Iterator<Item = &Row>, widths: &mut Vec<usize>| -> Result<Vec<Vec<(Doc, usize)>>> {
-            let mut out = Vec::new();
-            for Row(_, cells) in rows {
-                let mut line = Vec::new();
-                for Cell(_, _, _, span, bs) in cells {
-                    let mut doc = self.nested(bs, Start::Plain)?;
-                    if doc.is_empty() && line.is_empty() && out.is_empty() {
-                        // The first line of the table must not look like a continuation.
-                        doc = literal("\\ ");
+        let mut render =
+            |rows: &mut dyn Iterator<Item = &Row>, widths: &mut Vec<usize>| -> Result<Vec<Vec<(Doc, usize)>>> {
+                let mut out = Vec::new();
+                for Row(_, cells) in rows {
+                    let mut line = Vec::new();
+                    for Cell(_, _, _, span, bs) in cells {
+                        let mut doc = self.nested(bs, Start::Plain)?;
+                        if doc.is_empty() && line.is_empty() && out.is_empty() {
+                            // The first line of the table must not look like a continuation.
+                            doc = literal("\\ ");
+                        }
+                        let col: usize = line.iter().map(|(_, n)| n).sum();
+                        if col >= widths.len() {
+                            widths.resize(col + 1, 0);
+                        }
+                        widths[col] = widths[col].max(doc.offset());
+                        line.push((doc, (*span).max(1) as usize));
                     }
-                    let col: usize = line.iter().map(|(_, n)| n).sum();
-                    if col >= widths.len() {
-                        widths.resize(col + 1, 0);
-                    }
-                    widths[col] = widths[col].max(doc.offset());
-                    line.push((doc, (*span).max(1) as usize));
+                    out.push(line);
                 }
-                out.push(line);
-            }
-            Ok(out)
-        };
+                Ok(out)
+            };
         let has_head = t.head.1.iter().any(|r| r.1.iter().any(|c| !c.4.is_empty()));
         let head = if has_head { render(&mut t.head.1.iter(), &mut widths)? } else { Vec::new() };
         let rest = render(&mut body(), &mut widths)?;

@@ -270,12 +270,7 @@ impl Show for Caption {
 
 impl Show for Cell {
     fn show(&self, out: &mut String, atomic: bool) {
-        app(
-            out,
-            atomic,
-            "Cell",
-            &[&self.0, &self.1, &Wrap("RowSpan", &self.2), &Wrap("ColSpan", &self.3), &self.4],
-        )
+        app(out, atomic, "Cell", &[&self.0, &self.1, &Wrap("RowSpan", &self.2), &Wrap("ColSpan", &self.3), &self.4])
     }
 }
 

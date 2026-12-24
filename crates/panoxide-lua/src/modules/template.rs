@@ -22,8 +22,11 @@ pub static FUNCTIONS: &[Func] = &[
         let text = a.req(1, "template", peek_text)?;
         let path = a.opt(2, "templates_path", peek_text)?;
         let data_dir = env(l).data_dir.clone();
-        push_template(l, &TemplateObj::compile(path.as_deref().unwrap_or("templates/default"), &text, data_dir.as_deref())?)
-            .map(|_| 1)
+        push_template(
+            l,
+            &TemplateObj::compile(path.as_deref().unwrap_or("templates/default"), &text, data_dir.as_deref())?,
+        )
+        .map(|_| 1)
     }),
     Func::new("default", |l| {
         let f = match Args::new(l, "default").opt(1, "writer", peek_text)? {
@@ -56,7 +59,9 @@ fn default_template(l: Lua, format: &str) -> LuaResult<String> {
     match panoxide_template::default_template(format) {
         Some(t) => Ok(t.to_string()),
         // Formats that do without a template have an empty one.
-        None if format != "pdf" && panoxide_core::ext::format_info(format).is_some_and(|f| f.writable) => Ok(String::new()),
+        None if format != "pdf" && panoxide_core::ext::format_info(format).is_some_and(|f| f.writable) => {
+            Ok(String::new())
+        }
         None => Err(Error::Other(97, format!("Could not find data file 'templates/{name}'")).into()),
     }
 }

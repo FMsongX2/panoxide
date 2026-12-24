@@ -3,10 +3,10 @@
 //! John MacFarlane (c) 2018. BSD-3-Clause, see `licenses/commonmark-hs.txt`.
 
 use crate::attributes::{attributes, Attributes};
-use panoxide_core::chars::is_space;
 use crate::cursor::Cur;
 use crate::entity::{entity, un_entity, Piece};
 use crate::tokens::{untokenize, Tok, Ty};
+use panoxide_core::chars::is_space;
 
 /// Where a reference link points to.
 #[derive(Debug, Clone, Default)]

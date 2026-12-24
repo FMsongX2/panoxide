@@ -79,11 +79,9 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output
     let body = if opts.standalone() {
         title = w.title(&inlines_of("title"), &inlines_of("subtitle"))?;
         let cell = std::cell::RefCell::new(&mut w);
-        context = meta_context(
-            &doc.meta,
-            &mut |bs| cell.borrow_mut().nested(bs, Start::Plain),
-            &mut |is| Ok(cell.borrow_mut().inlines(is)?.chomp()),
-        )?;
+        context = meta_context(&doc.meta, &mut |bs| cell.borrow_mut().nested(bs, Start::Plain), &mut |is| {
+            Ok(cell.borrow_mut().inlines(is)?.chomp())
+        })?;
         w.blocks(&normalize_headings(&doc.blocks), Start::Plain)?
     } else {
         w.blocks(&doc.blocks, Start::Plain)?
@@ -244,11 +242,8 @@ impl Writer<'_> {
             }
             Block::OrderedList(attrs, items) => {
                 let auto = *attrs == ListAttributes(1, ListNumberStyle::DefaultStyle, ListNumberDelim::DefaultDelim);
-                let markers: Vec<String> = if auto {
-                    vec!["#.".into(); items.len()]
-                } else {
-                    list_markers(attrs).take(items.len()).collect()
-                };
+                let markers: Vec<String> =
+                    if auto { vec!["#.".into(); items.len()] } else { list_markers(attrs).take(items.len()).collect() };
                 let width = markers.iter().map(String::len).max().unwrap_or(0);
                 let mut docs = Vec::with_capacity(items.len());
                 for (marker, item) in markers.iter().zip(items) {
@@ -497,12 +492,8 @@ impl Writer<'_> {
     }
 
     fn image(&mut self, attr: &Attr, alt: &[Inline], target: &Target, link: Option<&str>) -> Result<Doc> {
-        let mut p = Picture {
-            label: alt.to_vec(),
-            attr: attr.clone(),
-            target: target.clone(),
-            link: link.map(str::to_string),
-        };
+        let mut p =
+            Picture { label: alt.to_vec(), attr: attr.clone(), target: target.clone(), link: link.map(str::to_string) };
         let same_text = self.picture_index.get(&util::stringify(alt)).into_iter().flatten();
         let same = same_text.map(|&i| &self.pictures[i]).find(|q| q.label == p.label);
         let known = same == Some(&p);

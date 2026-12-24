@@ -1,7 +1,7 @@
 //! Block structure other than lists, tables and directives.
 
 use super::list::is_list_start;
-use super::{normalize_name, Reader, Destination, MAX_DEPTH};
+use super::{normalize_name, Destination, Reader, MAX_DEPTH};
 use panoxide_core::ast::*;
 use panoxide_core::uri::escape_uri;
 use panoxide_core::util::{is_alnum, stringify};

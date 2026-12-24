@@ -75,11 +75,9 @@ fn element(e: &Element, depth: usize, flat: bool, out: &mut Vec<Exp>) {
             }
         }
         "sPre" => {
-            if let (Some(sub), Some(sup), Some(b)) = (
-                joined(e, "sub", depth),
-                joined(e, "sup", depth),
-                part(e, "e", depth),
-            ) {
+            if let (Some(sub), Some(sup), Some(b)) =
+                (joined(e, "sub", depth), joined(e, "sup", depth), part(e, "e", depth))
+            {
                 out.push(Exp::Scripts {
                     base: Box::new(Exp::Sym(Class::Ord, String::new())),
                     sub: Some(Box::new(sub)),
@@ -123,21 +121,9 @@ fn structure(e: &Element, depth: usize) -> Option<Exp> {
         over: Some(Box::new(mark)),
     };
     Some(match e.name.as_str() {
-        "sSup" => Exp::Scripts {
-            base: part("e")?,
-            sub: None,
-            sup: Some(joined("sup")?),
-        },
-        "sSub" => Exp::Scripts {
-            base: part("e")?,
-            sub: Some(joined("sub")?),
-            sup: None,
-        },
-        "sSubSup" => Exp::Scripts {
-            base: part("e")?,
-            sub: Some(joined("sub")?),
-            sup: Some(joined("sup")?),
-        },
+        "sSup" => Exp::Scripts { base: part("e")?, sub: None, sup: Some(joined("sup")?) },
+        "sSub" => Exp::Scripts { base: part("e")?, sub: Some(joined("sub")?), sup: None },
+        "sSubSup" => Exp::Scripts { base: part("e")?, sub: Some(joined("sub")?), sup: Some(joined("sup")?) },
         "f" => {
             let kind = match property(e, "type") {
                 Some("noBar") => FracKind::NoBar,
@@ -185,10 +171,8 @@ fn structure(e: &Element, depth: usize) -> Option<Exp> {
         "limLow" => limit(*part("e")?, *joined("lim")?, true),
         "limUpp" => limit(*part("e")?, *joined("lim")?, false),
         "m" => {
-            let rows: Vec<Vec<Vec<Exp>>> = e
-                .children("mr")
-                .map(|r| r.children("e").map(|c| children(c, depth)).collect())
-                .collect();
+            let rows: Vec<Vec<Vec<Exp>>> =
+                e.children("mr").map(|r| r.children("e").map(|c| children(c, depth)).collect()).collect();
             let columns = rows.iter().map(Vec::len).max().unwrap_or(0);
             Exp::Array(vec![Align::Center; columns], rows)
         }
@@ -196,10 +180,7 @@ fn structure(e: &Element, depth: usize) -> Option<Exp> {
             let rows: Vec<Vec<Vec<Exp>>> = e
                 .children("e")
                 .map(|r| {
-                    children(r, depth)
-                        .split(|x| matches!(x, Exp::Sym(_, s) if s == "&"))
-                        .map(<[Exp]>::to_vec)
-                        .collect()
+                    children(r, depth).split(|x| matches!(x, Exp::Sym(_, s) if s == "&")).map(<[Exp]>::to_vec).collect()
                 })
                 .collect();
             let columns = rows.iter().map(Vec::len).max().unwrap_or(0);
@@ -237,12 +218,7 @@ fn limit(base: Exp, limit: Exp, below: bool) -> Exp {
         e => e,
     }));
     let (under, over) = if below { (limit, None) } else { (None, limit) };
-    Exp::Limits {
-        movable: !accent || is_macron_below,
-        base: Box::new(base),
-        under,
-        over,
-    }
+    Exp::Limits { movable: !accent || is_macron_below, base: Box::new(base), under, over }
 }
 
 fn vec_of(e: Exp) -> Vec<Exp> {
@@ -269,12 +245,7 @@ fn nary(e: &Element, depth: usize) -> Option<Vec<Exp>> {
         Exp::Sym(_, s) => s == "→" || s == "←",
         _ => false,
     };
-    let limits = |base, under, over| Exp::Limits {
-        movable: false,
-        base,
-        under,
-        over,
-    };
+    let limits = |base, under, over| Exp::Limits { movable: false, base, under, over };
     let mut out = vec![if !(movable && property(e, "limLoc") == Some("undOvr")) {
         Exp::Scripts { base, sub, sup }
     } else if sup.as_deref().is_some_and(is_mark) {
@@ -282,12 +253,7 @@ fn nary(e: &Element, depth: usize) -> Option<Vec<Exp>> {
     } else if sub.as_deref().is_some_and(is_mark) {
         limits(Box::new(limits(base, None, sup)), sub, None)
     } else {
-        Exp::Limits {
-            movable: true,
-            base,
-            under: sub,
-            over: sup,
-        }
+        Exp::Limits { movable: true, base, under: sub, over: sup }
     }];
     out.extend(part(e, "e", depth));
     Some(out)
@@ -311,11 +277,7 @@ fn delimited(e: &Element, depth: usize) -> Exp {
     if body.is_empty() {
         body.push(Fence::Exp(Exp::Sym(Class::Ord, String::new())));
     }
-    Exp::Fenced {
-        open: delimiter("begChr", "("),
-        close: delimiter("endChr", ")"),
-        body,
-    }
+    Exp::Fenced { open: delimiter("begChr", "("), close: delimiter("endChr", ")"), body }
 }
 
 /// Joins neighbouring runs of the same style.
@@ -352,11 +314,7 @@ fn run(e: &Element, out: &mut Vec<Exp>) {
         out.push(Exp::Text(Style::Normal, text));
         return;
     }
-    let value = |name: &str| {
-        properties
-            .and_then(|p| p.child(name))
-            .and_then(|c| c.attr("val"))
-    };
+    let value = |name: &str| properties.and_then(|p| p.child(name)).and_then(|c| c.attr("val"));
     let bold = matches!(value("sty"), Some("b" | "bi"));
     let style = match value("scr") {
         Some("double-struck") => Some(Style::DoubleStruck),
@@ -388,10 +346,7 @@ fn run(e: &Element, out: &mut Vec<Exp>) {
     } else if !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit()) {
         vec![Exp::Num(text)]
     } else {
-        text.chars()
-            .filter(|c| !matches!(c, '\u{2061}'..='\u{2064}' | '\u{fe00}'))
-            .map(|c| token(plain(c)))
-            .collect()
+        text.chars().filter(|c| !matches!(c, '\u{2061}'..='\u{2064}' | '\u{fe00}')).map(|c| token(plain(c))).collect()
     };
     match style {
         // An empty run only leaves its style.

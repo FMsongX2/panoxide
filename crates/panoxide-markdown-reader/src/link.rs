@@ -2,7 +2,8 @@
 
 use crate::attr::parse_attributes;
 use crate::html::{self, Kind, Tag};
-use crate::parser::{is_blank, line_at, memchr, push_str, Context, Parser};
+use crate::inline::ESCAPABLE;
+use crate::parser::{blank_at, memchr, push_str, Context, Parser};
 use crate::state::normalize_label;
 use panoxide_core::ast::*;
 use panoxide_core::builder::{append_inlines, push_inline, text, trim_inlines};
@@ -20,43 +21,35 @@ pub const NOTE_PLACEHOLDER: &str = "\u{0}note";
 /// Note number of citations in a footnote definition, replaced by the number of the reference.
 pub const NOTE_NUM_PLACEHOLDER: i64 = -1;
 
-/// Removes backslashes before punctuation and decodes character references.
-pub fn unescape(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut chars = s.chars().peekable();
-    while let Some(c) = chars.next() {
-        match (c, chars.peek()) {
-            ('\\', Some(&n)) if n.is_ascii_punctuation() => {
-                // Keep an escaped ampersand from starting a reference.
-                out.push(n);
-                if n == '&' {
-                    out.push_str("amp;");
-                }
-                chars.next();
-            }
-            _ => out.push(c),
-        }
-    }
-    decode_entities(&out).into_owned()
-}
-
 impl<'s> Parser<'s, '_, '_> {
+    /// Removes backslashes before punctuation and decodes character references.
+    pub fn unescape(&self, s: &str) -> String {
+        let all = self.has(ALL_SYMBOLS_ESCAPABLE);
+        let mut out = String::with_capacity(s.len());
+        let mut chars = s.chars().peekable();
+        while let Some(c) = chars.next() {
+            match (c, chars.peek()) {
+                ('\\', Some(&n)) if n.is_ascii_punctuation() && (all || ESCAPABLE.contains(n)) => {
+                    // Keep an escaped ampersand from starting a reference.
+                    out.push(n);
+                    if n == '&' {
+                        out.push_str("amp;");
+                    }
+                    chars.next();
+                }
+                _ => out.push(c),
+            }
+        }
+        decode_entities(&out).into_owned()
+    }
+
     // ------------------------------------------------------------ brackets
 
     /// End of the tag, comment or instruction at `pos`.
     pub fn tag_at(&mut self, pos: usize) -> Option<Tag<'s>> {
         let s = &self.src[pos..];
-        for (open, close) in [("<!--", "-->"), ("<?", "?>")] {
-            if s.starts_with(open) {
-                if self.no_closer.get(close).is_some_and(|r| r.0 <= pos) {
-                    return None;
-                }
-                let t = html::tag(s);
-                if t.is_none() {
-                    self.no_closer.insert(close, (pos, self.src.len()));
-                }
-                return t;
-            }
+        if self.last_end(if s.starts_with("<!--") { "-->" } else { ">" }) < pos {
+            return None;
         }
         html::tag(s)
     }
@@ -85,7 +78,7 @@ impl<'s> Parser<'s, '_, '_> {
                 }
                 b'`' => {
                     let n = b[i..].iter().take_while(|c| **c == b'`').count();
-                    i = self.code_end(i + n, n).unwrap_or(i + n);
+                    i = self.code_end(i + n, n).unwrap_or(i + 1);
                     continue;
                 }
                 b'$' if self.has(TEX_MATH_DOLLARS) => {
@@ -100,7 +93,7 @@ impl<'s> Parser<'s, '_, '_> {
                         continue;
                     }
                 }
-                b'\n' if self.ctx.single_line || i + 1 >= b.len() || is_blank(line_at(self.src, i + 1)) => break,
+                b'\n' if self.ctx.single_line || i + 1 >= b.len() || self.inline_ends(i + 1) => break,
                 b'[' => stack.push(i),
                 b']' => {
                     let o = stack.pop().unwrap_or(open);
@@ -138,12 +131,17 @@ impl<'s> Parser<'s, '_, '_> {
         if self.link_or_span(out, close, false, true) {
             return true;
         }
+        if !self.has(SHORTCUT_REFERENCE_LINKS) && self.reference_key(close + 1).is_none() {
+            return false;
+        }
         // Not a link: the brackets are literal, their content is parsed apart.
         self.literal_brackets(out, self.pos + 1..close);
         self.pos = close + 1;
         if let Some((open, close)) = self.reference_key(self.pos) {
             if self.byte(0) == b' ' {
                 push_inline(out, Inline::Space);
+            } else if open > self.pos && self.src[open..close].contains('@') {
+                push_inline(out, Inline::SoftBreak);
             }
             self.pos = open;
             if self.byte(1) == b'[' && (self.has(WIKILINKS_TITLE_AFTER_PIPE) || self.has(WIKILINKS_TITLE_BEFORE_PIPE)) {
@@ -340,7 +338,7 @@ impl<'s> Parser<'s, '_, '_> {
                         let j = self.skip_ws_from(i);
                         match b.get(j)? {
                             b'\n' => return None,
-                            b'"' | b'\'' if b[i] != b'\t' => break,
+                            b'"' | b'\'' if b[i] != b'\t' && depth == 0 => break,
                             b')' if depth == 0 => break,
                             _ => {}
                         }
@@ -351,7 +349,7 @@ impl<'s> Parser<'s, '_, '_> {
                 }
                 i += self.src.get(i..)?.chars().next().map_or(1, char::len_utf8);
             }
-            url = self.src[start..i].split(['\n', '\t', ' ']).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ");
+            url = self.src[start..i].split_whitespace().collect::<Vec<_>>().join(" ");
         }
         i = self.skip_ws_from(i);
         let mut title = String::new();
@@ -360,7 +358,7 @@ impl<'s> Parser<'s, '_, '_> {
             title = t;
             i = self.skip_ws_from(end);
         }
-        (b.get(i) == Some(&b')')).then(|| (escape_uri(&unescape(&url)).into_owned(), title, i + 1))
+        (b.get(i) == Some(&b')')).then(|| (escape_uri(&self.unescape(&url)).into_owned(), title, i + 1))
     }
 
     /// A title between `q` characters at `pos`; returns it and its end. The
@@ -373,7 +371,7 @@ impl<'s> Parser<'s, '_, '_> {
         loop {
             match b.get(i)? {
                 b'\\' => i += 1,
-                b'\n' if i + 1 >= b.len() || is_blank(line_at(self.src, i + 1)) => return None,
+                b'\n' if i + 1 >= b.len() || blank_at(self.src, i + 1) => return None,
                 b'(' if q == b')' => depth += 1,
                 b')' if depth > 0 => depth -= 1,
                 c if *c == q => {
@@ -393,7 +391,7 @@ impl<'s> Parser<'s, '_, '_> {
             i += 1;
         }
         let words: Vec<&str> = self.src[pos + 1..i].split(['\n', ' ', '\t']).filter(|w| !w.is_empty()).collect();
-        Some((unescape(&words.join(" ")), i + 1))
+        Some((self.unescape(&words.join(" ")), i + 1))
     }
 
     /// `[label][key]`, `[label][]` and `[label]`.
@@ -454,8 +452,7 @@ impl<'s> Parser<'s, '_, '_> {
         self.pos += end + 4;
         let attr = Attr(String::new(), vec!["wikilink".into()], vec![]);
         let target = Target(url.to_string(), String::new());
-        let mut inner = text(title);
-        trim_inlines(&mut inner);
+        let inner = text(title);
         push_inline(out, if image { Inline::Image(attr, inner, target) } else { Inline::Link(attr, inner, target) });
         true
     }
@@ -470,16 +467,19 @@ impl<'s> Parser<'s, '_, '_> {
     }
 
     fn note_reference(&mut self, out: &mut Inlines) -> bool {
-        if !self.has(FOOTNOTES) || self.st.in_definition {
+        if !self.has(FOOTNOTES) {
             return false;
         }
         let Some((label, end)) = self.note_marker(self.pos) else { return false };
         if !self.st.known.notes.contains(label) {
             return false;
         }
+        self.st.used_notes.insert(label.to_string());
+        if self.st.in_definition {
+            return false;
+        }
         self.pos = end;
         self.st.note_number += 1;
-        self.st.used_notes.insert(label.to_string());
         let id = format!("{NOTE_PLACEHOLDER}{}", self.st.note_number);
         push_inline(out, Inline::Note(vec![Block::RawBlock(id, label.to_string())]));
         true
@@ -512,7 +512,7 @@ impl<'s> Parser<'s, '_, '_> {
     // ------------------------------------------------------------ citations
 
     /// Citation key after the `@` at `pos`; returns it and its end.
-    fn citation_key(&self, pos: usize) -> Option<(&'s str, usize)> {
+    pub fn citation_key(&self, pos: usize) -> Option<(&'s str, usize)> {
         let rest = self.src[pos..].strip_prefix('@')?;
         let start = pos + 1;
         if let Some(body) = rest.strip_prefix('{') {
@@ -713,6 +713,16 @@ impl<'s> Parser<'s, '_, '_> {
                 return false;
             }
         }
+        if !self.has(SHORTCUT_REFERENCE_LINKS) {
+            // Without a link of this form, the brackets do not belong to anything.
+            let number = self.st.note_number;
+            let locator = self.attempt(|p| p.locator().map(|_| ())).is_some();
+            self.st.note_number = number;
+            if locator {
+                self.pos = start;
+                return false;
+            }
+        }
         if !self.st.in_note {
             self.st.note_number += 1;
         }
@@ -741,7 +751,7 @@ impl<'s> Parser<'s, '_, '_> {
         }
         let key = normalize_label(&self.src[open + 1..close]);
         let known = &self.st.known;
-        if known.links.contains_key(&key) || known.headings.contains_key(&key) {
+        if self.has(SHORTCUT_REFERENCE_LINKS) && (known.links.contains_key(&key) || known.headings.contains_key(&key)) {
             return None;
         }
         self.attempt(|p| {
@@ -805,6 +815,11 @@ impl<'s> Parser<'s, '_, '_> {
         } else {
             return false;
         };
+        // Probably the text of an HTML link.
+        let after = rest[len..].trim_start();
+        if after.get(..4).is_some_and(|t| t.eq_ignore_ascii_case("</a>")) {
+            return false;
+        }
         self.pos += len;
         let attr = Attr(String::new(), vec![class.into()], vec![]);
         push_inline(out, Inline::Link(attr, vec![Inline::Str(shown.into_owned())], Target(url, String::new())));

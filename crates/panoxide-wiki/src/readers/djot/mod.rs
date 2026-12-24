@@ -305,9 +305,9 @@ impl<'a> Converter<'a> {
             None => Vec::new(),
         };
         let tight = caption.iter().all(|b| matches!(b, Block::Plain(_)));
-        let specs = rows.first().map_or(Vec::new(), |r| {
-            r.iter().map(|c| ColSpec(align(c.align), ColWidth::ColWidthDefault)).collect()
-        });
+        let specs = rows
+            .first()
+            .map_or(Vec::new(), |r| r.iter().map(|c| ColSpec(align(c.align), ColWidth::ColWidthDefault)).collect());
         let mut converted = Vec::new();
         for r in rows {
             let mut cells = Vec::new();

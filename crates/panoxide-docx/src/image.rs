@@ -71,7 +71,14 @@ impl Images {
 }
 
 impl Writer<'_> {
-    pub(crate) fn image(&mut self, attr: &Attr, alt: &[Inline], src: &str, title: &str, out: &mut String) -> Result<()> {
+    pub(crate) fn image(
+        &mut self,
+        attr: &Attr,
+        alt: &[Inline],
+        src: &str,
+        title: &str,
+        out: &mut String,
+    ) -> Result<()> {
         if !self.images.used.contains_key(src) {
             let Some((data, mime_type)) = self.images.resources.remove(src) else { return self.inlines(alt, out) };
             let id = format!("rId{}", self.next_id());

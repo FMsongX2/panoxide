@@ -113,7 +113,14 @@ impl Rtf<'_> {
     }
 
     /// Writes a paragraph with the given space after it.
-    fn paragraph(&mut self, out: &mut String, space: i64, indent: i64, align: Alignment, f: impl FnOnce(&mut Self, &mut String)) {
+    fn paragraph(
+        &mut self,
+        out: &mut String,
+        space: i64,
+        indent: i64,
+        align: Alignment,
+        f: impl FnOnce(&mut Self, &mut String),
+    ) {
         let align = match align {
             Alignment::AlignLeft | Alignment::AlignDefault => 'l',
             Alignment::AlignRight => 'r',
@@ -171,7 +178,11 @@ impl Rtf<'_> {
                 };
                 // Numbers and letters alternate unless a style was chosen.
                 let alternate = indent % 720 != 0 && delim == ListNumberDelim::DefaultDelim;
-                let style = if alternate && style == ListNumberStyle::DefaultStyle { ListNumberStyle::LowerAlpha } else { style };
+                let style = if alternate && style == ListNumberStyle::DefaultStyle {
+                    ListNumberStyle::LowerAlpha
+                } else {
+                    style
+                };
                 self.list(out, items, indent, align, numbers, start, |i| list_marker(start + i, style, delim));
             }
             Block::DefinitionList(items) => {
@@ -264,7 +275,15 @@ impl Rtf<'_> {
         self.plain_lists = plain;
     }
 
-    fn row(&mut self, out: &mut String, t: &SimpleTable, cells: &[Vec<Block>], header: bool, indent: i64, align: Alignment) {
+    fn row(
+        &mut self,
+        out: &mut String,
+        t: &SimpleTable,
+        cells: &[Vec<Block>],
+        header: bool,
+        indent: i64,
+        align: Alignment,
+    ) {
         out.push_str("{\n\\trowd \\trgaph120\n");
         let specified = t.widths.iter().any(|w| *w > 0.0);
         let mut edge = 0;

@@ -7,8 +7,8 @@ use panoxide_core::ext::default_extensions;
 use panoxide_core::util::stringify_meta;
 use panoxide_core::{Env, Output, Result, WriterOptions};
 use panoxide_html::write_html5;
-use panoxide_markdown_writer::write_markdown;
 use panoxide_layout::literal;
+use panoxide_markdown_writer::write_markdown;
 use panoxide_template::{meta_context, Val};
 use panoxide_writer::{make_sections, SectionOptions};
 
@@ -47,7 +47,8 @@ fn outline(b: Block, depth: usize, markdown: &WriterOptions, env: &mut Env, out:
     let Some(Block::Header(_, _, title)) = contents.next() else { return Ok(()) };
     let note: Vec<Block> = std::iter::from_fn(|| contents.next_if(|b| !is_section(b))).collect();
     let indent = "  ".repeat(depth);
-    let title = text(write_html5(&Pandoc::new(Meta::default(), vec![Block::Plain(title)]), &WriterOptions::default(), env)?);
+    let title =
+        text(write_html5(&Pandoc::new(Meta::default(), vec![Block::Plain(title)]), &WriterOptions::default(), env)?);
     out.push_str(&format!("{indent}<outline text=\"{}\"", attribute(title.trim_end())));
     if !note.is_empty() {
         out.push_str(&format!(" _note=\"{}\"", attribute(&to_markdown(note, markdown, env)?)));

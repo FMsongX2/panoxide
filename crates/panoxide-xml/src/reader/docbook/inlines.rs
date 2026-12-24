@@ -122,9 +122,8 @@ impl Reader<'_> {
                 Inline::Span(Attr(String::new(), vec![e.name.clone()], Vec::new()), keys)
             }
             "menuchoice" => {
-                let items = e.elements().filter(|c| {
-                    matches!(c.name.as_str(), "guimenu" | "guimenuitem" | "guisubmenu")
-                });
+                let items =
+                    e.elements().filter(|c| matches!(c.name.as_str(), "guimenu" | "guimenuitem" | "guisubmenu"));
                 let sep = [Inline::Space, Inline::Str(">".to_string()), Inline::Space];
                 Inline::Span(Attr(String::new(), vec![e.name.clone()], Vec::new()), self.join(items, &sep))
             }

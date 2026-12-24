@@ -112,7 +112,6 @@ impl<'a, S> P<'a, S> {
         self.pos += n + end.len();
         Some(&rest[..n])
     }
-
 }
 
 impl<S: Clone> P<'_, S> {

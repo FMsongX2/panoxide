@@ -43,17 +43,17 @@ pub fn kind(name: &str) -> Option<TagKind> {
         | "colgroup" | "dd" | "details" | "dir" | "div" | "dl" | "dt" | "fieldset" | "figcaption" | "figure"
         | "footer" | "form" | "frameset" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "head" | "header" | "hgroup"
         | "hr" | "html" | "isindex" | "li" | "main" | "menu" | "meta" | "nav" | "noframes" | "ol" | "output" | "p"
-        | "pre" | "section" | "summary" | "table" | "tbody" | "td" | "textarea" | "tfoot" | "th"
-        | "thead" | "title" | "tr" | "ul" => TagKind::Block,
-        "applet" | "area" | "audio" | "button" | "del" | "embed" | "iframe" | "ins" | "map" | "noscript"
-        | "object" | "progress" | "source" | "style" | "svg" | "track" | "video" => TagKind::Either,
+        | "pre" | "section" | "summary" | "table" | "tbody" | "td" | "textarea" | "tfoot" | "th" | "thead"
+        | "title" | "tr" | "ul" => TagKind::Block,
+        "applet" | "area" | "audio" | "button" | "del" | "embed" | "iframe" | "ins" | "map" | "noscript" | "object"
+        | "progress" | "source" | "style" | "svg" | "track" | "video" => TagKind::Either,
         "script" => TagKind::Block,
         "a" | "abbr" | "b" | "base" | "basefont" | "bdi" | "bdo" | "big" | "br" | "cite" | "code" | "command"
-        | "data" | "datalist" | "dfn" | "dialog" | "em" | "font" | "frame" | "i" | "img" | "input" | "kbd" | "keygen"
-        | "label" | "legend" | "link" | "mark" | "math" | "menuitem" | "meter" | "nobr" | "optgroup" | "option"
-        | "param" | "picture" | "portal" | "q" | "rp" | "rt" | "ruby" | "s" | "samp" | "search" | "select" | "slot"
-        | "small" | "span" | "strike" | "strong" | "sub" | "sup" | "template" | "time" | "tt" | "u" | "var"
-        | "wbr" => TagKind::Inline,
+        | "data" | "datalist" | "dfn" | "dialog" | "em" | "font" | "frame" | "i" | "img" | "input" | "kbd"
+        | "keygen" | "label" | "legend" | "link" | "mark" | "math" | "menuitem" | "meter" | "nobr" | "optgroup"
+        | "option" | "param" | "picture" | "portal" | "q" | "rp" | "rt" | "ruby" | "s" | "samp" | "search"
+        | "select" | "slot" | "small" | "span" | "strike" | "strong" | "sub" | "sup" | "template" | "time" | "tt"
+        | "u" | "var" | "wbr" => TagKind::Inline,
         _ => return None,
     })
 }

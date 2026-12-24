@@ -296,22 +296,35 @@ impl<'a> Parser<'a> {
             Kind::ListItem { indent, .. } => {
                 let indent = *indent;
                 self.skip_blanks();
-                let ends = self.column <= indent
-                    && (!matches!(self.tip(), Kind::Para(_)) || self.list_marker().is_some());
+                let ends =
+                    self.column <= indent && (!matches!(self.tip(), Kind::Para(_)) || self.list_marker().is_some());
                 self.reset(m);
-                if !ends || self.before_blank_line() { Continue::Yes } else { Continue::Closed }
+                if !ends || self.before_blank_line() {
+                    Continue::Yes
+                } else {
+                    Continue::Closed
+                }
             }
             Kind::BlockQuote => {
                 self.skip_blanks();
-                if self.eat(b'>') && self.before_ws() { Continue::Yes } else { Continue::No }
+                if self.eat(b'>') && self.before_ws() {
+                    Continue::Yes
+                } else {
+                    Continue::No
+                }
             }
             Kind::Table(_) => {
                 let no_more_rows = self.stack[i].text.last().is_some_and(|c| !c.text.contains('|'));
                 let has_children = !self.stack[i].children.is_empty();
                 self.skip_blanks();
                 let caption = self.peek() == Some(b'^') && matches!(self.s.get(self.pos + 1), Some(b' ' | b'\t'));
-                let goes_on = (!no_more_rows && self.is_table_row()) || caption || has_children || self.before_blank_line();
-                if goes_on { Continue::Yes } else { Continue::No }
+                let goes_on =
+                    (!no_more_rows && self.is_table_row()) || caption || has_children || self.before_blank_line();
+                if goes_on {
+                    Continue::Yes
+                } else {
+                    Continue::No
+                }
             }
             Kind::Caption(indent) | Kind::Footnote(indent, _) => {
                 let indent = *indent;
@@ -350,7 +363,11 @@ impl<'a> Parser<'a> {
                     p.skip_blanks();
                     (n >= ticks && p.at_endline()).then_some(())
                 });
-                if closed.is_some() { Continue::Closed } else { Continue::Yes }
+                if closed.is_some() {
+                    Continue::Closed
+                } else {
+                    Continue::Yes
+                }
             }
             Kind::Div { colons, .. } => {
                 let colons = *colons;
@@ -363,7 +380,11 @@ impl<'a> Parser<'a> {
                     p.skip_blanks();
                     (n >= colons && p.at_endline()).then_some(())
                 });
-                if closed.is_some() { Continue::Closed } else { Continue::Yes }
+                if closed.is_some() {
+                    Continue::Closed
+                } else {
+                    Continue::Yes
+                }
             }
             Kind::Attributes(indent) => {
                 let indent = *indent;
@@ -385,11 +406,19 @@ impl<'a> Parser<'a> {
             Kind::Reference(_) => {
                 let start = self.pos;
                 self.skip_blanks();
-                if self.pos > start && !self.at_endline() { Continue::Yes } else { Continue::No }
+                if self.pos > start && !self.at_endline() {
+                    Continue::Yes
+                } else {
+                    Continue::No
+                }
             }
             Kind::Para(_) => {
                 self.skip_blanks();
-                if self.peek().is_none() || self.at_endline() { Continue::Closed } else { Continue::Yes }
+                if self.peek().is_none() || self.at_endline() {
+                    Continue::Closed
+                } else {
+                    Continue::Yes
+                }
             }
         }
     }

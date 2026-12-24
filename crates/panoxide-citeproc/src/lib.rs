@@ -48,8 +48,7 @@ pub fn citeproc<O: CiteprocOutput>(
     let r = Renderer::new(opts, &locale);
     let cites: Vec<O> = result.citations.iter().map(|x| finish(&r, x)).collect();
     let r = Renderer::new(CiteprocOptions { link_citations: false, ..opts }, &locale);
-    let bibliography: Vec<(Str, O)> =
-        result.bibliography.iter().map(|(id, x)| (id.clone(), finish(&r, x))).collect();
+    let bibliography: Vec<(Str, O)> = result.bibliography.iter().map(|(id, x)| (id.clone(), finish(&r, x))).collect();
 
     let empty = O::default();
     let mut unprinted = BTreeSet::new();

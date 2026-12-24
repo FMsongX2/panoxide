@@ -38,8 +38,7 @@ fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env, v5: bool) -> Result<
         return finish(opts, w.env, body, Default::default());
     }
     let cell = std::cell::RefCell::new(&mut w);
-    let mut ctx =
-        meta_context(&doc.meta, &mut |b| cell.borrow_mut().blocks(b), &mut |i| cell.borrow_mut().inlines(i))?;
+    let mut ctx = meta_context(&doc.meta, &mut |b| cell.borrow_mut().blocks(b), &mut |i| cell.borrow_mut().inlines(i))?;
     let authors = doc_authors(&doc.meta).iter().map(|a| w.author(a).map(Val::from)).collect::<Result<Vec<_>>>()?;
     ctx.set("author", Val::List(authors));
     ctx.define("mathml", uses_mathml(opts));
@@ -297,11 +296,8 @@ impl Writer<'_> {
             empty_tag("colspec", &attrs)
         });
         let columns = vcat(columns.collect::<Vec<_>>());
-        let head = if table.has_header() {
-            block_tag("thead", &[], self.table_row(&table.header)?)
-        } else {
-            Doc::Empty
-        };
+        let head =
+            if table.has_header() { block_tag("thead", &[], self.table_row(&table.header)?) } else { Doc::Empty };
         let rows = table.rows.iter().map(|r| self.table_row(r)).collect::<Result<Vec<_>>>()?;
         let n = table.alignments.len().to_string();
         let group =

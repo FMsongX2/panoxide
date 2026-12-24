@@ -129,16 +129,21 @@ impl Writer<'_> {
                 _ => contents + blankline(),
             });
         }
-        let attributes = if attr.is_empty() || (attr.1.is_empty() && attr.2.is_empty() && generated.as_ref() == Some(&attr.0)) {
-            String::new()
-        } else if self.has(HEADER_ATTRIBUTES) || self.has(ATTRIBUTES) {
-            format!(" {}", markdown_attributes(&self.opts.identifier_prefix, attr))
-        } else if self.has(MMD_HEADER_IDENTIFIERS) {
-            format!(" [{}]", attr.0)
+        let attributes =
+            if attr.is_empty() || (attr.1.is_empty() && attr.2.is_empty() && generated.as_ref() == Some(&attr.0)) {
+                String::new()
+            } else if self.has(HEADER_ATTRIBUTES) || self.has(ATTRIBUTES) {
+                format!(" {}", markdown_attributes(&self.opts.identifier_prefix, attr))
+            } else if self.has(MMD_HEADER_IDENTIFIERS) {
+                format!(" [{}]", attr.0)
+            } else {
+                String::new()
+            };
+        let markua = if self.variant == Variant::Markua {
+            markua_attributes(&self.opts.identifier_prefix, attr, Vec::new())
         } else {
-            String::new()
+            Doc::Empty
         };
-        let markua = if self.variant == Variant::Markua { markua_attributes(&self.opts.identifier_prefix, attr, Vec::new()) } else { Doc::Empty };
         Ok(if setext {
             let line = if level == 1 { "=" } else { "-" }.repeat(contents.offset());
             contents + literal(&attributes) + markua + cr() + literal(&line) + blankline()
@@ -240,9 +245,7 @@ impl Writer<'_> {
     fn raw_block(&mut self, format: &str, text: &str) -> Doc {
         match self.raw_text(format) {
             Raw::Literal => literal(text) + literal("\n"),
-            Raw::Html if self.variant == Variant::Commonmark => {
-                literal(&without_blank_lines(text)) + literal("\n")
-            }
+            Raw::Html if self.variant == Variant::Commonmark => literal(&without_blank_lines(text)) + literal("\n"),
             Raw::Html if self.has(MARKDOWN_ATTRIBUTE) => literal(&with_markdown_attribute(text)) + literal("\n"),
             Raw::Html => literal(text) + literal("\n"),
             Raw::Fenced => literal(&format!("```{{={format}}}\n{text}")) + cr() + "```\n",
@@ -295,7 +298,9 @@ impl Writer<'_> {
         let fancy = self.has(FANCY_LISTS) || self.variant == Variant::Markua;
         let style = if fancy { style } else { ListNumberStyle::Decimal };
         let delim = match delim {
-            ListNumberDelim::TwoParens | ListNumberDelim::OneParen if self.variant == Variant::Markua || !fancy && !markdown => {
+            ListNumberDelim::TwoParens | ListNumberDelim::OneParen
+                if self.variant == Variant::Markua || !fancy && !markdown =>
+            {
                 ListNumberDelim::OneParen
             }
             _ if !fancy => ListNumberDelim::Period,
@@ -343,9 +348,8 @@ impl Writer<'_> {
         for d in definitions {
             out += if tight { cr() } else { blankline() };
             // Every block is written as if it were the only one.
-            out += self.item(marker.into(), width, &mut |w| {
-                d.iter().map(|b| w.blocks(std::slice::from_ref(b))).collect()
-            })?;
+            out += self
+                .item(marker.into(), width, &mut |w| d.iter().map(|b| w.blocks(std::slice::from_ref(b))).collect())?;
         }
         Ok(out + blankline())
     }
@@ -377,7 +381,12 @@ impl Writer<'_> {
                 [class] if attr.0.is_empty() && attr.2.is_empty() && self.variant == Variant::Markdown => class.clone(),
                 _ => markdown_attributes(&self.opts.identifier_prefix, attr),
             };
-            Ok(literal(&format!("{colons} {attributes}")) + cr() + contents.chomp() + cr() + literal(&colons) + blankline())
+            Ok(literal(&format!("{colons} {attributes}"))
+                + cr()
+                + contents.chomp()
+                + cr()
+                + literal(&colons)
+                + blankline())
         } else if native {
             let markdown = self.variant == Variant::Markdown && self.has(MARKDOWN_ATTRIBUTE);
             let open = div_start_tag(attr, markdown);

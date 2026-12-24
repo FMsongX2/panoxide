@@ -56,9 +56,7 @@ impl Lang {
             .take(|t| alpha(t, 2, 2) || (t.len() == 3 && t.bytes().all(|b| b.is_ascii_digit())))
             .map(|r| r.to_ascii_uppercase());
         let mut variants = Vec::new();
-        while let Some(v) =
-            p.take(|t| alnum(t, 5, 8) || (alnum(t, 4, 4) && t.as_bytes()[0].is_ascii_digit()))
-        {
+        while let Some(v) = p.take(|t| alnum(t, 5, 8) || (alnum(t, 4, 4) && t.as_bytes()[0].is_ascii_digit())) {
             variants.push(v.to_ascii_lowercase());
         }
         let mut extensions = Vec::new();

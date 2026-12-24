@@ -41,20 +41,13 @@ struct State {
 
 pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output> {
     let lang = document_lang(opts, &doc.meta).and_then(|l| Lang::parse_or_warn(&l, env));
-    let mut w = Writer {
-        opts,
-        env,
-        smart: opts.has(ext::SMART),
-        tagging: opts.has(ext::TAGGING),
-        state: State::default(),
-    };
+    let mut w =
+        Writer { opts, env, smart: opts.has(ext::SMART), tagging: opts.has(ext::TAGGING), state: State::default() };
     let mut ctx = {
         let cell = RefCell::new(&mut w);
-        meta_context(
-            &doc.meta,
-            &mut |b| Ok(cell.borrow_mut().blocks(b)),
-            &mut |i| Ok(cell.borrow_mut().inlines(i).chomp()),
-        )?
+        meta_context(&doc.meta, &mut |b| Ok(cell.borrow_mut().blocks(b)), &mut |i| {
+            Ok(cell.borrow_mut().inlines(i).chomp())
+        })?
     };
     let sections = make_sections(&SectionOptions::default(), doc.blocks.clone());
     let body = w.blocks(&sections);
@@ -69,9 +62,8 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output
 /// Writes the names of paper sizes such as A4 in upper case, in the metadata and
 /// in variables.
 fn normalize_paper_size(opts: &mut Cow<WriterOptions>, ctx: &mut Context) {
-    let is_a_series = |s: &str| {
-        s.strip_prefix(['a', 'A']).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-    };
+    let is_a_series =
+        |s: &str| s.strip_prefix(['a', 'A']).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
     if let Some(size) = ctx.text("papersize").filter(|s| is_a_series(s)) {
         ctx.set("papersize", size.to_uppercase());
     }

@@ -584,6 +584,7 @@ impl P<'_> {
             }
         }
         if !bare
+            && t.name().starts_with(|c: char| c.is_alphabetic())
             && self.peek()?.is_some_and(|t| t.kind == Kind::Spaces)
             && self.raw_nth(1).is_some_and(|t| t.is_sym('{'))
         {
@@ -715,7 +716,7 @@ impl P<'_> {
         let old = std::mem::replace(&mut self.st.in_tt, true);
         let v = f(self)?;
         self.st.in_tt = old;
-        Ok(if old { v } else { code_like(v) })
+        Ok(code_like(v))
     }
 
     // ------------------------------------------------------------ commands

@@ -22,18 +22,30 @@ impl UserData for Attr {
                     Ok(1)
                 })
                 .op("__tojson", |l| push_json(l, &Args::new(l, "").req(1, "self", peek_ud::<Attr>)?))
-                .prop("identifier", |l, a| one(l, &a.0, push_text), |l, i, mut a| {
-                    a.0 = force(peek_text(l, i))?;
-                    Ok(a)
-                })
-                .prop("classes", |l, a| push_list(l, &a.1, push_text).map(|_| 1), |l, i, mut a| {
-                    a.1 = force(peek_list(l, i, peek_text))?;
-                    Ok(a)
-                })
-                .prop("attributes", |l, a| push_ud(l, AttrList(a.2.clone())).map(|_| 1), |l, i, mut a| {
-                    a.2 = force(peek_attribute_list(l, i))?;
-                    Ok(a)
-                })
+                .prop(
+                    "identifier",
+                    |l, a| one(l, &a.0, push_text),
+                    |l, i, mut a| {
+                        a.0 = force(peek_text(l, i))?;
+                        Ok(a)
+                    },
+                )
+                .prop(
+                    "classes",
+                    |l, a| push_list(l, &a.1, push_text).map(|_| 1),
+                    |l, i, mut a| {
+                        a.1 = force(peek_list(l, i, peek_text))?;
+                        Ok(a)
+                    },
+                )
+                .prop(
+                    "attributes",
+                    |l, a| push_ud(l, AttrList(a.2.clone())).map(|_| 1),
+                    |l, i, mut a| {
+                        a.2 = force(peek_attribute_list(l, i))?;
+                        Ok(a)
+                    },
+                )
                 .readonly("tag", |l, _| {
                     l.push_str("Attr");
                     Ok(1)
@@ -131,9 +143,7 @@ enum Attribute {
 }
 
 fn peek_attribute(l: Lua, i: c_int) -> Peek<Attribute> {
-    or_else(peek_text(l, i).map(Attribute::Value), || {
-        peek_pair(l, i, peek_text, peek_text).map(Attribute::Pair)
-    })
+    or_else(peek_text(l, i).map(Attribute::Value), || peek_pair(l, i, peek_text, peek_text).map(Attribute::Pair))
 }
 
 /// The list itself, for in-place changes.

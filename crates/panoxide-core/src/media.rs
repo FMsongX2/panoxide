@@ -52,7 +52,11 @@ impl MediaBag {
         let key = canonical(path);
         let item = self.items.get(&key)?;
         let drive = matches!(key.as_bytes(), [d, b':', b'/', ..] if d.is_ascii_alphabetic());
-        let plain = (!is_uri(&key) || self.not_uris.contains(&key)) && !drive && !key.starts_with('/') && !key.contains('%') && key.split('/').all(|c| c != "..");
+        let plain = (!is_uri(&key) || self.not_uris.contains(&key))
+            && !drive
+            && !key.starts_with('/')
+            && !key.contains('%')
+            && key.split('/').all(|c| c != "..");
         if plain {
             return Some(key);
         }

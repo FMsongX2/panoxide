@@ -7,10 +7,7 @@ use crate::xml::Element;
 
 /// `<math>` element for a formula, without annotation.
 pub fn write(display: bool, exps: &[Exp]) -> Element {
-    let w = Writer {
-        display,
-        style: None,
-    };
+    let w = Writer { display, style: None };
     Element::new("math")
         .attr("display", if display { "block" } else { "inline" })
         .attr("xmlns", "http://www.w3.org/1998/Math/MathML")
@@ -70,9 +67,7 @@ impl Writer {
     /// Token element with the current style applied.
     fn token(&self, name: &'static str, s: &str, style: Option<Style>) -> Element {
         match style {
-            Some(st) => Element::new(name)
-                .attr("mathvariant", variant(st))
-                .text(styled_str(st, s)),
+            Some(st) => Element::new(name).attr("mathvariant", variant(st)).text(styled_str(st, s)),
             None => Element::new(name).text(s),
         }
     }
@@ -86,11 +81,7 @@ impl Writer {
     }
 
     fn function(&self, s: &str, apply: bool) -> Element {
-        let mi = self.token(
-            "mi",
-            s,
-            Some(self.variable_style().unwrap_or(Style::Normal)),
-        );
+        let mi = self.token("mi", s, Some(self.variable_style().unwrap_or(Style::Normal)));
         if apply {
             let op = self.token("mo", "\u{2061}", self.style);
             Element::new("mrow").child(mi).child(op)
@@ -102,12 +93,8 @@ impl Writer {
     fn symbol(&self, class: Class, s: &str) -> Element {
         let e = match class {
             Class::Ord => return self.token("mi", s, self.variable_style()),
-            Class::Open => Element::new("mo")
-                .attr("stretchy", "false")
-                .attr("form", "prefix"),
-            Class::Close => Element::new("mo")
-                .attr("stretchy", "false")
-                .attr("form", "postfix"),
+            Class::Open => Element::new("mo").attr("stretchy", "false").attr("form", "prefix"),
+            Class::Close => Element::new("mo").attr("stretchy", "false").attr("form", "postfix"),
             _ => Element::new("mo"),
         };
         self.styled(e, s)
@@ -121,9 +108,7 @@ impl Writer {
     }
 
     fn delimiter(&self, form: &str, s: &str) -> Element {
-        let e = Element::new("mo")
-            .attr("stretchy", "true")
-            .attr("form", form);
+        let e = Element::new("mo").attr("stretchy", "true").attr("form", form);
         self.styled(e, s)
     }
 
@@ -140,9 +125,7 @@ impl Writer {
             _ => false,
         };
         let s = if s == "\u{20d7}" { "→" } else { s };
-        Element::new("mo")
-            .attr("accent", if accent { "true" } else { "false" })
-            .text(s)
+        Element::new("mo").attr("accent", if accent { "true" } else { "false" }).text(s)
     }
 
     fn text(&self, style: Style, s: &str) -> Element {
@@ -173,9 +156,7 @@ impl Writer {
             Exp::Ident(s) => {
                 let style = match self.style {
                     None if is_greek_capital(s) => Some(Style::Normal),
-                    Some(Style::Bold | Style::BoldRoman) if !is_greek_capital(s) => {
-                        Some(Style::BoldItalic)
-                    }
+                    Some(Style::Bold | Style::BoldRoman) if !is_greek_capital(s) => Some(Style::BoldItalic),
                     st => st,
                 };
                 self.token("mi", s, style)
@@ -184,11 +165,7 @@ impl Writer {
             Exp::Sym(c, s) => self.symbol(*c, s),
             Exp::Space(w) => Element::new("mspace").attr("width", crate::space::em(*w)),
             Exp::Text(style, s) => self.text(*style, s),
-            Exp::Styled(style, l) => row(Writer {
-                style: Some(*style),
-                ..*self
-            }
-            .list(l)),
+            Exp::Styled(style, l) => row(Writer { style: Some(*style), ..*self }.list(l)),
             Exp::Group(l) => row(self.list(l)),
             Exp::Fenced { open, close, body } => {
                 let mut out = Vec::with_capacity(body.len() + 2);
@@ -217,31 +194,22 @@ impl Writer {
                     FracKind::Text => "false",
                     _ => return f,
                 };
-                Element::new("mstyle")
-                    .attr("displaystyle", display)
-                    .child(f)
+                Element::new("mstyle").attr("displaystyle", display).child(f)
             }
             Exp::Sqrt(a) => Element::new("msqrt").child(self.exp(a)),
             Exp::Root(i, a) => Element::new("mroot").child(self.exp(a)).child(self.exp(i)),
             Exp::Scripts { base, sub, sup } => self.scripts(base, sub.as_deref(), sup.as_deref()),
-            Exp::Limits {
-                movable: true,
-                base,
-                under,
-                over,
-            } if !self.display => self.scripts(base, under.as_deref(), over.as_deref()),
-            Exp::Limits {
-                base, under, over, ..
-            } => scripted(
+            Exp::Limits { movable: true, base, under, over } if !self.display => {
+                self.scripts(base, under.as_deref(), over.as_deref())
+            }
+            Exp::Limits { base, under, over, .. } => scripted(
                 ["munder", "mover", "munderover"],
                 self.exp(base),
                 under.as_ref().map(|e| self.mark(e)),
                 over.as_ref().map(|e| self.mark(e)),
             ),
             Exp::Phantom(a) => Element::new("mphantom").child(self.exp(a)),
-            Exp::Boxed(a) => Element::new("menclose")
-                .attr("notation", "box")
-                .child(self.exp(a)),
+            Exp::Boxed(a) => Element::new("menclose").attr("notation", "box").child(self.exp(a)),
             Exp::Cancel(k, a) => Element::new("menclose")
                 .attr(
                     "notation",
@@ -272,11 +240,8 @@ impl Writer {
                 e
             }
             Exp::Array(aligns, rows) => Element::new("mtable").children(rows.iter().map(|r| {
-                Element::new("mtr").children(
-                    r.iter()
-                        .enumerate()
-                        .map(|(i, cell)| self.cell(aligns, i).children(self.list(cell))),
-                )
+                Element::new("mtr")
+                    .children(r.iter().enumerate().map(|(i, cell)| self.cell(aligns, i).children(self.list(cell))))
             })),
         }
     }
@@ -286,12 +251,7 @@ impl Writer {
             Some(_) => self.applied(e),
             None => self.exp(e),
         });
-        scripted(
-            ["msub", "msup", "msubsup"],
-            self.applied(base),
-            low,
-            sup.map(|e| self.exp(e)),
-        )
+        scripted(["msub", "msup", "msubsup"], self.applied(base), low, sup.map(|e| self.exp(e)))
     }
 
     /// A function that has something after it.
@@ -313,25 +273,16 @@ impl Writer {
             Align::Right if meets => ("right", "text-align: right; padding-right: 0"),
             Align::Right => ("right", "text-align: right"),
         };
-        Element::new("mtd")
-            .attr("columnalign", name)
-            .attr("style", css)
+        Element::new("mtd").attr("columnalign", name).attr("style", css)
     }
 }
 
-fn scripted(
-    names: [&'static str; 3],
-    base: Element,
-    low: Option<Element>,
-    high: Option<Element>,
-) -> Element {
+fn scripted(names: [&'static str; 3], base: Element, low: Option<Element>, high: Option<Element>) -> Element {
     let name = match (&low, &high) {
         (Some(_), Some(_)) => names[2],
         (Some(_), None) => names[0],
         (None, Some(_)) => names[1],
         (None, None) => return base,
     };
-    Element::new(name)
-        .child(base)
-        .children(low.into_iter().chain(high))
+    Element::new(name).child(base).children(low.into_iter().chain(high))
 }

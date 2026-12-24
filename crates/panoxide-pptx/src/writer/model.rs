@@ -126,14 +126,32 @@ pub enum Shape {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Layout {
     /// The title slide made from the metadata.
-    Metadata { title: Vec<ParaElem>, subtitle: Vec<ParaElem>, authors: Vec<Vec<ParaElem>>, date: Vec<ParaElem> },
+    Metadata {
+        title: Vec<ParaElem>,
+        subtitle: Vec<ParaElem>,
+        authors: Vec<Vec<ParaElem>>,
+        date: Vec<ParaElem>,
+    },
     Section(Vec<ParaElem>),
-    Content { title: Vec<ParaElem>, shapes: Vec<Shape> },
+    Content {
+        title: Vec<ParaElem>,
+        shapes: Vec<Shape>,
+    },
     /// Text beside a picture.
-    Captioned { title: Vec<ParaElem>, text: Vec<Shape>, content: Vec<Shape> },
-    TwoContent { title: Vec<ParaElem>, columns: [Vec<Shape>; 2] },
+    Captioned {
+        title: Vec<ParaElem>,
+        text: Vec<Shape>,
+        content: Vec<Shape>,
+    },
+    TwoContent {
+        title: Vec<ParaElem>,
+        columns: [Vec<Shape>; 2],
+    },
     /// Two columns with text above other content.
-    Comparison { title: Vec<ParaElem>, columns: [[Vec<Shape>; 2]; 2] },
+    Comparison {
+        title: Vec<ParaElem>,
+        columns: [[Vec<Shape>; 2]; 2],
+    },
     Blank,
 }
 

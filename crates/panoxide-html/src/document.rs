@@ -5,8 +5,8 @@ use crate::writer::{escape_attribute, text_of_blocks, Used, Writer};
 use crate::Flavor;
 use panoxide_ast::{Block, Inline, Meta, MetaValue, Pandoc};
 use panoxide_core::lang::Lang;
-use panoxide_core::translations::{term, Term};
 use panoxide_core::time::normalize_date;
+use panoxide_core::translations::{term, Term};
 use panoxide_core::util::{stringify, stringify_meta};
 use panoxide_core::{CaptionPosition, Env, Highlighting, HtmlMathMethod, Output, Result, WrapOption, WriterOptions};
 use panoxide_layout::Doc;
@@ -20,8 +20,7 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, flavor: Flavor, env: &mut Env) 
     if let Some(lang) = doc.meta.get("lang").map(stringify_meta).filter(|l| !l.is_empty()) {
         Lang::parse_or_warn(&lang, env);
     }
-    let slide_level =
-        flavor.is_slides().then(|| opts.slide_level.unwrap_or_else(|| slide_level(&doc.blocks)));
+    let slide_level = flavor.is_slides().then(|| opts.slide_level.unwrap_or_else(|| slide_level(&doc.blocks)));
     let mut blocks = doc.blocks.clone();
     if flavor.is_slides() {
         title_before_bibliography(&mut blocks);
@@ -113,7 +112,10 @@ pub fn write_sections(
         for (name, (url, title)) in &page.links {
             let mut link = Context::new();
             let title = w.capture(|w| w.inlines(title));
-            link.set("title", if opts.wrap == WrapOption::Auto { title.render(opts.columns) } else { title.into_text() });
+            link.set(
+                "title",
+                if opts.wrap == WrapOption::Auto { title.render(opts.columns) } else { title.into_text() },
+            );
             link.set("url", url.as_str());
             ctx.define(name, link);
         }
@@ -132,9 +134,7 @@ pub fn write_sections(
 }
 
 fn set_fields(ctx: &mut Context, meta: &Meta, opts: &WriterOptions, flavor: Flavor, used: Used, env: &mut Env) {
-    let escaped = |s: &str| {
-        s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
-    };
+    let escaped = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
     let authors = match meta.get("author") {
         Some(MetaValue::MetaList(l)) => l.as_slice(),
         Some(v) => std::slice::from_ref(v),
@@ -163,7 +163,8 @@ fn set_fields(ctx: &mut Context, meta: &Meta, opts: &WriterOptions, flavor: Flav
     };
     ctx.define("description-meta", escaped(&description));
     let known = |s: Option<String>| s.is_some_and(|s| !s.is_empty());
-    if !known(ctx.text("pagetitle")) && !known(opts.variables.get("pagetitle").and_then(|v| v.as_str()).map(Into::into)) {
+    if !known(ctx.text("pagetitle")) && !known(opts.variables.get("pagetitle").and_then(|v| v.as_str()).map(Into::into))
+    {
         let title = meta.get("title").and_then(line).unwrap_or_default();
         let title = match title.is_empty() {
             true if uses("pagetitle") => default_title(opts, env),

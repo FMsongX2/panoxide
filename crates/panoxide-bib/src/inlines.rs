@@ -47,8 +47,18 @@ pub fn to_text_into(ils: &[Inline], s: &mut String) {
 pub fn children(i: &Inline) -> Option<&[Inline]> {
     use Inline::*;
     match i {
-        Emph(x) | Underline(x) | Strong(x) | Strikeout(x) | Superscript(x) | Subscript(x) | SmallCaps(x)
-        | Quoted(_, x) | Cite(_, x) | Link(_, x, _) | Image(_, x, _) | Span(_, x) => Some(x),
+        Emph(x)
+        | Underline(x)
+        | Strong(x)
+        | Strikeout(x)
+        | Superscript(x)
+        | Subscript(x)
+        | SmallCaps(x)
+        | Quoted(_, x)
+        | Cite(_, x)
+        | Link(_, x, _)
+        | Image(_, x, _)
+        | Span(_, x) => Some(x),
         _ => None,
     }
 }
@@ -56,8 +66,18 @@ pub fn children(i: &Inline) -> Option<&[Inline]> {
 pub fn children_mut(i: &mut Inline) -> Option<&mut Inlines> {
     use Inline::*;
     match i {
-        Emph(x) | Underline(x) | Strong(x) | Strikeout(x) | Superscript(x) | Subscript(x) | SmallCaps(x)
-        | Quoted(_, x) | Cite(_, x) | Link(_, x, _) | Image(_, x, _) | Span(_, x) => Some(x),
+        Emph(x)
+        | Underline(x)
+        | Strong(x)
+        | Strikeout(x)
+        | Superscript(x)
+        | Subscript(x)
+        | SmallCaps(x)
+        | Quoted(_, x)
+        | Cite(_, x)
+        | Link(_, x, _)
+        | Image(_, x, _)
+        | Span(_, x) => Some(x),
         _ => None,
     }
 }
@@ -295,8 +315,7 @@ impl CiteprocOutput for Inlines {
         }
         let mut ct = CaseTransform::new(lang, case);
         let n = self.len();
-        let last_word =
-            n > 1 && matches!(self.last(), Some(Inline::Str(t)) if !t.contains(is_word_break));
+        let last_word = n > 1 && matches!(self.last(), Some(Inline::Str(t)) if !t.contains(is_word_break));
         if last_word {
             transform_case(&mut ct, &mut self[..n - 1]);
             if matches!(ct.state, CaseState::AfterWordEnd | CaseState::StartSentence | CaseState::Start) {

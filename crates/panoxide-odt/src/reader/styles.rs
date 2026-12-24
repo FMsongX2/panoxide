@@ -169,9 +169,7 @@ impl Styles {
 
 fn list_level(e: &Element) -> Option<ListLevel> {
     match e.name.as_str() {
-        "list-level-style-bullet" | "list-level-style-image" => {
-            return Some(ListLevel { start: 1, marker: None })
-        }
+        "list-level-style-bullet" | "list-level-style-image" => return Some(ListLevel { start: 1, marker: None }),
         "list-level-style-number" => {}
         _ => return None,
     }

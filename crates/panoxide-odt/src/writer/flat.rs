@@ -66,7 +66,10 @@ pub fn flatten(archive: &Archive, env: &mut Env) -> Result<String> {
 }
 
 fn take_child(e: &mut Element, name: &str) -> Option<Element> {
-    let i = e.nodes.iter().position(|n| n.elem().is_some_and(|c| c.name == name && c.prefix.as_deref() == Some("office")))?;
+    let i = e
+        .nodes
+        .iter()
+        .position(|n| n.elem().is_some_and(|c| c.name == name && c.prefix.as_deref() == Some("office")))?;
     match e.nodes.remove(i) {
         Node::Elem(c) => Some(c),
         Node::Text(_) => None,
@@ -100,7 +103,8 @@ fn embed(e: &mut Element, archive: &Archive) -> Result<()> {
         let replacement = match path {
             Some(p) if e.name == "image" => archive.get(&p).map(|contents| {
                 let mime = mime_type_for(&p).unwrap_or("application/octet-stream");
-                let mime = Attribute { prefix: Some("draw".into()), ns: None, name: "mime-type".into(), value: mime.into() };
+                let mime =
+                    Attribute { prefix: Some("draw".into()), ns: None, name: "mime-type".into(), value: mime.into() };
                 let data = Element {
                     prefix: Some("office".into()),
                     name: "binary-data".into(),

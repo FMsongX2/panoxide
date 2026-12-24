@@ -23,10 +23,7 @@ fn contents(l: &[Exp]) -> String {
 
 /// TeX for one character of a formula.
 pub(crate) fn char_name(c: char) -> Option<&'static str> {
-    TEX_NAMES
-        .binary_search_by(|e| e.0.cmp(&c))
-        .ok()
-        .map(|i| TEX_NAMES[i].1)
+    TEX_NAMES.binary_search_by(|e| e.0.cmp(&c)).ok().map(|i| TEX_NAMES[i].1)
 }
 
 /// Whether an identifier needs braces to act as a unit.
@@ -54,10 +51,7 @@ fn accent_command(s: &str, below: bool) -> Option<&'static str> {
     let (Some(c), None) = (chars.next(), chars.next()) else {
         return None;
     };
-    TEX_ACCENTS
-        .iter()
-        .find(|e| e.0 == c && e.2 == below)
-        .map(|e| e.1)
+    TEX_ACCENTS.iter().find(|e| e.0 == c && e.2 == below).map(|e| e.1)
 }
 
 /// Whether a letter or digit right after `s` would be read as part of it.
@@ -132,10 +126,7 @@ fn list(l: &[Exp]) -> String {
 
 /// `alone`: a word needs no braces to stay apart from its neighbours.
 fn sequence(l: &[Exp], alone: bool) -> String {
-    let mut out = Output {
-        s: String::new(),
-        after_space: false,
-    };
+    let mut out = Output { s: String::new(), after_space: false };
     for e in l {
         if is_apostrophe(e) {
             out.s.push_str(&exp(e));
@@ -148,9 +139,7 @@ fn sequence(l: &[Exp], alone: bool) -> String {
                 out.push(&exp(e));
                 out.after_space = true;
             }
-            Exp::Fenced { open, close, body }
-                if !alone && body.is_empty() && !open.is_empty() && !close.is_empty() =>
-            {
+            Exp::Fenced { open, close, body } if !alone && body.is_empty() && !open.is_empty() && !close.is_empty() => {
                 out.push(&format!("{{{}}}", exp(e)))
             }
             _ => out.push(&exp(e)),
@@ -170,18 +159,13 @@ fn arg(e: &Exp) -> String {
 /// Argument of a script or limit, where invisible fences are dropped.
 fn script_arg(e: &Exp) -> String {
     match e {
-        Exp::Fenced { open, close, body } if open.is_empty() && close.is_empty() => {
-            trimmed(fence_body(body, false))
-        }
+        Exp::Fenced { open, close, body } if open.is_empty() && close.is_empty() => trimmed(fence_body(body, false)),
         _ => arg(e),
     }
 }
 
 fn characters(s: &str) -> String {
-    let mut out = Output {
-        s: String::new(),
-        after_space: false,
-    };
+    let mut out = Output { s: String::new(), after_space: false };
     let mut buf = [0; 4];
     // These blanks need no space after their command.
     let mut thin = false;
@@ -252,11 +236,7 @@ fn text_commands(style: Style) -> &'static [&'static str] {
 fn math_command(style: Style) -> Option<&'static str> {
     Some(match style {
         Style::Normal => "mathrm",
-        Style::Bold
-        | Style::BoldRoman
-        | Style::BoldItalic
-        | Style::SansBold
-        | Style::SansBoldItalic => "mathbf",
+        Style::Bold | Style::BoldRoman | Style::BoldItalic | Style::SansBold | Style::SansBoldItalic => "mathbf",
         Style::Italic => "mathit",
         Style::Mono => "mathtt",
         Style::Sans | Style::SansItalic => "mathsf",
@@ -308,7 +288,8 @@ fn is_simple(e: &Exp) -> bool {
     match e {
         Exp::Num(_) | Exp::Ident(_) | Exp::Space(_) => true,
         Exp::Sym(c, s) => {
-            !matches!(c, Class::Open | Class::Close | Class::Accent) && !matches!(s.as_str(), "|" | "‖" | "√" | "∛" | "∜")
+            !matches!(c, Class::Open | Class::Close | Class::Accent)
+                && !matches!(s.as_str(), "|" | "‖" | "√" | "∛" | "∜")
         }
         _ => false,
     }
@@ -326,10 +307,7 @@ fn matrix_name(open: &str, close: &str) -> Option<&'static str> {
 }
 
 fn fence_body(body: &[Fence], alone: bool) -> String {
-    let mut out = Output {
-        s: String::new(),
-        after_space: false,
-    };
+    let mut out = Output { s: String::new(), after_space: false };
     let alone = body.len() == 1 && alone;
     for f in body {
         match f {
@@ -388,23 +366,15 @@ fn fenced(open: &str, close: &str, body: &[Fence]) -> String {
     let simple = (matches!(open, "(" | "[") && matches!(close, ")" | "]")
         || (open, close) == ("|", "|")
         || matches!((open, close), ("(" | "[", "|") | ("|", ")" | "]")))
-        && body
-            .iter()
-            .all(|f| matches!(f, Fence::Exp(e) if is_simple(e)));
+        && body.iter().all(|f| matches!(f, Fence::Exp(e) if is_simple(e)));
     let inner = fence_body(body, open.is_empty() && close.is_empty());
     if simple {
-        let mut out = Output {
-            s: characters(open),
-            after_space: false,
-        };
+        let mut out = Output { s: characters(open), after_space: false };
         out.push(&inner);
         out.push(&characters(close));
         return out.s;
     }
-    let mut out = Output {
-        s: String::new(),
-        after_space: false,
-    };
+    let mut out = Output { s: String::new(), after_space: false };
     match delimiter(open) {
         Some(d) => out.push(&format!("\\left{d} ")),
         None => {
@@ -432,10 +402,7 @@ fn is_blank(cell: &[Exp]) -> bool {
 }
 
 fn environment(name: &str, spec: &str, rows: &[Vec<Vec<Exp>>]) -> String {
-    let mut out = Output {
-        s: format!("\\begin{{{name}}}{spec}\n"),
-        after_space: false,
-    };
+    let mut out = Output { s: format!("\\begin{{{name}}}{spec}\n"), after_space: false };
     for (i, row) in rows.iter().enumerate() {
         if i > 0 {
             if out.s.ends_with('\n') {
@@ -503,9 +470,7 @@ fn base(e: &Exp) -> String {
         Exp::Sym(Class::Bin | Class::Rel, _) => return exp(e).trim_end().to_string(),
         Exp::Num(_) | Exp::Sym(..) | Exp::Text(..) | Exp::Frac(..) | Exp::Array(..) => true,
         Exp::Space(_) | Exp::Func(_) => true,
-        Exp::Fenced { open, close, body } => {
-            !body.is_empty() || open.is_empty() || close.is_empty()
-        }
+        Exp::Fenced { open, close, body } => !body.is_empty() || open.is_empty() || close.is_empty(),
         Exp::Boxed(_) | Exp::Cancel(..) => true,
         Exp::Ident(s) => !is_compound(s),
         Exp::Styled(..) => true,
@@ -616,11 +581,7 @@ fn exp(e: &Exp) -> String {
         }
         Exp::Sym(c, s) => {
             let is_mark = matches!(c, Class::Accent | Class::Over | Class::Under | Class::Op);
-            let name = if s == "′" && !is_mark {
-                "'".into()
-            } else {
-                characters(s)
-            };
+            let name = if s == "′" && !is_mark { "'".into() } else { characters(s) };
             match c {
                 Class::Bin | Class::Rel => format!(" {name} "),
                 _ => name,
@@ -628,10 +589,7 @@ fn exp(e: &Exp) -> String {
         }
         Exp::Space(w) => space(*w),
         Exp::Text(_, s) if s.is_empty() => String::new(),
-        Exp::Text(style, s) => text_commands(*style)
-            .iter()
-            .rev()
-            .fold(text(s), |s, c| format!("\\{c}{{{s}}}")),
+        Exp::Text(style, s) => text_commands(*style).iter().rev().fold(text(s), |s, c| format!("\\{c}{{{s}}}")),
         Exp::Styled(style, l) => {
             let inner = contents(l);
             match math_command(*style) {
@@ -671,12 +629,8 @@ fn exp(e: &Exp) -> String {
             }
             out
         }
-        Exp::Limits {
-            movable: true,
-            base: b,
-            under: Some(under),
-            over: Some(over),
-        } if matches!(&**b, Exp::Sym(_, s) if s == "→" || s == "←") => {
+        Exp::Limits { movable: true, base: b, under: Some(under), over: Some(over) } if matches!(&**b, Exp::Sym(_, s) if s == "→" || s == "←") =>
+        {
             let name = characters(match &**b {
                 Exp::Sym(_, s) => s,
                 _ => "",
@@ -684,22 +638,12 @@ fn exp(e: &Exp) -> String {
             let name = name.trim_start_matches('\\');
             format!("\\x{name}[{{{}}}]{{{}}}", arg(under), arg(over))
         }
-        Exp::Limits {
-            movable: true,
-            base: b,
-            under,
-            over,
-        } if takes_limits(b) => {
+        Exp::Limits { movable: true, base: b, under, over } if takes_limits(b) => {
             let mut out = base(b);
             attach(&mut out, under.as_deref(), over.as_deref(), limit_arg);
             out
         }
-        Exp::Limits {
-            base: b,
-            under,
-            over,
-            ..
-        } => limits(b, under.as_deref(), over.as_deref()),
+        Exp::Limits { base: b, under, over, .. } => limits(b, under.as_deref(), over.as_deref()),
         Exp::Phantom(a) => format!("\\phantom{{{}}}", arg(a)),
         Exp::Boxed(a) => format!("\\boxed{{{}}}", arg(a)),
         Exp::Cancel(k, a) => {

@@ -23,7 +23,15 @@ pub fn read(input: &Input, opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc
     };
     let tokens = tokenize(&crate::readers::with_final_newline(input, env), &include)?;
     warnings.into_inner().into_iter().for_each(|w| env.warn(w));
-    let mut p = Parser { toks: &tokens, pos: 0, meta: Meta::new(), opts, ids: UsedIdentifiers::new(), depth: 0, unclosed: [0; 2] };
+    let mut p = Parser {
+        toks: &tokens,
+        pos: 0,
+        meta: Meta::new(),
+        opts,
+        ids: UsedIdentifiers::new(),
+        depth: 0,
+        unclosed: [0; 2],
+    };
     let blocks = p.blocks()?;
     Ok(Pandoc::new(p.meta, blocks))
 }
@@ -170,8 +178,8 @@ impl<'a> Parser<'a> {
                 inlines = line_inlines(l);
             }
         }
-        let id = util::heading_identifier(&inlines, self.opts.extensions)
-            .map_or(String::new(), |id| self.ids.unique(&id));
+        let id =
+            util::heading_identifier(&inlines, self.opts.extensions).map_or(String::new(), |id| self.ids.unique(&id));
         out.push(Block::Header(level, Attr(id, vec![], vec![]), inlines));
     }
 
@@ -569,7 +577,9 @@ impl<'a> Parser<'a> {
         let mut simple = true;
         for (i, r) in t.rows.iter().enumerate() {
             let cells = match r {
-                Row::Rule(_) if i == 1 && t.formats.len() > 1 && rows.iter().flatten().any(|c: &Vec<Block>| !c.is_empty()) => {
+                Row::Rule(_)
+                    if i == 1 && t.formats.len() > 1 && rows.iter().flatten().any(|c: &Vec<Block>| !c.is_empty()) =>
+                {
                     head = std::mem::take(&mut rows);
                     continue;
                 }

@@ -467,9 +467,11 @@ impl<'a> Writer<'a> {
     fn tokens(&mut self, attr: &Attr, s: &str) -> Option<Vec<panoxide_highlight::SourceLine>> {
         match panoxide_highlight::try_tokenize(attr, s) {
             Ok(Some(lines)) => Some(lines),
-            Ok(None) => attr.1.iter().any(|c| matches!(c.as_str(), "numberLines" | "number-lines")).then(|| {
-                s.lines().map(|l| vec![(panoxide_highlight::TokenType::Normal, l.to_string())]).collect()
-            }),
+            Ok(None) => attr
+                .1
+                .iter()
+                .any(|c| matches!(c.as_str(), "numberLines" | "number-lines"))
+                .then(|| s.lines().map(|l| vec![(panoxide_highlight::TokenType::Normal, l.to_string())]).collect()),
             Err(e) => {
                 self.env.warn(format!("Could not highlight code block:\n{e}"));
                 None
@@ -526,10 +528,7 @@ impl<'a> Writer<'a> {
                 &labelled
             }
         };
-        self.scoped(
-            |c| c.para_style = Some(style),
-            |w| w.blocks(blocks, &mut out),
-        )?;
+        self.scoped(|c| c.para_style = Some(style), |w| w.blocks(blocks, &mut out))?;
         Ok(out)
     }
 
@@ -570,7 +569,9 @@ impl<'a> Writer<'a> {
                         self.text_run(&t, out);
                     }
                     self.inline(inline, out)?;
-                    if is_span(inline, "csl-left-margin") && v.get(i + 1).is_some_and(|n| is_span(n, "csl-right-inline")) {
+                    if is_span(inline, "csl-left-margin")
+                        && v.get(i + 1).is_some_and(|n| is_span(n, "csl-right-inline"))
+                    {
                         self.text_run("\t", out);
                     }
                 }
@@ -698,9 +699,7 @@ impl<'a> Writer<'a> {
                 let p = [(Bold, "<w:b />"), (BoldComplex, "<w:bCs />")];
                 self.with_props(&p, |w| w.inlines(v, out))
             }
-            Inline::Underline(v) => {
-                self.with_props(&[(Underline, "<w:u w:val=\"single\" />")], |w| w.inlines(v, out))
-            }
+            Inline::Underline(v) => self.with_props(&[(Underline, "<w:u w:val=\"single\" />")], |w| w.inlines(v, out)),
             Inline::Strikeout(v) => self.with_props(&[(Strike, "<w:strike />")], |w| w.inlines(v, out)),
             Inline::Superscript(v) => {
                 self.with_props(&[(VertAlign, "<w:vertAlign w:val=\"superscript\" />")], |w| w.inlines(v, out))
@@ -809,20 +808,13 @@ impl<'a> Writer<'a> {
             in_note: true,
             ..Default::default()
         };
-        let xml = self.scoped(
-            |c| *c = context,
-            |w| w.nested(&content),
-        );
+        let xml = self.scoped(|c| *c = context, |w| w.nested(&content));
         self.first_para = first;
         // Notes inside of notes are not supported by Word.
         self.notes.truncate(before);
         self.notes.push(format!("<w:footnote w:id=\"{id}\">{}</w:footnote>", xml?));
         let style = self.styles.id(Kind::Character, "Footnote Reference");
-        let _ = write!(
-            out,
-            "<w:r><w:rPr>{}</w:rPr><w:footnoteReference w:id=\"{id}\" /></w:r>",
-            val("rStyle", &style)
-        );
+        let _ = write!(out, "<w:r><w:rPr>{}</w:rPr><w:footnoteReference w:id=\"{id}\" /></w:r>", val("rStyle", &style));
         Ok(())
     }
 
@@ -1112,8 +1104,24 @@ fn task_items(items: &[Vec<Block>]) -> Option<Vec<(bool, Vec<Block>)>> {
 /// Appends a formula with its runs and structures highlighted.
 fn mark_math(xml: &str, out: &mut String) {
     const STRUCTURES: [&str; 18] = [
-        "acc", "bar", "borderBox", "box", "d", "eqArr", "f", "func", "groupChr", "limLow", "limUpp", "m", "nary",
-        "phant", "rad", "sSub", "sSubSup", "sSup",
+        "acc",
+        "bar",
+        "borderBox",
+        "box",
+        "d",
+        "eqArr",
+        "f",
+        "func",
+        "groupChr",
+        "limLow",
+        "limUpp",
+        "m",
+        "nary",
+        "phant",
+        "rad",
+        "sSub",
+        "sSubSup",
+        "sSup",
     ];
     let props = format!("<w:rPr>{HIGHLIGHT}</w:rPr>");
     let mut rest = xml;

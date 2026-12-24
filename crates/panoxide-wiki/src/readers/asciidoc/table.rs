@@ -70,11 +70,7 @@ pub fn table(p: &mut P, attr: &mut Attr) -> R<BlockType> {
     let mut taken: Vec<i64> = Vec::new();
     while p.attempt(border).is_err() {
         let own: Option<Vec<ColumnSpec>> = specs.as_ref().map(|s| {
-            s.iter()
-                .enumerate()
-                .filter(|(i, _)| taken.get(*i).is_none_or(|n| *n <= 0))
-                .map(|(_, s)| *s)
-                .collect()
+            s.iter().enumerate().filter(|(i, _)| taken.get(*i).is_none_or(|n| *n <= 0)).map(|(_, s)| *s).collect()
         });
         let row = match syntax {
             Syntax::Psv => psv_row(p, separator, own.as_deref())?,
@@ -223,8 +219,10 @@ fn psv_cells(p: &mut P, sep: char, multiline: bool, specs: &[ColumnSpec]) -> R<V
     let spec = cell_start(p, sep)?;
     let mut text = String::new();
     while let Some(c) = p.peek() {
-        let may_separate =
-            c == sep || matches!(c, ' ' | '\t' | '.' | '<' | '^' | '>') || c.is_ascii_digit() || cell_style(c).is_some();
+        let may_separate = c == sep
+            || matches!(c, ' ' | '\t' | '.' | '<' | '^' | '>')
+            || c.is_ascii_digit()
+            || cell_style(c).is_some();
         if may_separate && p.check(|p| cell_start(p, sep)) {
             break;
         }

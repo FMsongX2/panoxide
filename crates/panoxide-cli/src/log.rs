@@ -89,11 +89,7 @@ fn position(s: &str) -> Option<Fields> {
     let (rest, column) = s.rsplit_once(" column ")?;
     let (source, line) = rest.rsplit_once(" line ").or_else(|| Some(("", rest.strip_prefix("line ")?)))?;
     let number = |n: &str| Some(Item::Value(n.parse::<i64>().ok()?.into()));
-    Some(vec![
-        ("source".into(), source.into()),
-        ("line".into(), number(line)?),
-        ("column".into(), number(column)?),
-    ])
+    Some(vec![("source".into(), source.into()), ("line".into(), number(line)?), ("column".into(), number(column)?)])
 }
 
 fn unclosed_div(text: &str) -> Option<Fields> {
@@ -239,8 +235,11 @@ mod tests {
         env.info("Loaded a.png from b/a.png");
         env.warn("Duplicate link reference '[x]' at w.md line 2 column 1");
         let v: Value = serde_json::from_str(&to_json(&env)).unwrap();
-        assert_eq!(v[0], json!({"type": "LoadedResource", "verbosity": "INFO", "for": "a.png",
-            "from": "b/a.png", "pretty": "Loaded a.png from b/a.png"}));
+        assert_eq!(
+            v[0],
+            json!({"type": "LoadedResource", "verbosity": "INFO", "for": "a.png",
+            "from": "b/a.png", "pretty": "Loaded a.png from b/a.png"})
+        );
         assert!(to_json(&env).starts_with("[\n    {\n        \"type\": \"LoadedResource\",\n        \"verbosity\""));
         assert_eq!((&v[1]["contents"], &v[1]["source"], &v[1]["line"]), (&json!("[x]"), &json!("w.md"), &json!(2)));
     }

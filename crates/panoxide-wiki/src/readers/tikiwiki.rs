@@ -313,10 +313,7 @@ impl<'a> InlineParser<'a> {
 
     fn closes(&self, delim: &str) -> bool {
         self.p.looking_at(delim)
-            && self.p.rest()[delim.len()..]
-                .chars()
-                .next()
-                .is_none_or(|c| c.is_whitespace() || "!),.:?|_'".contains(c))
+            && self.p.rest()[delim.len()..].chars().next().is_none_or(|c| c.is_whitespace() || "!),.:?|_'".contains(c))
     }
 
     fn inline(&mut self, c: char, out: &mut Inlines) {

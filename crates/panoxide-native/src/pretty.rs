@@ -118,8 +118,8 @@ impl Renderer {
     }
 
     fn fits(&self, line_base: usize, need: usize) -> bool {
-        let avail = self.width.saturating_sub(line_base).min(self.ribbon) as isize
-            - (self.col as isize - line_base as isize);
+        let avail =
+            self.width.saturating_sub(line_base).min(self.ribbon) as isize - (self.col as isize - line_base as isize);
         need as isize <= avail
     }
 

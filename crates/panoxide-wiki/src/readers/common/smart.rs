@@ -45,7 +45,8 @@ pub fn dollar_math(s: &str) -> Option<(Inline, usize)> {
                 chars.next();
             }
             '$' => {
-                let ok = !r[..i].ends_with(char::is_whitespace) && !r[i + 1..].starts_with(|c: char| c.is_ascii_digit());
+                let ok =
+                    !r[..i].ends_with(char::is_whitespace) && !r[i + 1..].starts_with(|c: char| c.is_ascii_digit());
                 return ok.then(|| (Inline::Math(MathType::InlineMath, r[..i].to_string()), i + 2));
             }
             _ => {}

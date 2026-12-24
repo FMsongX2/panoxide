@@ -200,10 +200,7 @@ impl<'a> Parser<'a> {
         let what = match rest.chars().next() {
             None => "unexpected end of input".to_string(),
             Some('\\') => {
-                let n = rest[1..]
-                    .bytes()
-                    .take_while(|b| b.is_ascii_alphabetic())
-                    .count();
+                let n = rest[1..].bytes().take_while(|b| b.is_ascii_alphabetic()).count();
                 format!("unexpected control sequence {}", &rest[..n + 1])
             }
             Some(c) => format!("unexpected {:?}", c.to_string()),
@@ -250,11 +247,7 @@ impl<'a> Parser<'a> {
     pub(super) fn raw_command(&mut self) -> Option<&'a str> {
         let r = self.rest().strip_prefix('\\')?;
         let n = r.bytes().take_while(|b| b.is_ascii_alphabetic()).count();
-        let name = if n > 0 {
-            &r[..n]
-        } else {
-            &r[..r.chars().next()?.len_utf8()]
-        };
+        let name = if n > 0 { &r[..n] } else { &r[..r.chars().next()?.len_utf8()] };
         self.pos += 1 + name.len();
         Some(name)
     }
@@ -266,8 +259,8 @@ impl<'a> Parser<'a> {
             depth: 0,
             furthest: 0,
             in_choose: false,
-        in_vert: false,
-        open_verts: Default::default(),
+            in_vert: false,
+            open_verts: Default::default(),
             last: Placement::Scripts,
         };
         q.raw_command()
@@ -398,11 +391,7 @@ impl<'a> Parser<'a> {
         if l.len() > 1 {
             normalize(&mut l);
         }
-        let placement = if l.len() == 1 {
-            self.last
-        } else {
-            Placement::Scripts
-        };
+        let placement = if l.len() == 1 { self.last } else { Placement::Scripts };
         self.expect("}")?;
         self.skip_ignored();
         Ok((Exp::from_vec(l), placement))
@@ -439,9 +428,7 @@ impl<'a> Parser<'a> {
             };
             if skipped {
                 self.skip_ignored();
-                if let Some("displaystyle" | "textstyle" | "scriptstyle" | "scriptscriptstyle") =
-                    self.peek_command()
-                {
+                if let Some("displaystyle" | "textstyle" | "scriptstyle" | "scriptscriptstyle") = self.peek_command() {
                     return self.fail();
                 }
             }
@@ -515,12 +502,7 @@ impl<'a> Parser<'a> {
         Ok(if placement == Placement::Scripts {
             Exp::Scripts { base, sub, sup }
         } else {
-            Exp::Limits {
-                movable: placement == Placement::Movable,
-                base,
-                under: sub,
-                over: sup,
-            }
+            Exp::Limits { movable: placement == Placement::Movable, base, under: sub, over: sup }
         })
     }
 
@@ -604,8 +586,8 @@ impl<'a> Parser<'a> {
                         return Ok(Exp::Sym(class, s.into()));
                     }
                     "lVert" | "rVert" | "lvert" | "rvert" => false,
-                    "}" | "#" | "$" | "%" | "&" | "_" | "pmod" | "bmod" | "mod" | "pod"
-                    | "quad" | "qquad" | "," | ":" | ";" | "!" | ">" | " " => true,
+                    "}" | "#" | "$" | "%" | "&" | "_" | "pmod" | "bmod" | "mod" | "pod" | "quad" | "qquad" | ","
+                    | ":" | ";" | "!" | ">" | " " => true,
                     _ => {
                         symbols::accent(name).is_some()
                             || matches!(symbols::command(name), Some((_, k)) if k != Kind::Text)
@@ -623,10 +605,9 @@ impl<'a> Parser<'a> {
                 self.skip_ignored();
                 Ok(Exp::Sym(Class::Ord, ".".into()))
             }
-            Some(
-                '+' | '-' | '*' | '/' | '=' | '<' | '>' | ',' | ';' | ':' | '!' | '?' | '@' | '~'
-                | '\'',
-            ) => Ok(self.atom()?.0),
+            Some('+' | '-' | '*' | '/' | '=' | '<' | '>' | ',' | ';' | ':' | '!' | '?' | '@' | '~' | '\'') => {
+                Ok(self.atom()?.0)
+            }
             Some(c) => {
                 self.advance(c);
                 self.skip_ignored();
@@ -640,9 +621,7 @@ impl<'a> Parser<'a> {
         self.skip_ignored();
         match self.peek() {
             Some('{') => self.arg_list(),
-            Some('^' | '_') => Ok(vec![
-                self.scripts(Exp::Ident(String::new()), Placement::Scripts)?
-            ]),
+            Some('^' | '_') => Ok(vec![self.scripts(Exp::Ident(String::new()), Placement::Scripts)?]),
             _ => Ok(vec![self.atom()?.0]),
         }
     }
@@ -746,30 +725,19 @@ impl<'a> Parser<'a> {
         if let Some(class) = atom_class(name) {
             let l = self.atom_arg()?;
             let e = reclass(class, l);
-            let p = if class == Class::Op {
-                default_placement(&e)
-            } else {
-                Placement::Scripts
-            };
+            let p = if class == Class::Op { default_placement(&e) } else { Placement::Scripts };
             return Ok((e, p));
         }
         if let Some((mark, below)) = symbols::accent(name) {
             let base = Box::new(self.arg()?);
             let class = match name {
                 "overline" | "overbrace" | "overbracket" | "overparen" | "wideparen" => Class::Over,
-                "underline" | "underbar" | "underbrace" | "underbracket" | "underparen" => {
-                    Class::Under
-                }
+                "underline" | "underbar" | "underbrace" | "underbracket" | "underparen" => Class::Under,
                 _ => Class::Accent,
             };
             let mark = Some(Box::new(Exp::Sym(class, mark.to_string())));
             let (under, over) = if below { (mark, None) } else { (None, mark) };
-            let e = Exp::Limits {
-                movable: false,
-                base,
-                under,
-                over,
-            };
+            let e = Exp::Limits { movable: false, base, under, over };
             let p = match name {
                 "overbrace" | "overbracket" | "underbrace" | "underbracket" => Placement::Limits,
                 _ => Placement::Scripts,
@@ -818,27 +786,14 @@ impl<'a> Parser<'a> {
                     Some(s) => Exp::Func(s),
                     None => Exp::Styled(Style::Normal, vec![Exp::from_vec(l)]),
                 };
-                let p = if star {
-                    Placement::Movable
-                } else {
-                    default_placement(&e)
-                };
+                let p = if star { Placement::Movable } else { default_placement(&e) };
                 Ok((e, p))
             }
             "overset" | "stackrel" | "underset" => {
                 let mark = Some(Box::new(self.arg()?));
                 let base = Box::new(self.arg()?);
-                let (under, over) = if name == "underset" {
-                    (mark, None)
-                } else {
-                    (None, mark)
-                };
-                plain(Exp::Limits {
-                    movable: false,
-                    base,
-                    under,
-                    over,
-                })
+                let (under, over) = if name == "underset" { (mark, None) } else { (None, mark) };
+                plain(Exp::Limits { movable: false, base, under, over })
             }
             "xrightarrow" | "xleftarrow" => {
                 self.skip_ignored();
@@ -851,12 +806,7 @@ impl<'a> Parser<'a> {
                 };
                 let over = Some(Box::new(self.arg()?));
                 let arrow = if name == "xrightarrow" { "→" } else { "←" };
-                plain(Exp::Limits {
-                    movable: false,
-                    base: Box::new(Exp::Sym(Class::Op, arrow.into())),
-                    under,
-                    over,
-                })
+                plain(Exp::Limits { movable: false, base: Box::new(Exp::Sym(Class::Op, arrow.into())), under, over })
             }
             "color" => {
                 self.skip_ignored();
@@ -924,8 +874,9 @@ impl<'a> Parser<'a> {
                 plain(Exp::Group(l))
             }
             "not" => self.not().and_then(plain),
-            "num" | "ang" | "si" | "unit" | "SI" | "qty" | "SIrange" | "qtyrange" | "numrange"
-            | "numlist" => self.siunitx(name).and_then(plain),
+            "num" | "ang" | "si" | "unit" | "SI" | "qty" | "SIrange" | "qtyrange" | "numrange" | "numlist" => {
+                self.siunitx(name).and_then(plain)
+            }
             "'" | "`" | "\"" | "~" | "=" | "." | "c" | "v" | "u" => {
                 let s = self.math_accented(name)?;
                 plain(Exp::Text(Style::Normal, s))
@@ -1014,11 +965,7 @@ impl<'a> Parser<'a> {
         }
         let a = self.arg()?;
         let b = self.arg()?;
-        let kind = if thickness.trim() == "0pt" {
-            FracKind::NoBar
-        } else {
-            FracKind::Normal
-        };
+        let kind = if thickness.trim() == "0pt" { FracKind::NoBar } else { FracKind::Normal };
         let frac = Exp::Frac(kind, Box::new(a), Box::new(b));
         Ok(fence(open, close, frac))
     }
@@ -1124,9 +1071,7 @@ impl<'a> Parser<'a> {
                 match name {
                     "{" | "}" => name.into(),
                     "|" => "∥".into(),
-                    _ if is_delimiter_command(name) => {
-                        symbols::command(name).map_or("", |c| c.0).to_string()
-                    }
+                    _ if is_delimiter_command(name) => symbols::command(name).map_or("", |c| c.0).to_string(),
                     _ => {
                         self.pos = start;
                         return self.fail();
@@ -1152,8 +1097,8 @@ impl<'a> Parser<'a> {
                 self.fail()
             }
             Some(
-                '(' | ')' | '[' | ']' | '|' | '/' | '<' | '>' | '+' | '-' | '=' | '!' | ',' | ';'
-                | ':' | '\'' | '*' | '~' | '?' | '@',
+                '(' | ')' | '[' | ']' | '|' | '/' | '<' | '>' | '+' | '-' | '=' | '!' | ',' | ';' | ':' | '\'' | '*'
+                | '~' | '?' | '@',
             ) => Ok(self.atom()?.0),
             Some('.') => {
                 self.advance('.');
@@ -1251,11 +1196,8 @@ impl<'a> Parser<'a> {
                 }
                 let rows = self.rows()?;
                 // Uniform columns are counted in the first row only.
-                let cols = if spec.cycle.len() == 1 {
-                    rows[0].len()
-                } else {
-                    rows.iter().map(Vec::len).max().unwrap_or(0)
-                };
+                let cols =
+                    if spec.cycle.len() == 1 { rows[0].len() } else { rows.iter().map(Vec::len).max().unwrap_or(0) };
                 let aligns = spec.cycle.iter().copied().cycle().take(cols).collect();
                 let array = Exp::Array(aligns, rows);
                 if spec.open.is_empty() {
@@ -1357,23 +1299,12 @@ pub(super) fn prime_string(n: usize) -> String {
         1 => "′".into(),
         2 => "″".into(),
         3 => "‴".into(),
-        _ => {
-            "⁗".repeat(n / 4)
-                + &if n.is_multiple_of(4) {
-                    String::new()
-                } else {
-                    prime_string(n % 4)
-                }
-        }
+        _ => "⁗".repeat(n / 4) + &if n.is_multiple_of(4) { String::new() } else { prime_string(n % 4) },
     }
 }
 
 fn fence(open: String, close: String, body: Exp) -> Exp {
-    Exp::Fenced {
-        open,
-        close,
-        body: vec![Fence::Exp(body)],
-    }
+    Exp::Fenced { open, close, body: vec![Fence::Exp(body)] }
 }
 
 fn binom(open: &str, close: &str, a: Exp, b: Exp) -> Exp {
@@ -1383,12 +1314,7 @@ fn binom(open: &str, close: &str, a: Exp, b: Exp) -> Exp {
 
 /// `\not` applied to an argument.
 fn overlay(base: Box<Exp>) -> Exp {
-    Exp::Limits {
-        movable: false,
-        base,
-        under: None,
-        over: Some(Box::new(Exp::Sym(Class::Accent, "\u{338}".into()))),
-    }
+    Exp::Limits { movable: false, base, under: None, over: Some(Box::new(Exp::Sym(Class::Accent, "\u{338}".into()))) }
 }
 
 /// Adds a long solidus overlay, composed when Unicode has the character.
@@ -1404,10 +1330,7 @@ fn negate(s: &str) -> String {
 
 /// `1.5em`, `-3pt`, ... in em; with `mu`, a number of math units.
 fn dimension(s: &str, mu: bool) -> Option<f64> {
-    let n = s
-        .bytes()
-        .take_while(|b| matches!(b, b'0'..=b'9' | b'.' | b'-'))
-        .count();
+    let n = s.bytes().take_while(|b| matches!(b, b'0'..=b'9' | b'.' | b'-')).count();
     let (number, unit) = s.split_at(n);
     let unsigned = number.strip_prefix('-').unwrap_or(number);
     if unsigned.is_empty() || unsigned.ends_with('.') || unsigned.contains('-') {
@@ -1490,16 +1413,10 @@ pub(crate) fn normalize(list: &mut [Exp]) {
         }
         let after = match i.checked_sub(1).map(|j| &list[j]) {
             None => true,
-            Some(Exp::Sym(c, _)) => matches!(
-                c,
-                Class::Bin | Class::Op | Class::Rel | Class::Open | Class::Punct
-            ),
+            Some(Exp::Sym(c, _)) => matches!(c, Class::Bin | Class::Op | Class::Rel | Class::Open | Class::Punct),
             Some(_) => false,
         };
-        let before = matches!(
-            list.get(i + 1),
-            Some(Exp::Sym(Class::Rel | Class::Close | Class::Punct, _))
-        );
+        let before = matches!(list.get(i + 1), Some(Exp::Sym(Class::Rel | Class::Close | Class::Punct, _)));
         if after || before {
             if let Exp::Sym(c, _) = &mut list[i] {
                 *c = Class::Ord;
@@ -1512,9 +1429,7 @@ pub(crate) fn normalize(list: &mut [Exp]) {
 fn reclass(class: Class, mut l: Vec<Exp>) -> Exp {
     if l.len() == 1 {
         match l.pop() {
-            Some(Exp::Ident(s) | Exp::Sym(_, s) | Exp::Text(Style::Normal, s)) => {
-                return Exp::Sym(class, s)
-            }
+            Some(Exp::Ident(s) | Exp::Sym(_, s) | Exp::Text(Style::Normal, s)) => return Exp::Sym(class, s),
             Some(Exp::Text(style, s)) => {
                 return Exp::Styled(style, vec![Exp::Sym(class, s)]);
             }
@@ -1532,9 +1447,7 @@ fn reclass(class: Class, mut l: Vec<Exp>) -> Exp {
 }
 
 fn loose_text(l: &[Exp]) -> String {
-    l.iter()
-        .filter_map(|e| plain_text(std::slice::from_ref(e)))
-        .collect()
+    l.iter().filter_map(|e| plain_text(std::slice::from_ref(e))).collect()
 }
 
 /// Text of an operator name; `None` when it contains more than symbols.

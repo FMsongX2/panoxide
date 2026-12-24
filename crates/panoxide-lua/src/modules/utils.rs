@@ -12,9 +12,7 @@ use panoxide_writer::SectionOptions;
 use std::ffi::c_int;
 
 pub static FUNCTIONS: &[Func] = &[
-    Func::new("Version", |l| {
-        push_ud(l, Args::new(l, "Version").req(1, "v", super::types::peek_version)?).map(|_| 1)
-    }),
+    Func::new("Version", |l| push_ud(l, Args::new(l, "Version").req(1, "v", super::types::peek_version)?).map(|_| 1)),
     Func::new("blocks_to_inlines", |l| {
         let a = Args::new(l, "blocks_to_inlines");
         let b = a.req(1, "blocks", |l, i| peek_list(l, i, peek_block))?;
@@ -321,9 +319,7 @@ fn equals(l: Lua) -> LuaResult<c_int> {
 
 fn from_simple_table(t: SimpleTable) -> Block {
     let empty = |r: &[Vec<Block>]| r.iter().all(Vec::is_empty);
-    let row = |r: Vec<Vec<Block>>| {
-        Row(Attr::empty(), r.into_iter().map(panoxide_core::builder::simple_cell).collect())
-    };
+    let row = |r: Vec<Vec<Block>>| Row(Attr::empty(), r.into_iter().map(panoxide_core::builder::simple_cell).collect());
     let caption = if t.caption.is_empty() { vec![] } else { vec![Block::Plain(t.caption)] };
     let specs = t
         .aligns
@@ -354,7 +350,8 @@ pub fn to_simple_table(b: Block) -> LuaResult<SimpleTable> {
     let mut rows: Vec<Row> = Vec::new();
     let mut header = Vec::new();
     // Spans are flattened: covered positions become empty cells.
-    let normalized = panoxide_core::builder::table(Attr::empty(), Caption::default(), specs.clone(), head, bodies, foot);
+    let normalized =
+        panoxide_core::builder::table(Attr::empty(), Caption::default(), specs.clone(), head, bodies, foot);
     let Block::Table(_, _, _, head, bodies, foot) = normalized else { unreachable!() };
     let mut head_rows = flatten(columns, head.1).into_iter();
     if let Some(h) = head_rows.next() {

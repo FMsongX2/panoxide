@@ -257,9 +257,7 @@ impl Counter {
     pub fn same(&self, other: &Counter) -> bool {
         match (self, other) {
             (Counter::Selector(Selector::Element(a, f)), Counter::Selector(Selector::Element(b, g))) => {
-                a == b
-                    && f.len() == g.len()
-                    && f.iter().zip(g).all(|((k, v), (l, w))| k == l && order(v, w).is_eq())
+                a == b && f.len() == g.len() && f.iter().zip(g).all(|((k, v), (l, w))| k == l && order(v, w).is_eq())
             }
             _ => self == other,
         }
@@ -909,9 +907,7 @@ pub fn plus(a: &Val, b: &Val) -> Option<Val> {
         (Str(a), Symbol(b)) => Val::string([&**a, &*b.default].concat()),
         (Symbol(a), Str(b)) => Val::string([&*a.default, &**b].concat()),
         (Length(a), Length(b)) => Val::length(a.add(b)),
-        (Length(a), Ratio(b)) | (Ratio(b), Length(a)) => {
-            Val::length(a.add(&self::Length::Ratio((**b).clone())))
-        }
+        (Length(a), Ratio(b)) | (Ratio(b), Length(a)) => Val::length(a.add(&self::Length::Ratio((**b).clone()))),
         (Angle(a), Angle(b)) => Angle(a + b),
         (Fraction(a), Fraction(b)) => Fraction(a + b),
         (Array(a), Array(b)) => Val::array(a.iter().chain(b.iter()).cloned().collect()),
@@ -1142,9 +1138,7 @@ fn pretty(v: &Val) -> Doc {
         Val::Label(l) => Doc::text(format!("<{l}>")),
         Val::Stroke(s) => pretty_stroke(s),
         Val::Color(c) => pretty_color(c),
-        Val::Module(m, _) => {
-            Doc::hcat(vec![Doc::text("<module "), Doc::Text(m.clone()), Doc::text(">")])
-        }
+        Val::Module(m, _) => Doc::hcat(vec![Doc::text("<module "), Doc::Text(m.clone()), Doc::text(">")]),
         Val::Args(a) => {
             let mut parts = Vec::new();
             if !a.named.is_empty() {
@@ -1170,9 +1164,7 @@ fn pretty_fields(d: &Dict) -> Doc {
 fn pretty_stroke(s: &Stroke) -> Doc {
     if s.cap.is_none() && s.join.is_none() && s.miter_limit.is_none() {
         return match (&s.paint, &s.thickness) {
-            (Some(p), Some(t)) => {
-                Doc::hcat(vec![Doc::text(t.render(false)), Doc::text(" + "), pretty_color(p)])
-            }
+            (Some(p), Some(t)) => Doc::hcat(vec![Doc::text(t.render(false)), Doc::text(" + "), pretty_color(p)]),
             (Some(p), None) => pretty_color(p),
             (None, Some(t)) => Doc::text(t.render(false)),
             (None, None) => Doc::text("1pt + black"),

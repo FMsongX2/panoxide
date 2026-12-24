@@ -8,13 +8,18 @@ use crate::userdata::*;
 use std::sync::LazyLock;
 
 pub fn push_colspec(l: Lua, c: &ColSpec) -> LuaResult<()> {
-    push_pair(l, (&c.0, &c.1), |l, a| push_enum(l, a).map(|_| ()), |l, w| {
-        match w {
-            ColWidth::ColWidth(w) => l.push_num(*w),
-            ColWidth::ColWidthDefault => l.push_nil(),
-        }
-        Ok(())
-    })
+    push_pair(
+        l,
+        (&c.0, &c.1),
+        |l, a| push_enum(l, a).map(|_| ()),
+        |l, w| {
+            match w {
+                ColWidth::ColWidth(w) => l.push_num(*w),
+                ColWidth::ColWidthDefault => l.push_nil(),
+            }
+            Ok(())
+        },
+    )
 }
 
 pub fn peek_colspec(l: Lua, i: c_int) -> Peek<ColSpec> {
@@ -42,10 +47,14 @@ fn clone_method<T: UserData>(l: Lua) -> LuaResult<c_int> {
 
 macro_rules! part_prop {
     ($t:expr, $name:literal, $field:tt, $push:expr, $peek:expr) => {
-        $t.prop($name, |l, x| one(l, &x.$field, $push), |l, i, mut x| {
-            x.$field = force($peek(l, i))?;
-            Ok(x)
-        })
+        $t.prop(
+            $name,
+            |l, x| one(l, &x.$field, $push),
+            |l, i, mut x| {
+                x.$field = force($peek(l, i))?;
+                Ok(x)
+            },
+        )
     };
 }
 
@@ -214,10 +223,14 @@ impl UserData for Caption {
                         Ok(c)
                     },
                 )
-                .prop("long", |l, c| one(l, &c.1, |l, b| push_blocks(l, b)), |l, i, mut c| {
-                    c.1 = force(peek_blocks_fuzzy(l, i))?;
-                    Ok(c)
-                })
+                .prop(
+                    "long",
+                    |l, c| one(l, &c.1, |l, b| push_blocks(l, b)),
+                    |l, i, mut c| {
+                        c.1 = force(peek_blocks_fuzzy(l, i))?;
+                        Ok(c)
+                    },
+                )
                 .method("clone", |l| push_ud(l, Args::new(l, "clone").req(1, "capt", peek_ud::<Caption>)?).map(|_| 1))
         });
         &T

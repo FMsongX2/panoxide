@@ -1,8 +1,8 @@
 //! Reader for `xml`, pandoc's XML representation of its own AST.
 
-use panoxide_core::xml::{is_space, parse_nodes, xml_error, Element, Node};
 use panoxide_core::ast::*;
 use panoxide_core::builder::text;
+use panoxide_core::xml::{is_space, parse_nodes, xml_error, Element, Node};
 use panoxide_core::{Env, Error, Input, ReaderOptions, Result};
 use std::collections::BTreeMap;
 
@@ -60,9 +60,7 @@ impl Reader {
             "HorizontalRule" => Block::HorizontalRule,
             "CodeBlock" => Block::CodeBlock(attr(e, &[]), e.text()),
             "RawBlock" => Block::RawBlock(e.attr_or_empty("format").to_string(), e.text()),
-            "LineBlock" => {
-                Block::LineBlock(e.children("line").map(|l| self.inlines(&l.nodes)).collect::<Result<_>>()?)
-            }
+            "LineBlock" => Block::LineBlock(e.children("line").map(|l| self.inlines(&l.nodes)).collect::<Result<_>>()?),
             "BlockQuote" => Block::BlockQuote(self.blocks(&e.nodes)?),
             "Div" => Block::Div(attr(e, &[]), self.blocks(&e.nodes)?),
             "BulletList" => Block::BulletList(self.items(e)?),
@@ -228,8 +226,7 @@ impl Reader {
                     out.extend(self.inlines(&e.nodes)?);
                     return Ok(());
                 };
-                let citations =
-                    citations.children("Citation").map(|c| self.citation(c)).collect::<Result<_>>()?;
+                let citations = citations.children("Citation").map(|c| self.citation(c)).collect::<Result<_>>()?;
                 Inline::Cite(citations, self.inlines(body)?)
             }
             other => return Err(unexpected(other, "in inline context")),

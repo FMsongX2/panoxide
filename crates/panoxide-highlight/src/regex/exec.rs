@@ -7,12 +7,29 @@ use std::cell::Cell;
 const NONE: usize = usize::MAX;
 
 enum Bt {
-    Resume { pc: usize, pos: usize, frame: usize },
-    Restore { slot: usize, old: usize },
+    Resume {
+        pc: usize,
+        pos: usize,
+        frame: usize,
+    },
+    Restore {
+        slot: usize,
+        old: usize,
+    },
     /// Greedy single-character repetition: give back one character at a time.
-    Shrink { pc: usize, low: usize, pos: usize, frame: usize },
+    Shrink {
+        pc: usize,
+        low: usize,
+        pos: usize,
+        frame: usize,
+    },
     /// Lazy single-character repetition: take one more character.
-    Grow { pc: usize, pos: usize, left: u32, frame: usize },
+    Grow {
+        pc: usize,
+        pos: usize,
+        left: u32,
+        frame: usize,
+    },
 }
 
 /// An active subroutine call.
@@ -150,7 +167,8 @@ impl Vm<'_> {
                 Inst::Look { behind, negative, next } => {
                     let (behind, negative, next) = (*behind, *negative, *next);
                     let mark = self.stack.len();
-                    let found = if behind { self.look_behind(pc + 1, pos) } else { self.exec(pc + 1, pos, None).is_some() };
+                    let found =
+                        if behind { self.look_behind(pc + 1, pos) } else { self.exec(pc + 1, pos, None).is_some() };
                     if found {
                         if negative {
                             self.unwind(mark);

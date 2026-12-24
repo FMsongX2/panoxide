@@ -2,7 +2,7 @@
 
 use crate::block::is_rule;
 use crate::link::example_label_len;
-use crate::parser::{dedent, indent, is_blank, line_at, Context, Parser};
+use crate::parser::{blank_at, dedent, indent, is_blank, line_at, Context, Parser};
 use panoxide_core::ast::*;
 use panoxide_core::builder::{push_inline, trim_inlines};
 use panoxide_core::ext::*;
@@ -31,8 +31,11 @@ impl<'s> Parser<'s, '_, '_> {
         if column >= self.tab() || !matches!(b.get(lead), Some(b'-' | b'+' | b'*')) || is_rule(line) {
             return None;
         }
-        matches!(b.get(lead + 1), None | Some(b' ' | b'\t'))
-            .then_some(Marker { kind: MarkerKind::Bullet, column, end: lead + 1 })
+        matches!(b.get(lead + 1), None | Some(b' ' | b'\t')).then_some(Marker {
+            kind: MarkerKind::Bullet,
+            column,
+            end: lead + 1,
+        })
     }
 
     /// Parses an ordered list marker. `like` is the marker of the list the
@@ -105,25 +108,26 @@ impl<'s> Parser<'s, '_, '_> {
                 return None;
             }
         }
-        let delim = if (style == DefaultStyle && delim == Period) || !fancy && style != Example { DefaultDelim } else { delim };
+        let delim =
+            if (style == DefaultStyle && delim == Period) || !fancy && style != Example { DefaultDelim } else { delim };
         let kind = MarkerKind::Ordered { start, style, delim, label };
         Some(Marker { kind, column, end: i + n + 1 })
     }
 
-    /// Whether any list item starts at `pos`.
-    pub fn list_starts(&self, pos: usize) -> bool {
-        let line = line_at(self.src, pos);
-        self.bullet_marker(line).is_some() || self.ordered_marker(line, None).is_some()
+    /// Whether the line at `pos` ends the text before it inside of lists.
+    pub fn item_starts(&self, pos: usize) -> bool {
+        self.is_item_start(line_at(self.src, pos))
     }
 
-    /// Whether the line at `pos` ends the text before it inside of lists: it
-    /// starts any kind of list item or definition, even those not enabled.
-    pub fn item_starts(&self, pos: usize) -> bool {
-        let line = line_at(self.src, pos);
-        self.list_starts(pos)
+    /// Whether `line` starts any kind of list item or definition, even those
+    /// not enabled.
+    fn is_item_start(&self, line: &str) -> bool {
+        self.bullet_marker(line).is_some()
+            || self.ordered_marker(line, None).is_some()
             || self.definition_marker(line).is_some()
             || self.any_marker(line, None, true, true).is_some_and(|m| {
-                !matches!(m.kind, MarkerKind::Ordered { delim: ListNumberDelim::OneParen, .. })
+                let (delim, style) = (ListNumberDelim::OneParen, ListNumberStyle::Decimal);
+                !matches!(m.kind, MarkerKind::Ordered { style: s, delim: d, .. } if s == style && d == delim)
             })
     }
 
@@ -173,7 +177,10 @@ impl<'s> Parser<'s, '_, '_> {
                     let generic = *s == ListNumberStyle::DefaultStyle && *d == ListNumberDelim::DefaultDelim;
                     let rest = &line[m.end..];
                     (*s == style && *d == delim)
-                        || (generic && style != ListNumberStyle::Example && delim == ListNumberDelim::Period && (!initials || rest.starts_with("  ") || is_blank(rest)))
+                        || (generic
+                            && style != ListNumberStyle::Example
+                            && delim == ListNumberDelim::Period
+                            && (!initials || rest.starts_with("  ") || is_blank(rest)))
                         || (style == ListNumberStyle::DefaultStyle
                             && delim == ListNumberDelim::DefaultDelim
                             && *s == ListNumberStyle::Decimal
@@ -241,7 +248,13 @@ impl<'s> Parser<'s, '_, '_> {
             (marker_end + gap_width, rest[gap..].into())
         };
         let example = matches!(m.kind, MarkerKind::Ordered { style: ListNumberStyle::Example, .. });
-        let width = if four { tab } else if example { width.min(tab) } else { width };
+        let width = if four {
+            tab
+        } else if example {
+            width.min(tab)
+        } else {
+            width
+        };
         let mut text = first.into_owned();
         if gap_width > tab && !blank_start {
             text.push_str(&rest[gap..]);
@@ -264,12 +277,14 @@ impl<'s> Parser<'s, '_, '_> {
         let tab = self.tab();
         // Whether the previous line can be continued lazily.
         let mut lazy = true;
+        // Code blocks only end the text up to the first blank line or block.
+        let mut start = true;
         while !self.no_line() {
             let line = self.line();
             if is_blank(line) {
                 let mut i = self.pos;
                 let mut blanks = 0;
-                while i < self.src.len() && is_blank(line_at(self.src, i)) {
+                while i < self.src.len() && blank_at(self.src, i) {
                     i += line_at(self.src, i).len() + 1;
                     blanks += 1;
                 }
@@ -283,15 +298,17 @@ impl<'s> Parser<'s, '_, '_> {
                     self.next_line();
                 }
                 lazy = false;
+                start = false;
                 continue;
             }
             let col = indent(line, tab).0;
             if col < width {
-                if !lazy || self.item_starts(self.pos) || self.item_line_ends(self.pos) {
+                if !lazy || self.item_starts(self.pos) || self.item_line_ends(self.pos, start) {
                     return;
                 }
                 text.push_str(line);
             } else {
+                start = start && !self.is_item_start(line.trim_start()) && !self.item_line_ends(self.pos, true);
                 text.push_str(&dedent(line, width, tab));
             }
             text.push('\n');
@@ -300,11 +317,14 @@ impl<'s> Parser<'s, '_, '_> {
         }
     }
 
-    /// Closing fences and tags of the containers around a list end its items.
-    fn item_line_ends(&mut self, pos: usize) -> bool {
+    /// Closing fences and tags of the containers around a list end its items,
+    /// with `code` also code blocks.
+    fn item_line_ends(&mut self, pos: usize, code: bool) -> bool {
         self.div_fence_interrupts(pos)
-            || self.open_tag_closes(pos).is_some()
-            || (self.src[pos..].trim_start_matches([' ', '\t']).starts_with(['`', '~']) && self.code_block_at(pos))
+            || self.end_tag_line(pos)
+            || (code
+                && self.src[pos..].trim_start_matches([' ', '\t']).starts_with(['`', '~'])
+                && self.code_block_at(pos))
     }
 
     // ------------------------------------------------------------ definition lists
@@ -372,11 +392,12 @@ impl<'s> Parser<'s, '_, '_> {
         }
         let mut i = self.pos + line.len() + 1;
         let mut n = 0;
-        while n < blanks && i < self.src.len() && is_blank(line_at(self.src, i)) {
+        while n < blanks && i < self.src.len() && blank_at(self.src, i) {
             i += line_at(self.src, i).len() + 1;
             n += 1;
         }
-        (i < self.src.len() && !self.open_line(i) && self.definition_marker(line_at(self.src, i)).is_some()).then_some((i, n > 0))
+        (i < self.src.len() && !self.open_line(i) && self.definition_marker(line_at(self.src, i)).is_some())
+            .then_some((i, n > 0))
     }
 
     /// Whether a term with a definition starts here, rather than a paragraph
@@ -435,12 +456,13 @@ impl<'s> Parser<'s, '_, '_> {
         text.push('\n');
         self.next_line();
         let mut lazy = true;
+        let mut start = true;
         while !self.no_line() {
             let line = self.line();
             if is_blank(line) {
                 let mut i = self.pos;
                 let mut blanks = 0;
-                while i < self.src.len() && is_blank(line_at(self.src, i)) {
+                while i < self.src.len() && blank_at(self.src, i) {
                     i += line_at(self.src, i).len() + 1;
                     blanks += 1;
                 }
@@ -453,11 +475,15 @@ impl<'s> Parser<'s, '_, '_> {
                     self.next_line();
                 }
                 lazy = false;
+                start = false;
                 continue;
             }
             let col = indent(line, tab).0;
-            if col < width && (!lazy || self.item_starts(self.pos) || self.item_line_ends(self.pos)) {
+            if col < width && (!lazy || self.item_starts(self.pos) || self.item_line_ends(self.pos, start)) {
                 break;
+            }
+            if col >= width {
+                start = start && !self.is_item_start(line.trim_start()) && !self.item_line_ends(self.pos, true);
             }
             text.push_str(if col < width { line.into() } else { dedent(line, width, tab) }.as_ref());
             text.push('\n');
@@ -482,8 +508,7 @@ impl<'s> Parser<'s, '_, '_> {
             let mut text = rest[spaces..].to_string();
             self.next_line();
             while !text.is_empty() && !self.no_line() && self.byte(0) == b' ' {
-                text.push(' ');
-                text.push_str(self.line().trim());
+                text.push_str(self.line().trim_end());
                 self.next_line();
             }
             let mut v = Vec::new();

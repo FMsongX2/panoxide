@@ -10,26 +10,103 @@ use panoxide_layout::{cr, flush, literal};
 
 /// Names of languages in the listings package, by class in lower case.
 const LISTINGS_LANGUAGES: &[(&str, &str)] = &[
-    ("abap", "ABAP"), ("acsl", "ACSL"), ("ada", "Ada"), ("algol", "Algol"), ("ant", "Ant"),
-    ("assembler", "Assembler"), ("awk", "Awk"), ("bash", "bash"), ("c", "C"), ("c++", "{C++}"), ("cil", "CIL"),
-    ("clean", "Clean"), ("cobol", "Cobol"), ("commonlisp", "Lisp"), ("comsol", "Comsol"), ("cpp", "{C++}"),
-    ("cs", "C"), ("csh", "csh"), ("delphi", "Delphi"), ("eiffel", "Eiffel"), ("elan", "Elan"),
-    ("elisp", "elisp"), ("erlang", "erlang"), ("euphoria", "Euphoria"), ("fortran", "Fortran"), ("gap", "GAP"),
-    ("gcl", "GCL"), ("gnuassembler", "Assembler"), ("gnuplot", "Gnuplot"), ("go", "Go"), ("haskell", "Haskell"),
-    ("html", "HTML"), ("idl", "IDL"), ("inform", "inform"), ("java", "Java"), ("jvmis", "JVMIS"),
-    ("ksh", "ksh"), ("latex", "TeX"), ("lingo", "Lingo"), ("lisp", "Lisp"), ("llvm", "LLVM"), ("logo", "Logo"),
-    ("lua", "Lua"), ("make", "make"), ("makefile", "make"), ("mathematica", "Mathematica"),
-    ("matlab", "Matlab"), ("mercury", "Mercury"), ("metapost", "MetaPost"), ("miranda", "Miranda"),
-    ("mizar", "Mizar"), ("ml", "ML"), ("modula2", "{Modula-2}"), ("monobasic", "Basic"), ("mupad", "MuPAD"),
-    ("nastran", "NASTRAN"), ("oberon2", "{Oberon-2}"), ("objectivec", "C"), ("ocaml", "Caml"),
-    ("octave", "Octave"), ("oorexx", "OORexx"), ("oz", "Oz"), ("pascal", "Pascal"), ("perl", "Perl"),
-    ("php", "PHP"), ("plasm", "Plasm"), ("pli", "{PL/I}"), ("postscript", "PostScript"), ("pov", "POV"),
-    ("prolog", "Prolog"), ("promela", "Promela"), ("pstricks", "PSTricks"), ("purebasic", "Basic"),
-    ("python", "Python"), ("r", "R"), ("reduce", "Reduce"), ("rexx", "Rexx"), ("rsl", "RSL"), ("ruby", "Ruby"),
-    ("s", "S"), ("sas", "SAS"), ("scala", "Scala"), ("scilab", "Scilab"), ("sh", "sh"), ("shelxl", "SHELXL"),
-    ("simula", "Simula"), ("sparql", "SPARQL"), ("sql", "SQL"), ("swift", "Swift"), ("tcl", "tcl"),
-    ("tex", "TeX"), ("vbscript", "VBScript"), ("verilog", "Verilog"), ("vhdl", "VHDL"), ("vrml", "VRML"),
-    ("xml", "XML"), ("xslt", "XSLT"),
+    ("abap", "ABAP"),
+    ("acsl", "ACSL"),
+    ("ada", "Ada"),
+    ("algol", "Algol"),
+    ("ant", "Ant"),
+    ("assembler", "Assembler"),
+    ("awk", "Awk"),
+    ("bash", "bash"),
+    ("c", "C"),
+    ("c++", "{C++}"),
+    ("cil", "CIL"),
+    ("clean", "Clean"),
+    ("cobol", "Cobol"),
+    ("commonlisp", "Lisp"),
+    ("comsol", "Comsol"),
+    ("cpp", "{C++}"),
+    ("cs", "C"),
+    ("csh", "csh"),
+    ("delphi", "Delphi"),
+    ("eiffel", "Eiffel"),
+    ("elan", "Elan"),
+    ("elisp", "elisp"),
+    ("erlang", "erlang"),
+    ("euphoria", "Euphoria"),
+    ("fortran", "Fortran"),
+    ("gap", "GAP"),
+    ("gcl", "GCL"),
+    ("gnuassembler", "Assembler"),
+    ("gnuplot", "Gnuplot"),
+    ("go", "Go"),
+    ("haskell", "Haskell"),
+    ("html", "HTML"),
+    ("idl", "IDL"),
+    ("inform", "inform"),
+    ("java", "Java"),
+    ("jvmis", "JVMIS"),
+    ("ksh", "ksh"),
+    ("latex", "TeX"),
+    ("lingo", "Lingo"),
+    ("lisp", "Lisp"),
+    ("llvm", "LLVM"),
+    ("logo", "Logo"),
+    ("lua", "Lua"),
+    ("make", "make"),
+    ("makefile", "make"),
+    ("mathematica", "Mathematica"),
+    ("matlab", "Matlab"),
+    ("mercury", "Mercury"),
+    ("metapost", "MetaPost"),
+    ("miranda", "Miranda"),
+    ("mizar", "Mizar"),
+    ("ml", "ML"),
+    ("modula2", "{Modula-2}"),
+    ("monobasic", "Basic"),
+    ("mupad", "MuPAD"),
+    ("nastran", "NASTRAN"),
+    ("oberon2", "{Oberon-2}"),
+    ("objectivec", "C"),
+    ("ocaml", "Caml"),
+    ("octave", "Octave"),
+    ("oorexx", "OORexx"),
+    ("oz", "Oz"),
+    ("pascal", "Pascal"),
+    ("perl", "Perl"),
+    ("php", "PHP"),
+    ("plasm", "Plasm"),
+    ("pli", "{PL/I}"),
+    ("postscript", "PostScript"),
+    ("pov", "POV"),
+    ("prolog", "Prolog"),
+    ("promela", "Promela"),
+    ("pstricks", "PSTricks"),
+    ("purebasic", "Basic"),
+    ("python", "Python"),
+    ("r", "R"),
+    ("reduce", "Reduce"),
+    ("rexx", "Rexx"),
+    ("rsl", "RSL"),
+    ("ruby", "Ruby"),
+    ("s", "S"),
+    ("sas", "SAS"),
+    ("scala", "Scala"),
+    ("scilab", "Scilab"),
+    ("sh", "sh"),
+    ("shelxl", "SHELXL"),
+    ("simula", "Simula"),
+    ("sparql", "SPARQL"),
+    ("sql", "SQL"),
+    ("swift", "Swift"),
+    ("tcl", "tcl"),
+    ("tex", "TeX"),
+    ("vbscript", "VBScript"),
+    ("verilog", "Verilog"),
+    ("vhdl", "VHDL"),
+    ("vrml", "VRML"),
+    ("xml", "XML"),
+    ("xslt", "XSLT"),
 ];
 
 fn listings_language(classes: &[String]) -> Option<&'static str> {
@@ -42,8 +119,13 @@ fn listings_language(classes: &[String]) -> Option<&'static str> {
 impl Writer<'_> {
     pub(super) fn code_block(&mut self, attr: &Attr, code: &str) -> Doc {
         let Attr(id, classes, _) = attr;
-        if self.opts.has(ext::LITERATE_HASKELL) && classes.iter().any(|c| c == "haskell") && classes.iter().any(|c| c == "literate") {
-            return flush(self.code_anchor(id) + literal("\\begin{code}") + cr() + literal(code) + cr() + literal("\\end{code}")) + cr();
+        if self.opts.has(ext::LITERATE_HASKELL)
+            && classes.iter().any(|c| c == "haskell")
+            && classes.iter().any(|c| c == "literate")
+        {
+            return flush(
+                self.code_anchor(id) + literal("\\begin{code}") + cr() + literal(code) + cr() + literal("\\end{code}"),
+            ) + cr();
         }
         if self.opts.highlighting == Highlighting::Idiomatic {
             return self.listing(attr, code);
@@ -102,7 +184,14 @@ impl Writer<'_> {
             options.push(format!("label={}", label(id)));
         }
         let options = if options.is_empty() { String::new() } else { format!("[{}]", options.join(", ")) };
-        flush(literal(&format!("\\begin{{lstlisting}}{options}")) + cr() + literal(code) + cr() + literal("\\end{lstlisting}")) + cr() + cr()
+        flush(
+            literal(&format!("\\begin{{lstlisting}}{options}"))
+                + cr()
+                + literal(code)
+                + cr()
+                + literal("\\end{lstlisting}"),
+        ) + cr()
+            + cr()
     }
 
     pub(super) fn inline_code(&mut self, attr: &Attr, code: &str) -> Doc {
@@ -133,7 +222,9 @@ impl Writer<'_> {
                 Some(text) => literal(&format!("{protect}{text}")),
                 None => literal(protect) + literal(&self.escaper.escape(Esc::Code, code)).in_command("\\texttt"),
             },
-            Highlighting::None => literal(protect) + literal(&self.escaper.escape(Esc::Code, code)).in_command("\\texttt"),
+            Highlighting::None => {
+                literal(protect) + literal(&self.escaper.escape(Esc::Code, code)).in_command("\\texttt")
+            }
         }
     }
 

@@ -89,7 +89,10 @@ impl Writer {
                 for (term, defs) in items {
                     let term = self.inlines(term, env)?;
                     self.prefix.push(';');
-                    let defs = defs.iter().map(|d| Ok(format!("{prefix}: {}", self.blocks(d, env)?))).collect::<Result<Vec<_>>>();
+                    let defs = defs
+                        .iter()
+                        .map(|d| Ok(format!("{prefix}: {}", self.blocks(d, env)?)))
+                        .collect::<Result<Vec<_>>>();
                     self.prefix.pop();
                     out.push(format!("{prefix}; {term}\n{}", defs?.join("\n")));
                 }

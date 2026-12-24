@@ -15,7 +15,7 @@ use panoxide_core::ast::Pandoc;
 use panoxide_core::media::mime_type_for;
 use panoxide_core::util::stringify_meta;
 use panoxide_core::{time, Env, Error, Output, Result, WriterOptions};
-use reference::{Archive, layout_file, Reference};
+use reference::{layout_file, Archive, Reference};
 use std::io::Write;
 use xml::{escape, Elem, Node, DECL};
 
@@ -72,7 +72,9 @@ fn is_copied(name: &str, notes: bool) -> bool {
         || matches("ppt/theme/_rels/theme", ".rels")
         || matches("ppt/fonts/", "")
         || matches("ppt/media/image", "")
-        || (notes && (matches("ppt/notesMasters/notesMaster", ".xml") || matches("ppt/notesMasters/_rels/notesMaster", ".rels")))
+        || (notes
+            && (matches("ppt/notesMasters/notesMaster", ".xml")
+                || matches("ppt/notesMasters/_rels/notesMaster", ".rels")))
 }
 
 struct Relationship {
@@ -95,7 +97,12 @@ fn relationships(rels: &[Relationship]) -> String {
     }
     s.push('>');
     for r in rels {
-        s += &format!("<Relationship Id=\"{}\" Type=\"{}\" Target=\"{}\"", escape(&r.id), escape(&r.kind), escape(&r.target));
+        s += &format!(
+            "<Relationship Id=\"{}\" Type=\"{}\" Target=\"{}\"",
+            escape(&r.id),
+            escape(&r.kind),
+            escape(&r.target)
+        );
         if r.external {
             s += " TargetMode=\"External\"";
         }
@@ -110,7 +117,9 @@ fn slide_relationships(part: &SlidePart) -> String {
     for (id, target) in &part.rels {
         match target {
             Target::Layout(f) => rels.push(Relationship::new(*id, "slideLayout", format!("../slideLayouts/{f}"))),
-            Target::Notes(n) => rels.push(Relationship::new(*id, "notesSlide", format!("../notesSlides/notesSlide{n}.xml"))),
+            Target::Notes(n) => {
+                rels.push(Relationship::new(*id, "notesSlide", format!("../notesSlides/notesSlide{n}.xml")))
+            }
             Target::Slide(i) => rels.push(Relationship::new(*id, "slide", format!("slide{}.xml", i + 1))),
             Target::Url(u) => {
                 rels.push(Relationship { external: true, ..Relationship::new(*id, "hyperlink", u.clone()) })
@@ -188,8 +197,9 @@ fn package(doc: &Pandoc, reference: &Reference, parts: &[SlidePart], media: &[Me
 fn zip(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>> {
     let failed = |e: zip::result::ZipError| Error::Io(e.to_string());
     let (y, mo, d, h, mi, s) = time::civil(time::timestamp());
-    let date = zip::DateTime::from_date_and_time(y.clamp(0, 9999) as u16, mo as u8, d as u8, h as u8, mi as u8, s as u8)
-        .unwrap_or_default();
+    let date =
+        zip::DateTime::from_date_and_time(y.clamp(0, 9999) as u16, mo as u8, d as u8, h as u8, mi as u8, s as u8)
+            .unwrap_or_default();
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated)
         .last_modified_time(date);
@@ -245,10 +255,8 @@ fn rel_number(id: &str) -> Option<usize> {
 /// the slide master; everything numbered higher in the reference moves behind them.
 fn presentation(reference: &Reference, slides: usize, has_notes: bool) -> Result<(Elem, Vec<Relationship>)> {
     let old = reference.xml("ppt/_rels/presentation.xml.rels")?;
-    let old: Vec<(usize, &str, &str)> = old
-        .elems()
-        .filter_map(|r| Some((rel_number(r.attr("Id")?)?, r.attr("Type")?, r.attr("Target")?)))
-        .collect();
+    let old: Vec<(usize, &str, &str)> =
+        old.elems().filter_map(|r| Some((rel_number(r.attr("Id")?)?, r.attr("Type")?, r.attr("Target")?))).collect();
     let is = |t: &str, kind: &str| t.rsplit('/').next() == Some(kind);
     let base = old.iter().filter(|r| is(r.1, "slideMaster")).map(|r| r.0).max().unwrap_or(0);
     let others: Vec<_> = old.iter().filter(|r| !is(r.1, "slide") && !is(r.1, "notesMaster")).collect();
@@ -262,7 +270,12 @@ fn presentation(reference: &Reference, slides: usize, has_notes: bool) -> Result
     }
     for (n, kind, target) in others {
         let id = if *n > base { n - first_other + next } else { *n };
-        rels.push(Relationship { id: format!("rId{id}"), kind: kind.to_string(), target: target.to_string(), external: false });
+        rels.push(Relationship {
+            id: format!("rId{id}"),
+            kind: kind.to_string(),
+            target: target.to_string(),
+            external: false,
+        });
     }
 
     let mut slide_list = Elem::new("p:sldIdLst", &[]);

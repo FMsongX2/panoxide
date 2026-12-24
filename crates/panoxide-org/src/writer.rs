@@ -40,11 +40,9 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output
     let mut context = Context::new();
     if opts.standalone() {
         let cell = std::cell::RefCell::new(&mut w);
-        context = meta_context(
-            &doc.meta,
-            &mut |bs| cell.borrow_mut().blocks(bs),
-            &mut |is| Ok(cell.borrow_mut().inlines(is)?.chomp()),
-        )?;
+        context = meta_context(&doc.meta, &mut |bs| cell.borrow_mut().blocks(bs), &mut |is| {
+            Ok(cell.borrow_mut().inlines(is)?.chomp())
+        })?;
         w.export_options(&mut context);
     }
     let body = w.blocks(&doc.blocks)?;
@@ -288,7 +286,10 @@ impl Writer<'_> {
         if let Some(name) = classes.iter().find(|c| GREATER_BLOCKS.contains(&c.to_lowercase().as_str())) {
             let body = match body {
                 [Block::Div(Attr(id, classes, kvs), _), rest @ ..]
-                    if ADMONITIONS.contains(&name.as_str()) && id.is_empty() && kvs.is_empty() && *classes == ["title"] =>
+                    if ADMONITIONS.contains(&name.as_str())
+                        && id.is_empty()
+                        && kvs.is_empty()
+                        && *classes == ["title"] =>
                 {
                     rest
                 }
@@ -338,7 +339,9 @@ impl Writer<'_> {
             Inline::Strikeout(x) => self.wrapped("+", x, "+")?,
             Inline::Superscript(x) => self.wrapped("^{", x, "}")?,
             Inline::Subscript(x) => self.wrapped("_{", x, "}")?,
-            Inline::Span(Attr(id, classes, kvs), x) if x.is_empty() && classes.is_empty() && kvs.is_empty() => anchor(id),
+            Inline::Span(Attr(id, classes, kvs), x) if x.is_empty() && classes.is_empty() && kvs.is_empty() => {
+                anchor(id)
+            }
             Inline::SmallCaps(x) | Inline::Span(_, x) => self.inlines(x)?,
             Inline::Quoted(q, x) => {
                 let (open, close) = match q {

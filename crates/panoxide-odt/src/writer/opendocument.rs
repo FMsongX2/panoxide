@@ -8,11 +8,11 @@ use panoxide_core::translations::{self, Term};
 use panoxide_core::util::blocks_to_inlines;
 use panoxide_core::walk::Visitor;
 use panoxide_core::{ext, CaptionPosition, Env, Highlighting, Result, WrapOption, WriterOptions};
-use panoxide_native::value::show_string;
 use panoxide_highlight::TokenType;
 use panoxide_layout::{flush, hcat, literal, space, vcat, Doc};
-use panoxide_writer::meta::math_warning;
+use panoxide_native::value::show_string;
 use panoxide_template::{meta_context, Context};
+use panoxide_writer::meta::math_warning;
 use std::collections::{BTreeSet, HashMap};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -311,11 +311,7 @@ impl Writer<'_> {
             None => w.blocks(bs),
         })?;
         self.dir = dir;
-        Ok(if attr.0.is_empty() {
-            contents
-        } else {
-            inline("text:section", &[("text:name", &attr.0)], contents)
-        })
+        Ok(if attr.0.is_empty() { contents } else { inline("text:section", &[("text:name", &attr.0)], contents) })
     }
 
     fn quote(&mut self, bs: &[Block]) -> Result<Doc> {
@@ -360,9 +356,8 @@ impl Writer<'_> {
         if self.opts.highlighting == Highlighting::None {
             return None;
         }
-        let token = |t: TokenType, s: &str| {
-            inline("text:span", &[("text:style-name", &format!("{t:?}Tok"))], spaced_text(s))
-        };
+        let token =
+            |t: TokenType, s: &str| inline("text:span", &[("text:style-name", &format!("{t:?}Tok"))], spaced_text(s));
         match panoxide_highlight::try_tokenize(attr, s) {
             Ok(Some(ls)) => Some(ls.iter().map(|l| hcat(l.iter().map(|(t, s)| token(*t, s)))).collect()),
             Ok(None) => panoxide_highlight::first_line_number(attr)
@@ -381,7 +376,8 @@ impl Writer<'_> {
         let figure = style == "FigureCaption";
         let contents = self.inlines(caption)?;
         let contents = if self.opts.has(ext::NATIVE_NUMBERING) {
-            let term = translations::term(self.env, self.lang.as_deref(), if figure { Term::Figure } else { Term::Table });
+            let term =
+                translations::term(self.env, self.lang.as_deref(), if figure { Term::Figure } else { Term::Table });
             let count = if figure { &mut self.figure_captions } else { &mut self.table_captions };
             *count += 1;
             let sequence = if figure { "Illustration" } else { "Table" };
@@ -649,8 +645,7 @@ impl Writer<'_> {
                 Referent::Heading => ("text:bookmark-ref", "text", "number"),
                 Referent::Sequence => ("text:sequence-ref", "caption", "value"),
             };
-            let reference =
-                |format, d| inline(tag, &[("text:reference-format", format), ("text:ref-name", id)], d);
+            let reference = |format, d| inline(tag, &[("text:reference-format", format), ("text:ref-name", id)], d);
             let number = self.opts.has(ext::XREFS_NUMBER).then(|| reference(number, Doc::Empty));
             let name = self.opts.has(ext::XREFS_NAME).then(|| reference(name, contents));
             return Ok(match (number, name) {
@@ -678,12 +673,7 @@ impl Writer<'_> {
         }
         let image = empty(
             "draw:image",
-            &[
-                ("xlink:href", url),
-                ("xlink:type", "simple"),
-                ("xlink:show", "embed"),
-                ("xlink:actuate", "onLoad"),
-            ],
+            &[("xlink:href", url), ("xlink:type", "simple"), ("xlink:show", "embed"), ("xlink:actuate", "onLoad")],
         );
         inline("draw:frame", &attrs, image)
     }

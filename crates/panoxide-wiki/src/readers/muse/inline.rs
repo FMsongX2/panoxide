@@ -321,7 +321,10 @@ impl<'r, 'a, 'c> InlineParser<'r, 'a, 'c> {
                     self.error.get_or_insert(error);
                 }
                 let name = get(&attrs, "name").unwrap_or_default();
-                Inline::Span(Attr(String::new(), name.split_whitespace().map(str::to_string).collect(), Vec::new()), content?)
+                Inline::Span(
+                    Attr(String::new(), name.split_whitespace().map(str::to_string).collect(), Vec::new()),
+                    content?,
+                )
             }
             _ => return None,
         })
@@ -420,7 +423,8 @@ fn image(target: &str) -> Option<(&str, Attr)> {
         };
         let rest = if align.is_some() { rest.trim_end_matches(' ') } else { rest };
         let number = rest.trim_start_matches(' ');
-        let spaced = number.is_empty() == rest.is_empty() && (!rest.is_empty() || align.is_none() || options.starts_with(' '));
+        let spaced =
+            number.is_empty() == rest.is_empty() && (!rest.is_empty() || align.is_none() || options.starts_with(' '));
         if !number.bytes().all(|b| b.is_ascii_digit()) || !spaced || (!rest.is_empty() && !rest.starts_with(' ')) {
             return None;
         }

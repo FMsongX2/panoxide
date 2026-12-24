@@ -5,7 +5,9 @@ use panoxide_core::ast::*;
 use panoxide_core::uri::escape_uri;
 use panoxide_core::util::{stringify, stringify_meta};
 use panoxide_core::{Env, Output, Result, WrapOption, WriterOptions};
-use panoxide_layout::{blankline, cr, flush, hang, lblock, cblock, literal, nest, nowrap, rblock, real_length, space, vcat, vsep, Doc};
+use panoxide_layout::{
+    blankline, cblock, cr, flush, hang, lblock, literal, nest, nowrap, rblock, real_length, space, vcat, vsep, Doc,
+};
 use panoxide_writer::{list_markers, make_sections, toc_tree, SectionOptions, SimpleTable, TocEntry};
 
 /// Writes `vimdoc`.
@@ -158,7 +160,12 @@ impl Writer<'_> {
             }
             Block::CodeBlock(Attr(_, classes, _), code) => {
                 let lang = classes.first().map_or("", |c| c);
-                literal(&format!(">{lang}")) + cr() + nest(self.shift, literal(code)) + cr() + flush(literal("<")) + cr()
+                literal(&format!(">{lang}"))
+                    + cr()
+                    + nest(self.shift, literal(code))
+                    + cr()
+                    + flush(literal("<"))
+                    + cr()
             }
             Block::RawBlock(f, s) if f == "vimdoc" => literal(s) + cr(),
             Block::RawBlock(..) => Doc::Empty,
@@ -235,7 +242,9 @@ impl Writer<'_> {
     fn term(&mut self, term: &[Inline], env: &mut Env) -> Result<Doc> {
         let (id, text) = match term {
             [Inline::Code(Attr(id, ..), s)] if s.starts_with(':') => (id, literal(s)),
-            [Inline::Code(Attr(id, ..), _) | Inline::Span(Attr(id, ..), _)] if !id.is_empty() => (id, self.term_text(term, env)?),
+            [Inline::Code(Attr(id, ..), _) | Inline::Span(Attr(id, ..), _)] if !id.is_empty() => {
+                (id, self.term_text(term, env)?)
+            }
             _ => return self.term_text(term, env),
         };
         let tag = format!("*{}*", self.tag(id));

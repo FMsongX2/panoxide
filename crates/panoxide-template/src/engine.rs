@@ -275,9 +275,7 @@ impl Pipe {
                 Some(s) => s.into(),
                 None => d,
             }),
-            (Pipe::Block(align, width, left, right), Val::Simple(d)) => {
-                block(*align, *width, left, right, d)
-            }
+            (Pipe::Block(align, width, left, right), Val::Simple(d)) => block(*align, *width, left, right, d),
             (Pipe::Block(align, width, left, right), Val::Null) => block(*align, *width, left, right, Doc::Empty),
             (_, v) => v,
         }

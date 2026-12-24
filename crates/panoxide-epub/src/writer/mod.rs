@@ -37,11 +37,10 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, version: Version, env: &mut Env
         Some(path) => {
             let text = read_file(path, "withBinaryFile", env)?;
             let opts = ReaderOptions { preserve_tabs: true, ..Default::default() };
-            xml::parse_nodes(&String::from_utf8_lossy(&text), &opts, false)
-                .map_err(|e| match e {
-                    Error::Other(_, m) => xml::xml_error("epub metadata", m.trim_start_matches("Invalid XML:\n")),
-                    e => e,
-                })?
+            xml::parse_nodes(&String::from_utf8_lossy(&text), &opts, false).map_err(|e| match e {
+                Error::Other(_, m) => xml::xml_error("epub metadata", m.trim_start_matches("Invalid XML:\n")),
+                e => e,
+            })?
         }
         None => Vec::new(),
     };
@@ -53,11 +52,8 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, version: Version, env: &mut Env
     if stylesheets.is_empty() {
         stylesheets.push(env.data_file("epub.css").unwrap_or_else(|| DEFAULT_CSS.into()));
     }
-    let stylesheets: Vec<(String, Vec<u8>)> = stylesheets
-        .into_iter()
-        .enumerate()
-        .map(|(i, css)| (format!("styles/stylesheet{}.css", i + 1), css))
-        .collect();
+    let stylesheets: Vec<(String, Vec<u8>)> =
+        stylesheets.into_iter().enumerate().map(|(i, css)| (format!("styles/stylesheet{}.css", i + 1), css)).collect();
 
     let title = metadata::main_title(&doc.meta);
     let plain_title = stringify(&title);
@@ -104,8 +100,7 @@ pub fn write(doc: &Pandoc, opts: &WriterOptions, version: Version, env: &mut Env
     };
     let has_title = doc.meta.contains_key("title");
     let chunked = split_into_chunks("ch%n.xhtml", opts.number_sections, None, opts.split_level, doc);
-    let chapters: Vec<Page> =
-        chunked.chunks.into_iter().map(|c| pages.chapter(c, env)).collect::<Result<_>>()?;
+    let chapters: Vec<Page> = chunked.chunks.into_iter().map(|c| pages.chapter(c, env)).collect::<Result<_>>()?;
     let nav = pages.nav(&title, &toc_title, &chunked.toc, title_page.as_ref(), cover.is_some(), env)?;
 
     let mut fonts = Vec::new();
@@ -177,13 +172,7 @@ struct Pages {
 }
 
 impl Pages {
-    fn new(
-        opts: &WriterOptions,
-        version: Version,
-        lang: &str,
-        stylesheets: &[(String, Vec<u8>)],
-        env: &Env,
-    ) -> Pages {
+    fn new(opts: &WriterOptions, version: Version, lang: &str, stylesheets: &[(String, Vec<u8>)], env: &Env) -> Pages {
         let mut opts = opts.clone();
         let (flavor, name) = match version {
             Version::V2 => (Flavor::Epub2, "epub2"),
@@ -199,11 +188,7 @@ impl Pages {
         if let Some(path) = &opts.epub_cover_image {
             opts.variables.insert("epub-cover-image".into(), path.as_str().into());
         }
-        Pages {
-            opts,
-            flavor,
-            stylesheets: stylesheets.iter().map(|(path, _)| path.clone()).collect(),
-        }
+        Pages { opts, flavor, stylesheets: stylesheets.iter().map(|(path, _)| path.clone()).collect() }
     }
 
     /// Writes a page with the given variables for the template.
@@ -229,15 +214,7 @@ impl Pages {
         }
     }
 
-    fn cover(
-        &self,
-        meta: &Meta,
-        title: &str,
-        src: &str,
-        path: &str,
-        media: &Media,
-        env: &mut Env,
-    ) -> Result<Page> {
+    fn cover(&self, meta: &Meta, title: &str, src: &str, path: &str, media: &Media, env: &mut Env) -> Result<Page> {
         let contents = media.files.last().map_or(&[][..], |(_, c)| c);
         let (width, height) = match image::image_size(contents, i64::from(self.opts.dpi)) {
             Ok(size) => (size.width, size.height),
@@ -318,8 +295,7 @@ impl Pages {
             false => ("<div id=\"toc\">", "</div>"),
         };
         let html = |s: String| Block::RawBlock("html".into(), s);
-        let mut blocks =
-            vec![html(format!("{open}<h1 id=\"toc-title\">{}</h1>{list}{close}", escape(toc_title)))];
+        let mut blocks = vec![html(format!("{open}<h1 id=\"toc-title\">{}</h1>{list}{close}", escape(toc_title)))];
         if v3 {
             let landmark = |path: &str, kind: &str, text: &str| {
                 elem("li").child(elem("a").attr("href", path).attr("epub:type", kind).text(text))
@@ -400,9 +376,8 @@ fn container(package: &str) -> Vec<u8> {
         .attr("version", "1.0")
         .attr("xmlns", "urn:oasis:names:tc:opendocument:xmlns:container")
         .child(
-            elem("rootfiles").child(
-                elem("rootfile").attr("full-path", package).attr("media-type", "application/oebps-package+xml"),
-            ),
+            elem("rootfiles")
+                .child(elem("rootfile").attr("full-path", package).attr("media-type", "application/oebps-package+xml")),
         )
         .document()
 }

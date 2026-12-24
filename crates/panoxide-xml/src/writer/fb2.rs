@@ -14,7 +14,14 @@ use std::fmt::Write;
 /// Writes `fb2`.
 pub fn write_fb2(doc: &Pandoc, _opts: &WriterOptions, env: &mut Env) -> Result<Output> {
     let first_warning = env.warnings.len();
-    let mut w = Writer { env, notes: BTreeMap::new(), images: Vec::new(), image_count: 0, in_body: false, marker: String::new() };
+    let mut w = Writer {
+        env,
+        notes: BTreeMap::new(),
+        images: Vec::new(),
+        image_count: 0,
+        in_body: false,
+        marker: String::new(),
+    };
     let mut x = Xml::default();
     x.out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     x.out.push_str(
@@ -247,10 +254,9 @@ impl Writer<'_> {
                 i => x.elem("p", &[], |x| self.inlines(i, x))?,
             },
             Block::LineBlock(lines) => x.elem("poem", &[], |x| {
-                split_parts(lines, |l| l.is_empty())
-                    .try_for_each(|s| x.elem("stanza", &[], |x| {
-                        s.iter().try_for_each(|l| x.elem("v", &[], |x| self.inlines(l, x)))
-                    }))
+                split_parts(lines, |l| l.is_empty()).try_for_each(|s| {
+                    x.elem("stanza", &[], |x| s.iter().try_for_each(|l| x.elem("v", &[], |x| self.inlines(l, x))))
+                })
             })?,
             Block::CodeBlock(_, code) => self.code(code, "", x)?,
             Block::RawBlock(f, s) if f == "fb2" => {

@@ -114,7 +114,8 @@ impl Strings {
     }
 
     fn section(language: &str) -> Option<Strings> {
-        let mut lines = STRINGS.lines().skip_while(|l| l.strip_prefix('[').and_then(|l| l.strip_suffix(']')) != Some(language));
+        let mut lines =
+            STRINGS.lines().skip_while(|l| l.strip_prefix('[').and_then(|l| l.strip_suffix(']')) != Some(language));
         lines.next()?;
         Some(Strings(lines.take_while(|l| !l.starts_with('[')).filter_map(|l| l.split_once('\t')).collect()))
     }
@@ -129,7 +130,8 @@ impl Strings {
     }
 
     pub fn ordinal(&self, number: &str) -> String {
-        let ending = self.get(&format!("ordinal-{}", number.trim_start_matches('0'))).or(self.get("ordinal")).unwrap_or("");
+        let ending =
+            self.get(&format!("ordinal-{}", number.trim_start_matches('0'))).or(self.get("ordinal")).unwrap_or("");
         format!("{number}{ending}")
     }
 }

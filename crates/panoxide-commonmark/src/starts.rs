@@ -9,27 +9,78 @@ use crate::entity::{un_entity, Piece};
 use crate::link::{bracketed_text, escaped_symbol};
 use crate::list_marker::{bullet, fancy_ordered, marker_spaces, ordered};
 use crate::node::{Fence, Item, Kind, Marker, Node, Table};
-use crate::tag::{closing_tag, open_tag};
 use crate::table;
+use crate::tag::{closing_tag, open_tag};
 use crate::tokens::{tokenize, untokenize, Pos, Tok, Ty};
 use panoxide_core::ast::ListNumberStyle;
 
-const ALERTS: [(&str, &str); 5] = [
-    ("NOTE", "Note"),
-    ("TIP", "Tip"),
-    ("IMPORTANT", "Important"),
-    ("WARNING", "Warning"),
-    ("CAUTION", "Caution"),
-];
+const ALERTS: [(&str, &str); 5] =
+    [("NOTE", "Note"), ("TIP", "Tip"), ("IMPORTANT", "Important"), ("WARNING", "Warning"), ("CAUTION", "Caution")];
 
 /// Tags that start an HTML block of kind 6.
 const BLOCK_TAGS: [&str; 62] = [
-    "address", "article", "aside", "base", "basefont", "blockquote", "body", "caption", "center", "col",
-    "colgroup", "dd", "details", "dialog", "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure",
-    "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hr", "html",
-    "iframe", "legend", "li", "link", "main", "menu", "menuitem", "nav", "noframes", "ol", "optgroup",
-    "option", "p", "param", "search", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead",
-    "title", "tr", "track", "ul",
+    "address",
+    "article",
+    "aside",
+    "base",
+    "basefont",
+    "blockquote",
+    "body",
+    "caption",
+    "center",
+    "col",
+    "colgroup",
+    "dd",
+    "details",
+    "dialog",
+    "dir",
+    "div",
+    "dl",
+    "dt",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "form",
+    "frame",
+    "frameset",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "head",
+    "header",
+    "hr",
+    "html",
+    "iframe",
+    "legend",
+    "li",
+    "link",
+    "main",
+    "menu",
+    "menuitem",
+    "nav",
+    "noframes",
+    "ol",
+    "optgroup",
+    "option",
+    "p",
+    "param",
+    "search",
+    "section",
+    "summary",
+    "table",
+    "tbody",
+    "td",
+    "tfoot",
+    "th",
+    "thead",
+    "title",
+    "tr",
+    "track",
+    "ul",
 ];
 
 impl<'t, 'a> Blocks<'t, 'a> {
@@ -107,8 +158,7 @@ impl<'t, 'a> Blocks<'t, 'a> {
         if c.sym('[').is_none() || c.sym('!').is_none() {
             return false;
         }
-        let Some(name) =
-            c.next_tok().and_then(|t| ALERTS.iter().find(|(key, _)| t.text.eq_ignore_ascii_case(key)))
+        let Some(name) = c.next_tok().and_then(|t| ALERTS.iter().find(|(key, _)| t.text.eq_ignore_ascii_case(key)))
         else {
             return false;
         };
@@ -214,13 +264,8 @@ impl<'t, 'a> Blocks<'t, 'a> {
         if !self.may_interrupt(marker, &c) {
             return false;
         }
-        let item = Item {
-            marker,
-            task: None,
-            indent: after - before + spaces,
-            blanks_inside: false,
-            blanks_at_end: false,
-        };
+        let item =
+            Item { marker, task: None, indent: after - before + spaces, blanks_inside: false, blanks_at_end: false };
         self.add_item(c, pos, item, parent.is_some_and(|p| same_list(p, marker)));
         true
     }

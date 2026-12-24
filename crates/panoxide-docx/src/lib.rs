@@ -89,7 +89,9 @@ impl Reference {
 /// The document used without `--reference-doc`, as a file to start from
 /// (`--print-default-data-file reference.docx`).
 pub fn default_reference_doc() -> Result<Vec<u8>> {
-    let Output::Bytes(empty) = write_docx(&Pandoc::new(Default::default(), Vec::new()), &WriterOptions::default(), &mut Env::default())? else {
+    let Output::Bytes(empty) =
+        write_docx(&Pandoc::new(Default::default(), Vec::new()), &WriterOptions::default(), &mut Env::default())?
+    else {
         return Ok(Vec::new());
     };
     let mut package = Archive::read(&empty)?;
@@ -111,15 +113,10 @@ pub fn write_docx(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<O
 
     // Headers, footers and their images keep their relationships; new ones are numbered after them.
     let old_links = reference.user.xml("word/_rels/document.xml.rels")?.unwrap_or_default();
-    let kept: Vec<&Element> = old_links
-        .elements()
-        .filter(|r| matches!(link_type(r), "header" | "footer" | "image"))
-        .collect();
-    let first_id = kept
-        .iter()
-        .filter_map(|r| r.attr("Id")?.strip_prefix("rId")?.parse::<i64>().ok())
-        .max()
-        .unwrap_or(0);
+    let kept: Vec<&Element> =
+        old_links.elements().filter(|r| matches!(link_type(r), "header" | "footer" | "image")).collect();
+    let first_id =
+        kept.iter().filter_map(|r| r.attr("Id")?.strip_prefix("rId")?.parse::<i64>().ok()).max().unwrap_or(0);
 
     let mut doc = doc.clone();
     let images = Images::load(&mut doc, env);
@@ -133,7 +130,11 @@ pub fn write_docx(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<O
     let lang = lang_tag.as_deref().and_then(|l| Lang::parse_or_warn(l, w.env));
     w.lang = lang_tag.clone().filter(|_| lang.is_some());
     w.ctx.lang = lang_tag;
-    w.ctx.rtl = opts.variables.get("dir").and_then(|v| v.as_str()).map(str::to_string)
+    w.ctx.rtl = opts
+        .variables
+        .get("dir")
+        .and_then(|v| v.as_str())
+        .map(str::to_string)
         .or_else(|| doc.meta.get("dir").map(stringify_meta))
         .is_some_and(|d| d == "rtl");
     w.ctx.refresh();
@@ -156,12 +157,7 @@ pub fn write_docx(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<O
     }
     kept.iter().for_each(|r| rels += &r.to_xml());
     for m in &media {
-        let _ = write!(
-            rels,
-            "<Relationship Type=\"{RELATIONSHIPS}/image\" Id=\"{}\" Target=\"{}\" />",
-            m.id,
-            m.path()
-        );
+        let _ = write!(rels, "<Relationship Type=\"{RELATIONSHIPS}/image\" Id=\"{}\" Target=\"{}\" />", m.id, m.path());
     }
     let mut external = String::new();
     for (url, id) in &links {
@@ -260,9 +256,9 @@ fn extra_parts(reference: &Archive, kept: &[&Element]) -> HashSet<String> {
         kept.iter().filter_map(|r| r.attr("Target")).map(|t| package::resolve("word", t)).collect();
     for (path, _) in &reference.entries {
         let Some(name) = path.strip_prefix("word/") else { continue };
-        let links = name.strip_prefix("_rels/").is_some_and(|n| {
-            n.ends_with(".xml.rels") && !["document.xml.rels", "footnotes.xml.rels"].contains(&n)
-        });
+        let links = name
+            .strip_prefix("_rels/")
+            .is_some_and(|n| n.ends_with(".xml.rels") && !["document.xml.rels", "footnotes.xml.rels"].contains(&n));
         if links || name.starts_with("media/") || name.starts_with("fonts/") {
             paths.insert(path.clone());
         }
@@ -300,7 +296,9 @@ fn content_types(kept: &[&Element], media: &[image::Media], extra: &HashSet<Stri
     part("word/document.xml", &format!("{WORDPROCESSING}.document.main+xml"));
     part("word/comments.xml", &format!("{WORDPROCESSING}.comments+xml"));
     part("word/footnotes.xml", &format!("{WORDPROCESSING}.footnotes+xml"));
-    for (kind, r) in ["header", "footer"].iter().flat_map(|k| kept.iter().filter(|r| link_type(r) == *k).map(move |r| (k, r))) {
+    for (kind, r) in
+        ["header", "footer"].iter().flat_map(|k| kept.iter().filter(|r| link_type(r) == *k).map(move |r| (k, r)))
+    {
         part(&format!("word/{}", r.attr_or_empty("Target")), &format!("{WORDPROCESSING}.{kind}+xml"));
     }
     for m in media {
@@ -367,7 +365,9 @@ fn document_xml(doc: &Pandoc, w: &mut Writer, section: Option<&Element>) -> Resu
 
     let default_title = w.term(Term::Abstract);
     let title = match doc.meta.get("abstract-title") {
-        Some(v @ (MetaValue::MetaInlines(_) | MetaValue::MetaBlocks(_) | MetaValue::MetaString(_))) => stringify_meta(v),
+        Some(v @ (MetaValue::MetaInlines(_) | MetaValue::MetaBlocks(_) | MetaValue::MetaString(_))) => {
+            stringify_meta(v)
+        }
         _ => default_title.to_string(),
     };
     fields.set("abstract-title", escape(&title));

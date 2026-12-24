@@ -25,10 +25,7 @@ impl Writer<'_> {
                 let id = if t.attr.0.is_empty() { format!("table{}", self.tables) } else { t.attr.0.clone() };
                 self.caption_label(Term::Table, self.tables, &id)
             });
-            caption = self.scoped(
-                |c| c.list_level = None,
-                |w| w.caption("Table Caption", &t.caption.1, label),
-            )?;
+            caption = self.scoped(|c| c.list_level = None, |w| w.caption("Table Caption", &t.caption.1, label))?;
         }
         let above = self.opts.table_caption_position == CaptionPosition::Above;
         if above {
@@ -60,7 +57,11 @@ impl Writer<'_> {
 
         let mut s = format!("<w:tbl><w:tblPr>{}", val("tblStyle", &self.styles.id(Kind::Table, style)));
         if relative {
-            let _ = write!(s, "<w:tblW w:type=\"pct\" w:w=\"{}\" />", (widths.iter().sum::<f64>() * 5000.0).round_ties_even() as i64);
+            let _ = write!(
+                s,
+                "<w:tblW w:type=\"pct\" w:w=\"{}\" />",
+                (widths.iter().sum::<f64>() * 5000.0).round_ties_even() as i64
+            );
         } else {
             s += "<w:tblW w:type=\"auto\" w:w=\"0\" />";
         }

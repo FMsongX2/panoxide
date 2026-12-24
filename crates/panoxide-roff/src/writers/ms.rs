@@ -155,8 +155,9 @@ impl Ms<'_> {
                 let markers: Vec<String> = list_markers(attrs).take(items.len()).collect();
                 let width = 1 + markers.iter().map(String::len).max().unwrap_or(0);
                 let items = items.iter().zip(&markers);
-                let body =
-                    items.map(|(it, m)| self.ordered_item(&format!("{m:>width$}"), width + 1, it)).collect::<Result<Doc>>()?;
+                let body = items
+                    .map(|(it, m)| self.ordered_item(&format!("{m:>width$}"), width + 1, it))
+                    .collect::<Result<Doc>>()?;
                 self.first_paragraph = true;
                 body
             }
@@ -195,9 +196,7 @@ impl Ms<'_> {
     }
 
     fn bibliography_entry(&mut self, x: &[Inline]) -> Result<Doc> {
-        let class = |i: Option<&Inline>, name: &str| {
-            matches!(i, Some(Inline::Span(attr, _)) if attr.1.iter().any(|c| c == name))
-        };
+        let class = |i: Option<&Inline>, name: &str| matches!(i, Some(Inline::Span(attr, _)) if attr.1.iter().any(|c| c == name));
         let mut out = Doc::Empty;
         if !class(x.first(), "csl-left-margin") && !class(x.first(), "csl-block") {
             out += literal(".CSLP") + cr();
@@ -260,7 +259,8 @@ impl Ms<'_> {
         let text = self.text(&x);
         self.font.heading = false;
         let text = text?;
-        let mut out = literal(&format!("{} {level}", if numbered { ".NH" } else { ".SH" })) + cr() + text.clone() + cr();
+        let mut out =
+            literal(&format!("{} {level}", if numbered { ".NH" } else { ".SH" })) + cr() + text.clone() + cr();
         if !self.pdf {
             return Ok(out);
         }
@@ -439,7 +439,11 @@ impl Ms<'_> {
     }
 
     /// Switches one font attribute for the text written by `f`.
-    fn with_font(&mut self, toggle: fn(&mut Font) -> &mut bool, f: impl FnOnce(&mut Self) -> Result<Doc>) -> Result<Doc> {
+    fn with_font(
+        &mut self,
+        toggle: fn(&mut Font) -> &mut bool,
+        f: impl FnOnce(&mut Self) -> Result<Doc>,
+    ) -> Result<Doc> {
         let flag = toggle(&mut self.font);
         *flag = !*flag;
         let open = literal(self.font.select());
@@ -563,7 +567,8 @@ fn image_macro(url: &str) -> Option<&'static str> {
 fn ascii_identifier(id: &str) -> String {
     let mut out = String::new();
     for c in id.chars() {
-        let folded = if c.is_ascii() { c.to_string() } else { panoxide_core::util::to_ascii_identifier(&c.to_string()) };
+        let folded =
+            if c.is_ascii() { c.to_string() } else { panoxide_core::util::to_ascii_identifier(&c.to_string()) };
         if folded.is_empty() || c == '/' {
             let _ = write!(out, "_u{}_", c as u32);
         } else {
@@ -588,8 +593,7 @@ fn percent_encode(url: &str) -> String {
 /// Colors and one string definition per token class.
 fn highlighting_macros(style: &Style) -> String {
     let mut colors: Vec<&str> = Vec::new();
-    let general =
-        [&style.default_color, &style.background, &style.line_number_color, &style.line_number_background];
+    let general = [&style.default_color, &style.background, &style.line_number_color, &style.line_number_background];
     let tokens = style.tokens.iter().flat_map(|(_, t)| [&t.color, &t.background]);
     for c in general.into_iter().chain(tokens).flatten() {
         let c = c.trim_start_matches('#');
@@ -636,8 +640,36 @@ fn on_one_line(x: &[Inline]) -> Vec<Inline> {
 const TOKEN_TYPES: [TokenType; 31] = {
     use TokenType::*;
     [
-        Keyword, DataType, DecVal, BaseN, Float, Constant, Char, SpecialChar, String, VerbatimString, SpecialString,
-        Import, Comment, Documentation, Annotation, CommentVar, Other, Function, Variable, ControlFlow, Operator,
-        BuiltIn, Extension, Preprocessor, Attribute, RegionMarker, Information, Warning, Alert, Error, Normal,
+        Keyword,
+        DataType,
+        DecVal,
+        BaseN,
+        Float,
+        Constant,
+        Char,
+        SpecialChar,
+        String,
+        VerbatimString,
+        SpecialString,
+        Import,
+        Comment,
+        Documentation,
+        Annotation,
+        CommentVar,
+        Other,
+        Function,
+        Variable,
+        ControlFlow,
+        Operator,
+        BuiltIn,
+        Extension,
+        Preprocessor,
+        Attribute,
+        RegionMarker,
+        Information,
+        Warning,
+        Alert,
+        Error,
+        Normal,
     ]
 };

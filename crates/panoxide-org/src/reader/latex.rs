@@ -80,9 +80,7 @@ pub(super) fn inline(r: &Reader, s: &str) -> Option<(usize, Vec<Inline>)> {
     if !s[1..].starts_with(char::is_alphabetic) {
         return None;
     }
-    let len = 1 + s[1..]
-        .find(|c: char| !c.is_alphabetic())
-        .unwrap_or(s.len() - 1);
+    let len = 1 + s[1..].find(|c: char| !c.is_alphabetic()).unwrap_or(s.len() - 1);
     if BLOCK_ENTITIES.contains(&&s[1..len]) {
         return None;
     }
@@ -93,40 +91,26 @@ pub(super) fn inline(r: &Reader, s: &str) -> Option<(usize, Vec<Inline>)> {
         if after.starts_with('<') {
             // Commands of the same name may lack an argument.
             panoxide_latex_reader::raw_latex_inline(s)?;
-            return r
-                .settings
-                .entities
-                .then(|| (len + groups, vec![Inline::Str(text.into())]));
+            return r.settings.entities.then(|| (len + groups, vec![Inline::Str(text.into())]));
         }
     }
     let raw = match &s[1..len] {
         "xspace" => return None,
-        "Cref" | "autoref" | "cref" | "eqref" | "label" | "ref" | "vref" | "mbox" => {
-            &s[..with_argument(s, len)?]
-        }
+        "Cref" | "autoref" | "cref" | "eqref" | "label" | "ref" | "vref" | "mbox" => &s[..with_argument(s, len)?],
         _ => s[..panoxide_latex_reader::raw_latex_inline(s)?].trim_end(),
     };
     let n = raw.len();
     let name = raw[1..].trim_end_matches("{}");
     if let Some(text) = entity(name) {
-        return r
-            .settings
-            .entities
-            .then(|| (n, vec![Inline::Str(text.into())]));
+        return r.settings.entities.then(|| (n, vec![Inline::Str(text.into())]));
     }
     if let Ok(content) = panoxide_math::tex_to_inlines(MathType::InlineMath, raw) {
         return Some((n, content));
     }
     // Empty braces that only end the name of a command are left out.
-    let takes_argument = || {
-        panoxide_latex_reader::raw_latex_inline(&format!("\\{name}{{a}}"))
-            .is_none_or(|n| n > 1 + name.len())
-    };
-    let raw = if raw.len() == name.len() + 3 && !takes_argument() {
-        &raw[..1 + name.len()]
-    } else {
-        raw
-    };
+    let takes_argument =
+        || panoxide_latex_reader::raw_latex_inline(&format!("\\{name}{{a}}")).is_none_or(|n| n > 1 + name.len());
+    let raw = if raw.len() == name.len() + 3 && !takes_argument() { &raw[..1 + name.len()] } else { raw };
     Some((n, raw_tex(r.settings.tex, raw)?))
 }
 

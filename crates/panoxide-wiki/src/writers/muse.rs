@@ -12,7 +12,8 @@ use panoxide_writer::{grid_table, list_markers, SimpleTable};
 
 /// Writes `muse`.
 pub fn write_muse(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Output> {
-    let mut w = Writer { opts, notes: Vec::new(), note_count: 0, inside: false, ids: UsedIdentifiers::new(), one_line: false };
+    let mut w =
+        Writer { opts, notes: Vec::new(), note_count: 0, inside: false, ids: UsedIdentifiers::new(), one_line: false };
     let body = w.document(&doc.blocks, env)?;
     let blank = |v: &MetaValue| matches!(v, MetaValue::MetaString(s) if s.is_empty());
     let mut doc = std::borrow::Cow::Borrowed(doc);
@@ -147,7 +148,13 @@ impl<'a> Writer<'a> {
                     + blankline()
             }
             Block::BlockQuote(bs) => {
-                blankline() + literal("<quote>") + cr() + self.blocks(bs, env)?.chomp() + cr() + literal("</quote>") + blankline()
+                blankline()
+                    + literal("<quote>")
+                    + cr()
+                    + self.blocks(bs, env)?.chomp()
+                    + cr()
+                    + literal("</quote>")
+                    + blankline()
             }
             Block::OrderedList(ListAttributes(start, style, _), items) => {
                 let style = match style {
@@ -166,16 +173,11 @@ impl<'a> Writer<'a> {
             }
             Block::Header(level, Attr(id, ..), i) => {
                 let text = nowrap(self.inlines(i, Start::Heading, env)?);
-                let auto = heading_identifier(i, self.opts.extensions)
-                    .map(|base| self.ids.unique(&base))
-                    .unwrap_or_default();
-                let anchor =
-                    if id.is_empty() || *id == auto { Doc::Empty } else { literal(&format!("#{id}")) + cr() };
-                let stars = if self.inside {
-                    Doc::Empty
-                } else {
-                    literal(&("*".repeat((*level).max(0) as usize) + " "))
-                };
+                let auto =
+                    heading_identifier(i, self.opts.extensions).map(|base| self.ids.unique(&base)).unwrap_or_default();
+                let anchor = if id.is_empty() || *id == auto { Doc::Empty } else { literal(&format!("#{id}")) + cr() };
+                let stars =
+                    if self.inside { Doc::Empty } else { literal(&("*".repeat((*level).max(0) as usize) + " ")) };
                 blankline() + anchor + stars + text + blankline()
             }
             Block::HorizontalRule => blankline() + literal("----") + blankline(),
@@ -228,11 +230,8 @@ impl<'a> Writer<'a> {
     fn table(&mut self, b: &Block, env: &mut Env) -> Result<Doc> {
         let t = b.as_table().unwrap();
         let simple = SimpleTable::new(&t);
-        let caption = self.inlines(
-            &panoxide_core::util::blocks_to_inlines(&t.caption.1, &[Inline::LineBreak]),
-            Start::No,
-            env,
-        )?;
+        let caption =
+            self.inlines(&panoxide_core::util::blocks_to_inlines(&t.caption.1, &[Inline::LineBreak]), Start::No, env)?;
         let fits = simple.alignments.len() > 1
             && simple.widths.iter().all(|w| *w == 0.0)
             && simple.rows.iter().chain([&simple.header]).flatten().all(|c| is_line(c));
@@ -420,11 +419,8 @@ impl<'a> Writer<'a> {
                 }
                 Item::Image(attr, x, Target(src, title)) => {
                     let title = title.strip_prefix("fig:").unwrap_or(title);
-                    let text = if title.is_empty() {
-                        self.items(x, Start::No, true)?
-                    } else {
-                        literal(&escape(title, true))
-                    };
+                    let text =
+                        if title.is_empty() { self.items(x, Start::No, true)? } else { literal(&escape(title, true)) };
                     let width = match Dimension::from_attr(attr, "width") {
                         Some(Dimension::Percent(p)) => format!(" {}", p.round_ties_even() as i64),
                         _ => String::new(),

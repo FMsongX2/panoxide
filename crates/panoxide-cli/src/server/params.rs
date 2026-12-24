@@ -54,9 +54,7 @@ fn pair(v: &Json) -> Decoded<(String, String)> {
             let mut parts = v.to_list(Json::to_text)?.into_iter();
             Ok((parts.next().unwrap_or_default(), parts.next().unwrap_or_default()))
         }
-        Json::Array(a) => {
-            Failure::new(format!("cannot unpack array of length {} into a tuple of length 2", a.len()))
-        }
+        Json::Array(a) => Failure::new(format!("cannot unpack array of length {} into a tuple of length 2", a.len())),
         v => Failure::mismatch("parsing (a, b) failed, ", "Array", v),
     }
 }
@@ -66,9 +64,7 @@ fn filter(v: &Json) -> Decoded<()> {
     match v {
         Json::String(_) => Ok(()),
         Json::Object(o) => {
-            let has = |key: &str, values: &[&str]| {
-                matches!(o.get(key), Some(Json::String(s)) if values.is_empty() || values.contains(&s.as_str()))
-            };
+            let has = |key: &str, values: &[&str]| matches!(o.get(key), Some(Json::String(s)) if values.is_empty() || values.contains(&s.as_str()));
             match has("type", &["citeproc"]) || (has("type", &["json", "lua"]) && has("path", &[])) {
                 true => Ok(()),
                 false => Failure::mismatch("parsing Filter failed, ", "String", v),
@@ -301,14 +297,20 @@ mod tests {
         let p = read(r#"{"text":"a","wrap":"none","to":null,"foo":1,"files":{"./a/../b":"aG k="}}"#).unwrap();
         assert_eq!((p.opts.wrap, p.opts.to, p.citeproc), (panoxide_core::WrapOption::None, None, false));
         assert_eq!(p.files["b"], b"hi");
-        assert_eq!(["Y", "YWI", "=YWJj=YWJj", "YWI=YWJj", "Y-_W"].map(decode_base64), [&b""[..], b"ab", b"abcabc", b"ab", b"a"]);
+        assert_eq!(
+            ["Y", "YWI", "=YWJj=YWJj", "YWI=YWJj", "Y-_W"].map(decode_base64),
+            [&b""[..], b"ab", b"abcabc", b"ab", b"a"]
+        );
     }
 
     #[test]
     fn errors_name_the_field() {
         let e = |s| read(s).err().unwrap();
         assert_eq!(e("{}"), "Error in $: key \"text\" not found");
-        assert_eq!(e(r#"{"tab-stop":"x"}"#), "Error in $['tab-stop']: parsing Int failed, expected Number, but encountered String");
+        assert_eq!(
+            e(r#"{"tab-stop":"x"}"#),
+            "Error in $['tab-stop']: parsing Int failed, expected Number, but encountered String"
+        );
         assert_eq!(e(r#"{"wrap":"x"}"#), "Error in $.wrap: Unknown wrap method \"x\"");
     }
 }

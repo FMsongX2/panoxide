@@ -11,11 +11,7 @@ impl Writer<'_> {
     pub(super) fn table(&mut self, t: &Table) -> Result<Doc> {
         let table = SimpleTable::new(t);
         let caption = blocks_to_inlines(&t.caption.1, &[Inline::LineBreak]);
-        let caption = if caption.is_empty() {
-            Doc::Empty
-        } else {
-            literal("#+caption: ") + self.inlines(&caption)?
-        };
+        let caption = if caption.is_empty() { Doc::Empty } else { literal("#+caption: ") + self.inlines(&caption)? };
         let header = self.row(&table.header)?;
         let mut rows = Vec::with_capacity(table.rows.len());
         for r in &table.rows {

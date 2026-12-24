@@ -6,7 +6,6 @@
 use crate::attributes::{add_to_attr, add_to_blocks};
 use crate::blocks::Blocks;
 use crate::chars::normalize_label;
-use panoxide_core::chars::is_space;
 use crate::chunk::{show_range, MAX_DEPTH};
 use crate::ident::identifier;
 use crate::inlines::{parse_inlines, Context};
@@ -15,6 +14,7 @@ use crate::node::{Kind, Marker, Node, Table};
 use crate::tokens::{untokenize, Pos, Tok};
 use panoxide_core::ast::*;
 use panoxide_core::builder;
+use panoxide_core::chars::is_space;
 use panoxide_core::walk::Visitor;
 use panoxide_core::{Error, Result};
 use std::cell::Cell;
@@ -208,9 +208,7 @@ fn block(ctx: Context, node: &Node, out: &mut Vec<Block>) {
             }
             match marker {
                 Marker::Bullet(_) => Block::BulletList(items),
-                Marker::Ordered(n, style, delim) => {
-                    Block::OrderedList(ListAttributes(*n, *style, *delim), items)
-                }
+                Marker::Ordered(n, style, delim) => Block::OrderedList(ListAttributes(*n, *style, *delim), items),
             }
         }
         Kind::DefinitionList => Block::DefinitionList(
@@ -245,7 +243,9 @@ fn add_checkbox(item: &mut Vec<Block>, checked: bool) {
     let checkbox = Inline::Str(if checked { "☒" } else { "☐" }.into());
     let first = match item.first_mut() {
         // With source positions the first block is wrapped.
-        Some(Block::Div(attr, blocks)) if attr.2.iter().find(|(k, _)| k == "wrapper").is_some_and(|(_, v)| v == "1") => {
+        Some(Block::Div(attr, blocks))
+            if attr.2.iter().find(|(k, _)| k == "wrapper").is_some_and(|(_, v)| v == "1") =>
+        {
             blocks.first_mut()
         }
         first => first,

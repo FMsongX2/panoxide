@@ -6,10 +6,7 @@ use crate::xml::Element;
 
 /// `<m:oMath>` element for a formula.
 pub fn write(display: bool, exps: &[Exp]) -> Element {
-    let w = Writer {
-        display,
-        style: None,
-    };
+    let w = Writer { display, style: None };
     match exps {
         [Exp::Group(l)] if l.is_empty() => el("oMath"),
         [Exp::Group(l)] => el("oMath").children(w.list(l)),
@@ -53,10 +50,7 @@ fn style_properties(style: Style) -> (Option<&'static str>, &'static str) {
 
 fn properties(style: Style) -> Vec<Element> {
     let (scr, sty) = style_properties(style);
-    scr.map(|s| val("scr", s))
-        .into_iter()
-        .chain([val("sty", sty)])
-        .collect()
+    scr.map(|s| val("scr", s)).into_iter().chain([val("sty", sty)]).collect()
 }
 
 fn run(props: Vec<Element>, text: &str) -> Element {
@@ -93,11 +87,7 @@ impl Writer {
     fn item(&self, l: &[Exp], pair_scaled: bool, out: &mut Vec<Element>) -> usize {
         if let Some(nary) = self.nary(&l[0], false) {
             let mut body = Vec::new();
-            let used = if l.len() > 1 {
-                self.item(&l[1..], pair_scaled, &mut body)
-            } else {
-                0
-            };
+            let used = if l.len() > 1 { self.item(&l[1..], pair_scaled, &mut body) } else { 0 };
             out.push(nary.child(self.filled("e", body)));
             return used + 1;
         }
@@ -136,15 +126,7 @@ impl Writer {
         if let [op, operand] = l {
             let both = matches!(
                 op,
-                Exp::Scripts {
-                    sub: Some(_),
-                    sup: Some(_),
-                    ..
-                } | Exp::Limits {
-                    under: Some(_),
-                    over: Some(_),
-                    ..
-                }
+                Exp::Scripts { sub: Some(_), sup: Some(_), .. } | Exp::Limits { under: Some(_), over: Some(_), .. }
             );
             if let (true, Some(nary)) = (both, self.nary(op, true)) {
                 let body = self.list(std::slice::from_ref(operand));
@@ -180,12 +162,7 @@ impl Writer {
     fn nary(&self, e: &Exp, any_operator: bool) -> Option<Element> {
         let (base, sub, sup, under) = match e {
             Exp::Scripts { base, sub, sup } => (base, sub, sup, false),
-            Exp::Limits {
-                movable,
-                base,
-                under,
-                over,
-            } => (base, under, over, self.display || !movable),
+            Exp::Limits { movable, base, under, over } => (base, under, over, self.display || !movable),
             _ => return None,
         };
         let Exp::Sym(Class::Op, s) = &**base else {
@@ -210,12 +187,7 @@ impl Writer {
             .child(val("limLoc", if under { "undOvr" } else { "subSup" }))
             .child(val("subHide", hide(sub)))
             .child(val("supHide", hide(sup)));
-        Some(
-            el("nary")
-                .child(pr)
-                .child(self.opt("sub", sub.as_deref()))
-                .child(self.opt("sup", sup.as_deref())),
-        )
+        Some(el("nary").child(pr).child(self.opt("sub", sub.as_deref())).child(self.opt("sup", sup.as_deref())))
     }
 
     fn symbol(&self, class: Class, s: &str) -> Element {
@@ -227,18 +199,13 @@ impl Writer {
             return r;
         }
         // Word does not know the operator; it must be told.
-        el("box")
-            .child(el("boxPr").child(val("opEmu", "on")))
-            .child(el("e").child(r))
+        el("box").child(el("boxPr").child(val("opEmu", "on"))).child(el("e").child(r))
     }
 
     fn scripts(&self, base: &Exp, sub: Option<&Exp>, sup: Option<&Exp>) -> Element {
         let e = self.arg("e", base);
         match (sub, sup) {
-            (Some(a), Some(b)) => el("sSubSup")
-                .child(e)
-                .child(self.arg("sub", a))
-                .child(self.arg("sup", b)),
+            (Some(a), Some(b)) => el("sSubSup").child(e).child(self.arg("sub", a)).child(self.arg("sup", b)),
             (Some(a), None) => el("sSub").child(e).child(self.arg("sub", a)),
             (None, Some(b)) => el("sSup").child(e).child(self.arg("sup", b)),
             (None, None) => e,
@@ -248,16 +215,8 @@ impl Writer {
     fn over(&self, base: Element, mark: &Exp) -> Element {
         if let Exp::Sym(class, s) = mark {
             match (class, s.as_str()) {
-                (Class::Accent, _) => {
-                    return el("acc")
-                        .child(el("accPr").child(val("chr", s.as_str())))
-                        .child(base)
-                }
-                (Class::Over, "¯") => {
-                    return el("bar")
-                        .child(el("barPr").child(val("pos", "top")))
-                        .child(base)
-                }
+                (Class::Accent, _) => return el("acc").child(el("accPr").child(val("chr", s.as_str()))).child(base),
+                (Class::Over, "¯") => return el("bar").child(el("barPr").child(val("pos", "top"))).child(base),
                 (_, "⎴" | "⏜" | "⏞") => return group_char(s, "top", "bot", base),
                 (_, "⎵" | "⏝" | "⏟") => return group_char(s, "bot", "top", base),
                 _ => {}
@@ -269,9 +228,7 @@ impl Writer {
     fn under(&self, base: Element, mark: &Exp) -> Element {
         if let Exp::Sym(Class::Under, s) = mark {
             if s == "_" {
-                return el("bar")
-                    .child(el("barPr").child(val("pos", "bot")))
-                    .child(base);
+                return el("bar").child(el("barPr").child(val("pos", "bot"))).child(base);
             }
         }
         el("limLow").child(base).child(self.arg("lim", mark))
@@ -283,9 +240,7 @@ impl Writer {
             Exp::Ident(s) => {
                 let style = match self.style {
                     None if is_greek_capital(s) => Some(Style::Normal),
-                    Some(Style::Bold | Style::BoldRoman) if !is_greek_capital(s) => {
-                        Some(Style::BoldItalic)
-                    }
+                    Some(Style::Bold | Style::BoldRoman) if !is_greek_capital(s) => Some(Style::BoldItalic),
                     st => st,
                 };
                 let s = if s.is_empty() { "\u{200b}" } else { s };
@@ -300,19 +255,9 @@ impl Writer {
             }
             Exp::Sym(c, s) => self.symbol(*c, s),
             Exp::Space(w) => self.plain(crate::space::omml(*w)),
-            Exp::Text(style, s) => run(
-                if *style == Style::Normal {
-                    vec![el("nor")]
-                } else {
-                    properties(*style)
-                },
-                s,
-            ),
+            Exp::Text(style, s) => run(if *style == Style::Normal { vec![el("nor")] } else { properties(*style) }, s),
             Exp::Styled(style, l) => {
-                let w = Writer {
-                    style: Some(*style),
-                    ..*self
-                };
+                let w = Writer { style: Some(*style), ..*self };
                 out.extend(w.list(l));
                 return;
             }
@@ -330,26 +275,17 @@ impl Writer {
                     FracKind::Text => "lin",
                     FracKind::NoBar => "noBar",
                 };
-                el("f")
-                    .child(el("fPr").child(val("type", t)))
-                    .child(self.arg("num", a))
-                    .child(self.arg("den", b))
+                el("f").child(el("fPr").child(val("type", t))).child(self.arg("num", a)).child(self.arg("den", b))
             }
-            Exp::Sqrt(a) => el("rad")
-                .child(el("radPr").child(val("degHide", "on")))
-                .child(el("deg"))
-                .child(self.arg("e", a)),
+            Exp::Sqrt(a) => {
+                el("rad").child(el("radPr").child(val("degHide", "on"))).child(el("deg")).child(self.arg("e", a))
+            }
             Exp::Root(i, a) => el("rad").child(self.arg("deg", i)).child(self.arg("e", a)),
             Exp::Scripts { base, sub, sup } => self.scripts(base, sub.as_deref(), sup.as_deref()),
-            Exp::Limits {
-                movable: true,
-                base,
-                under,
-                over,
-            } if !limits => self.scripts(base, under.as_deref(), over.as_deref()),
-            Exp::Limits {
-                base, under, over, ..
-            } => {
+            Exp::Limits { movable: true, base, under, over } if !limits => {
+                self.scripts(base, under.as_deref(), over.as_deref())
+            }
+            Exp::Limits { base, under, over, .. } => {
                 let mut inner = self.arg("e", base);
                 if let (Some(m), Some(u)) = (over, under) {
                     inner = el("e").child(self.over(inner, m));
@@ -363,13 +299,11 @@ impl Writer {
                     return;
                 }
             }
-            Exp::Phantom(a) => el("phant")
-                .child(el("phantPr").child(val("show", "off")))
-                .child(self.arg("e", a)),
+            Exp::Phantom(a) => el("phant").child(el("phantPr").child(val("show", "off"))).child(self.arg("e", a)),
             Exp::Boxed(a) => el("borderBox").child(self.arg("e", a)),
             Exp::Cancel(k, a) => {
-                let mut pr = el("borderBoxPr")
-                    .children(["hideTop", "hideBot", "hideLeft", "hideRight"].map(|n| val(n, "1")));
+                let mut pr =
+                    el("borderBoxPr").children(["hideTop", "hideBot", "hideLeft", "hideRight"].map(|n| val(n, "1")));
                 if *k != Strike::Back {
                     pr = pr.child(val("strikeBLTR", "1"));
                 }
@@ -429,10 +363,7 @@ impl Writer {
             }));
         }
         let columns = rows.iter().map(Vec::len).max().unwrap_or(0);
-        let padded = aligns
-            .iter()
-            .copied()
-            .chain(std::iter::repeat(Align::Center));
+        let padded = aligns.iter().copied().chain(std::iter::repeat(Align::Center));
         let columns = el("mcs").children(padded.take(columns).map(|a| {
             let jc = match a {
                 Align::Left => "left",
@@ -441,14 +372,10 @@ impl Writer {
             };
             el("mc").child(el("mcPr").child(val("count", "1")).child(val("mcJc", jc)))
         }));
-        let pr = el("mPr")
-            .child(val("baseJc", "center"))
-            .child(val("plcHide", "on"))
-            .child(columns);
-        el("m").child(pr).children(
-            rows.iter()
-                .map(|r| el("mr").children(r.iter().map(|cell| el("e").children(self.list(cell))))),
-        )
+        let pr = el("mPr").child(val("baseJc", "center")).child(val("plcHide", "on")).child(columns);
+        el("m")
+            .child(pr)
+            .children(rows.iter().map(|r| el("mr").children(r.iter().map(|cell| el("e").children(self.list(cell))))))
     }
 }
 
@@ -473,20 +400,11 @@ fn closing(l: &[Exp]) -> Option<usize> {
 }
 
 fn delimiters(open: &str, sep: &str, close: &str) -> Element {
-    el("dPr")
-        .child(val("begChr", open))
-        .child(val("sepChr", sep))
-        .child(val("endChr", close))
-        .child(el("grow"))
+    el("dPr").child(val("begChr", open)).child(val("sepChr", sep)).child(val("endChr", close)).child(el("grow"))
 }
 
 fn group_char(c: &str, pos: &str, jc: &str, base: Element) -> Element {
     el("groupChr")
-        .child(
-            el("groupChrPr")
-                .child(val("chr", c))
-                .child(val("pos", pos))
-                .child(val("vertJc", jc)),
-        )
+        .child(el("groupChrPr").child(val("chr", c)).child(val("pos", pos)).child(val("vertJc", jc)))
         .child(base)
 }

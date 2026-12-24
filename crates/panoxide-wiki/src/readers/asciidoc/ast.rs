@@ -221,10 +221,19 @@ impl InlineType {
     pub fn children(&self) -> Option<&Vec<Inline>> {
         use InlineType::*;
         match self {
-            Bold(v) | Italic(v) | Monospace(v) | Superscript(v) | Subscript(v) | Highlight(v) | DoubleQuoted(v)
-            | SingleQuoted(v) | Link(_, v) | Footnote(_, v) | Anchor(_, v) | CrossReference(_, Some(v)) | Span(v) => {
-                Some(v)
-            }
+            Bold(v)
+            | Italic(v)
+            | Monospace(v)
+            | Superscript(v)
+            | Subscript(v)
+            | Highlight(v)
+            | DoubleQuoted(v)
+            | SingleQuoted(v)
+            | Link(_, v)
+            | Footnote(_, v)
+            | Anchor(_, v)
+            | CrossReference(_, Some(v))
+            | Span(v) => Some(v),
             _ => None,
         }
     }
@@ -232,10 +241,19 @@ impl InlineType {
     fn children_mut(&mut self) -> Option<&mut Vec<Inline>> {
         use InlineType::*;
         match self {
-            Bold(v) | Italic(v) | Monospace(v) | Superscript(v) | Subscript(v) | Highlight(v) | DoubleQuoted(v)
-            | SingleQuoted(v) | Link(_, v) | Footnote(_, v) | Anchor(_, v) | CrossReference(_, Some(v)) | Span(v) => {
-                Some(v)
-            }
+            Bold(v)
+            | Italic(v)
+            | Monospace(v)
+            | Superscript(v)
+            | Subscript(v)
+            | Highlight(v)
+            | DoubleQuoted(v)
+            | SingleQuoted(v)
+            | Link(_, v)
+            | Footnote(_, v)
+            | Anchor(_, v)
+            | CrossReference(_, Some(v))
+            | Span(v) => Some(v),
             _ => None,
         }
     }

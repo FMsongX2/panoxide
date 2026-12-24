@@ -171,11 +171,7 @@ type Entries<O> = Vec<(Str, Out<O>)>;
 impl<O: CiteprocOutput> Eval<'_, O> {
     /// The order of the phases matters: sort keys may depend on citation numbers, which depend
     /// on the order of the bibliography, which is rendered after disambiguation.
-    fn citations_and_bibliography(
-        &mut self,
-        ids: &[Str],
-        citations: &[Citation<O>],
-    ) -> (Vec<Out<O>>, Entries<O>) {
+    fn citations_and_bibliography(&mut self, ids: &[Str], citations: &[Citation<O>]) -> (Vec<Out<O>>, Entries<O>) {
         let style = self.style;
         let mut first_cited: HashMap<&Str, usize> = HashMap::new();
         for (n, item) in citations.iter().flat_map(|c| &c.items).enumerate() {
@@ -235,8 +231,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
         self.ctx.name_format = Rc::new(layout.name_format.or(&self.ctx.name_format));
         // An author-only item followed by a suppress-author item must not count
         // against a later "ibid".
-        let first_pos =
-            i64::from(citation.items.first().is_none_or(|i| i.type_ != CitationItemType::AuthorOnly));
+        let first_pos = i64::from(citation.items.first().is_none_or(|i| i.type_ != CitationItemType::AuthorOnly));
         if citation.reset_position {
             self.positions = PositionState::default();
         }
@@ -374,8 +369,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
         }
         if self.style.options.is_note_style && !self.positions.last_cited.contains_key(&item.id) {
             if let Some(e) = self.refs.get_mut(&item.id) {
-                Rc::make_mut(&mut e.reference)
-                    .insert("first-reference-note-number", Val::Num(note.unwrap_or(group)));
+                Rc::make_mut(&mut e.reference).insert("first-reference-note-number", Val::Num(note.unwrap_or(group)));
             }
         }
         if item.type_ != CitationItemType::AuthorOnly {
@@ -388,14 +382,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
                 }
                 _ => false,
             };
-            let last = LastCited {
-                group,
-                note,
-                pos,
-                alone,
-                label: item.label.clone(),
-                locator: item.locator.clone(),
-            };
+            let last = LastCited { group, note, pos, alone, label: item.label.clone(), locator: item.locator.clone() };
             self.positions.last_cited.insert(item.id.clone(), last);
         }
     }
@@ -411,8 +398,8 @@ impl<O: CiteprocOutput> Eval<'_, O> {
             out.push(Position::NearNote);
         }
         let near = note.zip(prev.note).is_none_or(|(a, b)| a - b <= 1);
-        let ibid = (group == prev.group && pos == prev.pos + 1)
-            || (group == prev.group + 1 && near && pos == 1 && alone);
+        let ibid =
+            (group == prev.group && pos == prev.pos + 1) || (group == prev.group + 1 && near && pos == 1 && alone);
         if ibid {
             match (&prev.locator, &item.locator) {
                 (None, None) => out.push(Position::Ibid),
@@ -525,9 +512,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
                 !t.is_empty() && ts.contains(t)
             }
             Condition::IsUncertainDate(v) => matches!(self.lookup(v.key()), Some(Val::Date(d)) if d.circa),
-            Condition::IsNumeric(v) if v.is("locator") => {
-                self.ctx.locator.as_deref().is_some_and(text::is_numeric)
-            }
+            Condition::IsNumeric(v) if v.is("locator") => self.ctx.locator.as_deref().is_some_and(text::is_numeric),
             Condition::IsNumeric(v) => match self.lookup(v.key()) {
                 Some(Val::Num(_)) => true,
                 Some(Val::Text(t)) => text::is_numeric(&t),
@@ -655,9 +640,8 @@ fn show_year_suffix(mut n: i64) -> String {
 
 /// Short label made of names and year, e.g. `Doe99`.
 fn citation_label<O>(r: &Reference<O>) -> String {
-    let names = r
-        .get("author")
-        .or_else(|| r.vars.iter().find(|(k, _)| variable_type(k) == VariableType::Name).map(|(_, v)| v));
+    let names =
+        r.get("author").or_else(|| r.vars.iter().find(|(k, _)| variable_type(k) == VariableType::Name).map(|(_, v)| v));
     let mut out = match names {
         Some(Val::Names(ns)) => {
             let n = match ns.len() {
@@ -768,8 +752,7 @@ fn split_author_only<O: CiteprocOutput>(is_note: bool, x: Out<O>) -> Out<O> {
             let rest = (!xs.is_empty()).then(|| Out::formatted(f, xs));
             wrap(author, rest, false)
         }
-        Out::Formatted(f, mut ys)
-            if matches!(ys.first(), Some(Out::Formatted(_, xs)) if xs.first().is_some_and(is_author_only)) =>
+        Out::Formatted(f, mut ys) if matches!(ys.first(), Some(Out::Formatted(_, xs)) if xs.first().is_some_and(is_author_only)) =>
         {
             let Out::Formatted(f2, mut xs) = ys.remove(0) else { unreachable!("checked by the guard") };
             let author = xs.remove(0);

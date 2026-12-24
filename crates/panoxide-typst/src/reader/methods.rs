@@ -15,14 +15,58 @@ use std::rc::Rc;
 const DICT: &[&str] = &["len", "at", "insert", "keys", "values", "pairs", "remove", "map", "filter"];
 const COLOR: &[&str] = &["darken", "lighten", "negate"];
 const STRING: &[&str] = &[
-    "len", "rev", "first", "last", "at", "slice", "clusters", "codepoints", "contains", "starts-with", "ends-with",
-    "find", "position", "match", "matches", "replace", "trim", "split",
+    "len",
+    "rev",
+    "first",
+    "last",
+    "at",
+    "slice",
+    "clusters",
+    "codepoints",
+    "contains",
+    "starts-with",
+    "ends-with",
+    "find",
+    "position",
+    "match",
+    "matches",
+    "replace",
+    "trim",
+    "split",
 ];
 const COUNTER: &[&str] = &["display", "step", "update"];
 const ARRAY: &[&str] = &[
-    "len", "first", "last", "at", "push", "pop", "slice", "split", "intersperse", "dedup", "insert", "remove",
-    "contains", "find", "position", "filter", "map", "flatten", "enumerate", "fold", "reduce", "any", "all", "rev",
-    "join", "sorted", "zip", "to-dict", "windows", "sum", "product",
+    "len",
+    "first",
+    "last",
+    "at",
+    "push",
+    "pop",
+    "slice",
+    "split",
+    "intersperse",
+    "dedup",
+    "insert",
+    "remove",
+    "contains",
+    "find",
+    "position",
+    "filter",
+    "map",
+    "flatten",
+    "enumerate",
+    "fold",
+    "reduce",
+    "any",
+    "all",
+    "rev",
+    "join",
+    "sorted",
+    "zip",
+    "to-dict",
+    "windows",
+    "sum",
+    "product",
 ];
 const SELECTOR: &[&str] = &["or", "and", "before", "after"];
 const ARGS: &[&str] = &["pos", "at", "named", "map", "filter"];
@@ -590,9 +634,7 @@ fn array(env: &mut Env, a: &Rc<Vec<Val>>, name: &str, e: &Rc<Expr>, args: &Args)
                 .flatten()
                 .collect(),
         ),
-        "enumerate" => {
-            Val::array(a.iter().enumerate().map(|(i, x)| Val::array(vec![int(i), x.clone()])).collect())
-        }
+        "enumerate" => Val::array(a.iter().enumerate().map(|(i, x)| Val::array(vec![int(i), x.clone()])).collect()),
         "fold" => {
             let f = args.nth(2).to_func()?;
             a.iter().try_fold(args.nth(1), |acc, x| apply(env, &f, vec![acc, x.clone()]))?

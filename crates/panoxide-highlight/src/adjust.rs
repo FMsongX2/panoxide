@@ -18,7 +18,8 @@ pub fn adjust(short: &str, highlighting: &mut Element) {
         // A lone quote does not start a character literal.
         "haskell" | "hamlet" | "purescript" | "literatehaskell" => {
             highlighting.each_rule(&mut |r| {
-                if r.name == "DetectChar" && r.attrs.get("char") == Some("'") && r.attrs.get("context") == Some("char") {
+                if r.name == "DetectChar" && r.attrs.get("char") == Some("'") && r.attrs.get("context") == Some("char")
+                {
                     r.name = "RegExpr".into();
                     r.attrs.set("String", HASKELL_CHAR);
                     r.attrs.set("context", "#stay");

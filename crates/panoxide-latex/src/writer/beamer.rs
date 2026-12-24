@@ -11,8 +11,21 @@ use panoxide_writer::{make_sections, SectionOptions};
 
 /// Classes and attributes of headings that become options of the frame.
 const FRAME_OPTIONS: &[&str] = &[
-    "allowdisplaybreaks", "allowframebreaks", "b", "c", "containsverbatim", "environment", "fragile", "label",
-    "noframenumbering", "plain", "s", "shrink", "squeeze", "standout", "t",
+    "allowdisplaybreaks",
+    "allowframebreaks",
+    "b",
+    "c",
+    "containsverbatim",
+    "environment",
+    "fragile",
+    "label",
+    "noframenumbering",
+    "plain",
+    "s",
+    "shrink",
+    "squeeze",
+    "standout",
+    "t",
 ];
 
 impl Writer<'_> {
@@ -38,7 +51,10 @@ impl Writer<'_> {
             if let Some((Block::Header(level, header_attr, title), contents)) = bs.split_first() {
                 let incremental =
                     if *level < self.slide_level { self.incremental_in(classes) } else { self.incremental };
-                return Some(with!(self.incremental = incremental, self.section(attr, *level, header_attr, title, contents)));
+                return Some(with!(
+                    self.incremental = incremental,
+                    self.section(attr, *level, header_attr, title, contents)
+                ));
             }
         }
         if has("notes") {
@@ -117,7 +133,9 @@ impl Writer<'_> {
 
     fn frame(&mut self, Attr(id, classes, kvs): &Attr, title: Option<&[Inline]>, contents: &[Block]) -> Doc {
         let mut options: Vec<String> = Vec::new();
-        let has_code = any_block(contents, &mut |n| matches!(n, Node::Block(Block::CodeBlock(..)) | Node::Inline(Inline::Code(..))));
+        let has_code = any_block(contents, &mut |n| {
+            matches!(n, Node::Block(Block::CodeBlock(..)) | Node::Inline(Inline::Code(..)))
+        });
         if has_code && !classes.iter().chain(kvs.iter().map(|(k, _)| k)).any(|c| c == "fragile") {
             options.push("fragile".into());
         }
@@ -133,7 +151,11 @@ impl Writer<'_> {
         let title = title.map_or(Doc::Empty, |t| braces(self.inlines(t)));
         let contents = self.blocks(contents);
         let contents = columns(classes, kvs, self.localized(kvs, contents));
-        let anchor = if id.is_empty() { Doc::Empty } else { literal(&format!("\\protect\\phantomsection\\label{{{}}}", label(id))) };
+        let anchor = if id.is_empty() {
+            Doc::Empty
+        } else {
+            literal(&format!("\\protect\\phantomsection\\label{{{}}}", label(id)))
+        };
         vcat([literal(&format!("\\begin{{frame}}{options}")) + title, anchor, contents, literal("\\end{frame}")])
     }
 }
@@ -163,11 +185,8 @@ fn columns(classes: &[String], kvs: &[(String, String)], mut contents: Doc) -> D
         if has("onlytextwidth") {
             options.push("onlytextwidth".into());
         }
-        contents = vcat([
-            literal(&format!("\\begin{{columns}}[{}]", options.join(","))),
-            contents,
-            literal("\\end{columns}"),
-        ]);
+        contents =
+            vcat([literal(&format!("\\begin{{columns}}[{}]", options.join(","))), contents, literal("\\end{columns}")]);
     }
     contents
 }

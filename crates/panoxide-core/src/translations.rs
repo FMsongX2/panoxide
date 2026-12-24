@@ -54,8 +54,27 @@ fn row(lang: &str) -> Option<&'static [Option<&'static str>; TERMS]> {
 pub fn yaml(tag: &str) -> Option<String> {
     use Term::*;
     const ALL: [Term; TERMS] = [
-        Abstract, Bibliography, Cc, Chapter, Contents, Encl, Figure, Glossary, Index, Listing, ListOfFigures,
-        ListOfTables, Page, Part, Preface, Proof, References, See, SeeAlso, Table, To,
+        Abstract,
+        Bibliography,
+        Cc,
+        Chapter,
+        Contents,
+        Encl,
+        Figure,
+        Glossary,
+        Index,
+        Listing,
+        ListOfFigures,
+        ListOfTables,
+        Page,
+        Part,
+        Preface,
+        Proof,
+        References,
+        See,
+        SeeAlso,
+        Table,
+        To,
     ];
     let i = TRANSLATIONS.binary_search_by_key(&tag, |r| r.0).ok()?;
     let terms = ALL.iter().zip(&TRANSLATIONS[i].1);

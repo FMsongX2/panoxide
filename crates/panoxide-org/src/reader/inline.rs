@@ -151,13 +151,7 @@ impl Reader<'_> {
 
     /// Parses `text[from..stop]`. Some elements may extend up to `end`; the
     /// position that was reached is returned.
-    pub(super) fn inlines_in(
-        &mut self,
-        text: &str,
-        from: usize,
-        stop: usize,
-        end: usize,
-    ) -> (Vec<Inline>, usize) {
+    pub(super) fn inlines_in(&mut self, text: &str, from: usize, stop: usize, end: usize) -> (Vec<Inline>, usize) {
         let mut c = Cursor::new(&text[..end], from, stop);
         let mut out = self.sequence(&mut c, End::Text).unwrap_or_default();
         trim_inlines(&mut out);
@@ -197,9 +191,7 @@ impl Reader<'_> {
         while c.at < c.stop {
             let ch = c.rest().chars().next()?;
             if self.closes(c, ch, end) {
-                if out.is_empty()
-                    && matches!(end, End::Emphasis(_) | End::Bracket | End::SingleQuote)
-                {
+                if out.is_empty() && matches!(end, End::Emphasis(_) | End::Bracket | End::SingleQuote) {
                     return None;
                 }
                 c.at += 1;
@@ -217,14 +209,11 @@ impl Reader<'_> {
     }
 
     fn closes(&self, c: &Cursor, ch: char, end: End) -> bool {
-        let next = c.text[c.at + ch.len_utf8()..c.stop.max(c.at + ch.len_utf8())]
-            .chars()
-            .next();
+        let next = c.text[c.at + ch.len_utf8()..c.stop.max(c.at + ch.len_utf8())].chars().next();
         match end {
             End::Text => false,
             End::Emphasis(m) => {
-                let outer =
-                    |n: char| n.is_ascii() && c.markers[..c.markers.len() - 1].contains(&(n as u8));
+                let outer = |n: char| n.is_ascii() && c.markers[..c.markers.len() - 1].contains(&(n as u8));
                 ch == m as char
                     && !c.after_space()
                     && c.quote_end != Some(c.at)
@@ -243,10 +232,7 @@ impl Reader<'_> {
             let n = rest.find(|c| !space(c)).unwrap_or(rest.len()).min(c.stop - c.at);
             // A line break ends the whitespace; blank lines are never crossed here.
             let n = rest[..n].find('\n').map_or(n, |nl| {
-                nl + 1
-                    + rest[nl + 1..]
-                        .find(|c| !matches!(c, ' ' | '\t'))
-                        .unwrap_or(rest.len() - nl - 1)
+                nl + 1 + rest[nl + 1..].find(|c| !matches!(c, ' ' | '\t')).unwrap_or(rest.len() - nl - 1)
             });
             let broken = rest[..n].contains('\n');
             push_inline(
@@ -270,9 +256,7 @@ impl Reader<'_> {
             return;
         }
         if in_word(ch) {
-            let mut n = rest
-                .find(|c| !in_word(c) || c == ZERO_WIDTH_SPACE)
-                .unwrap_or(rest.len());
+            let mut n = rest.find(|c| !in_word(c) || c == ZERO_WIDTH_SPACE).unwrap_or(rest.len());
             let split = rest[n..].starts_with(ZERO_WIDTH_SPACE);
             if split {
                 n += ZERO_WIDTH_SPACE.len_utf8();
@@ -296,14 +280,9 @@ impl Reader<'_> {
     fn punctuation(&mut self, c: &mut Cursor, ch: char, out: &mut Vec<Inline>) -> bool {
         let rest = c.rest();
         if self.settings.special_strings {
-            let found = [
-                ("---", "\u{2014}"),
-                ("--", "\u{2013}"),
-                ("...", "\u{2026}"),
-                ("\\-", "\u{ad}"),
-            ]
-            .into_iter()
-            .find(|(s, _)| rest.starts_with(s));
+            let found = [("---", "\u{2014}"), ("--", "\u{2013}"), ("...", "\u{2026}"), ("\\-", "\u{ad}")]
+                .into_iter()
+                .find(|(s, _)| rest.starts_with(s));
             if let Some((s, replacement)) = found {
                 c.at += s.len();
                 if s.ends_with('-') {
@@ -352,14 +331,7 @@ impl Reader<'_> {
         c.depth += 1;
         self.inline.pre = Pre::At(c.address(c.at));
         self.inline.single_quoted |= single;
-        let content = self.sequence(
-            c,
-            if single {
-                End::SingleQuote
-            } else {
-                End::DoubleQuote
-            },
-        );
+        let content = self.sequence(c, if single { End::SingleQuote } else { End::DoubleQuote });
         if single {
             self.inline.single_quoted = false;
         }
@@ -375,11 +347,7 @@ impl Reader<'_> {
         if !single {
             c.quote_end = Some(c.at);
         }
-        let kind = if single {
-            QuoteType::SingleQuote
-        } else {
-            QuoteType::DoubleQuote
-        };
+        let kind = if single { QuoteType::SingleQuote } else { QuoteType::DoubleQuote };
         push_inline(out, Inline::Quoted(kind, content));
         true
     }
@@ -410,11 +378,7 @@ impl Reader<'_> {
             '<' => self.angle(rest),
             '@' if rest.starts_with("@@") => {
                 let (format, text) = rest[2..].split_once(':')?;
-                if format.is_empty()
-                    || !format
-                        .chars()
-                        .all(|c| is_alnum(c) || matches!(c, '-' | '_'))
-                {
+                if format.is_empty() || !format.chars().all(|c| is_alnum(c) || matches!(c, '-' | '_')) {
                     return None;
                 }
                 let Some(n) = text.find("@@") else {
@@ -439,14 +403,7 @@ impl Reader<'_> {
                 }
                 let (n, shown) = uri::scan_uri(rest)?;
                 let target = Target(uri::escape_uri(&shown).into_owned(), String::new());
-                Some((
-                    n,
-                    vec![Inline::Link(
-                        Attr::empty(),
-                        vec![Inline::Str(shown.into_owned())],
-                        target,
-                    )],
-                ))
+                Some((n, vec![Inline::Link(Attr::empty(), vec![Inline::Str(shown.into_owned())], target)]))
             }
             _ => None,
         }
@@ -463,10 +420,7 @@ impl Reader<'_> {
                 return Some((end + indent, vec![Inline::LineBreak]));
             }
         }
-        for (open, close, kind) in [
-            ("\\(", "\\)", MathType::InlineMath),
-            ("\\[", "\\]", MathType::DisplayMath),
-        ] {
+        for (open, close, kind) in [("\\(", "\\)", MathType::InlineMath), ("\\[", "\\]", MathType::DisplayMath)] {
             if let Some(n) = rest.strip_prefix(open).and_then(|r| r.find(close)) {
                 return Some((n + 4, vec![Inline::Math(kind, rest[2..2 + n].into())]));
             }
@@ -507,21 +461,10 @@ impl Reader<'_> {
                 return None;
             };
             let text = c.text[start + 1..start + n - 1].replace('\n', " ");
-            let class = if marker == b'=' {
-                vec!["verbatim".to_string()]
-            } else {
-                vec![]
-            };
-            return Some((
-                n,
-                vec![Inline::Code(Attr(String::new(), class, vec![]), text)],
-            ));
+            let class = if marker == b'=' { vec!["verbatim".to_string()] } else { vec![] };
+            return Some((n, vec![Inline::Code(Attr(String::new(), class, vec![]), text)]));
         }
-        let newlines = if nested {
-            c.newlines
-        } else {
-            EMPHASIS_NEWLINES
-        };
+        let newlines = if nested { c.newlines } else { EMPHASIS_NEWLINES };
         if c.failed.contains(&(start, newlines)) {
             return None;
         }
@@ -589,11 +532,7 @@ impl Reader<'_> {
                 (sign + len, vec![Inline::Str(after[..sign + len].into())])
             }
         };
-        let inline = if rest.starts_with('^') {
-            Inline::Superscript(content)
-        } else {
-            Inline::Subscript(content)
-        };
+        let inline = if rest.starts_with('^') { Inline::Superscript(content) } else { Inline::Subscript(content) };
         Some((n + 1, inline))
     }
 
@@ -665,9 +604,7 @@ impl Reader<'_> {
 
     /// Replaces the abbreviation that a link target starts with.
     fn expanded<'l>(&self, target: &'l str) -> Cow<'l, str> {
-        let found = target
-            .split_once(':')
-            .and_then(|(name, rest)| Some((self.link_abbreviations.get(name)?, rest)));
+        let found = target.split_once(':').and_then(|(name, rest)| Some((self.link_abbreviations.get(name)?, rest)));
         match found {
             Some((url, rest)) if url.contains("%s") => url.replace("%s", rest).into(),
             Some((url, rest)) => format!("{url}{rest}").into(),
@@ -677,14 +614,9 @@ impl Reader<'_> {
 
     /// The image that a link without description to `target` shows.
     pub(super) fn image_url(&self, target: &str) -> Option<String> {
-        const EXTENSIONS: &[&str] = &[
-            ".jpeg", ".jpg", ".png", ".gif", ".svg", ".webp", ".pdf", ".avif",
-        ];
+        const EXTENSIONS: &[&str] = &[".jpeg", ".jpg", ".png", ".gif", ".svg", ".webp", ".pdf", ".avif"];
         let url = self.link_url(target)?;
-        EXTENSIONS
-            .iter()
-            .any(|e| url.to_ascii_lowercase().ends_with(e))
-            .then_some(url)
+        EXTENSIONS.iter().any(|e| url.to_ascii_lowercase().ends_with(e)).then_some(url)
     }
 
     fn link_to(&self, target: &str, content: Vec<Inline>) -> Inline {
@@ -692,11 +624,7 @@ impl Reader<'_> {
             Some(url) => Inline::Link(Attr::empty(), content, Target(url, String::new())),
             // Replaced by a link if there turns out to be such a target.
             None => Inline::Span(
-                Attr(
-                    String::new(),
-                    vec!["spurious-link".into()],
-                    vec![("target".into(), target.into())],
-                ),
+                Attr(String::new(), vec!["spurious-link".into()], vec![("target".into(), target.into())]),
                 vec![Inline::Emph(content)],
             ),
         }
@@ -704,11 +632,7 @@ impl Reader<'_> {
 
     /// The URL for a link target, unless it names a place in the document.
     fn link_url(&self, target: &str) -> Option<String> {
-        if target.is_empty()
-            || target.starts_with(['#'])
-            || target.starts_with("./")
-            || target.starts_with("../")
-        {
+        if target.is_empty() || target.starts_with(['#']) || target.starts_with("./") || target.starts_with("../") {
             return Some(target.into());
         }
         if target.starts_with('/') {
@@ -729,10 +653,7 @@ impl Reader<'_> {
         if is_drive_path(target) {
             return Some(format!("file:///{target}"));
         }
-        let valid = scheme.starts_with(is_alnum)
-            && scheme
-                .chars()
-                .all(|c| is_alnum(c) || matches!(c, '.' | '-'));
+        let valid = scheme.starts_with(is_alnum) && scheme.chars().all(|c| is_alnum(c) || matches!(c, '.' | '-'));
         valid.then(|| target.into())
     }
 
@@ -764,8 +685,7 @@ impl Reader<'_> {
         let saved = self.inline.pre;
         let found = self.nested(|r| {
             let mut inner = Cursor::new(text, 0, text.len());
-            r.sequence(&mut inner, End::Bracket)
-                .map(|content| (content, inner.at))
+            r.sequence(&mut inner, End::Bracket).map(|content| (content, inner.at))
         });
         let Some((mut content, len)) = found else {
             self.inline.pre = saved;
@@ -775,16 +695,9 @@ impl Reader<'_> {
         };
         trim_inlines(&mut content);
         if n > 0 {
-            self.notes.insert(
-                rest[1..4 + n].to_string(),
-                vec![Block::Para(content.clone())],
-            );
+            self.notes.insert(rest[1..4 + n].to_string(), vec![Block::Para(content.clone())]);
         }
-        let note = if self.settings.footnotes {
-            vec![Inline::Note(vec![Block::Para(content)])]
-        } else {
-            Vec::new()
-        };
+        let note = if self.settings.footnotes { vec![Inline::Note(vec![Block::Para(content)])] } else { Vec::new() };
         Some((from + len, note))
     }
 
@@ -800,9 +713,7 @@ impl Reader<'_> {
     /// `<<target>>` and `<http://example.com>`
     fn angle(&mut self, rest: &str) -> Option<(usize, Vec<Inline>)> {
         if let Some(name) = rest.strip_prefix("<<") {
-            let n = name
-                .find(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '"'))
-                .filter(|&n| n > 0)?;
+            let n = name.find(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '"')).filter(|&n| n > 0)?;
             if name[n..].starts_with(">>") {
                 let id_char = |c| {
                     if is_alnum(c) || matches!(c, '_' | '-' | '.' | ':') {
@@ -815,28 +726,17 @@ impl Reader<'_> {
                 self.anchors.insert(name[..n].to_string(), id.clone());
                 let after = &name[n + 2..];
                 let spaces = after.len() - after.trim_start_matches([' ', '\t']).len();
-                return Some((
-                    n + 4 + spaces,
-                    vec![Inline::Span(Attr(id, vec![], vec![]), vec![])],
-                ));
+                return Some((n + 4 + spaces, vec![Inline::Span(Attr(id, vec![], vec![]), vec![])]));
             }
             return None;
         }
-        let n = rest[1..]
-            .find(|c: char| c.is_whitespace() || matches!(c, '<' | '>'))
-            .filter(|&n| n > 0)?;
+        let n = rest[1..].find(|c: char| c.is_whitespace() || matches!(c, '<' | '>')).filter(|&n| n > 0)?;
         let url = &rest[1..=n];
-        let known = url
-            .split_once(':')
-            .is_some_and(|(s, r)| uri::is_known_scheme(s) && !r.is_empty());
+        let known = url.split_once(':').is_some_and(|(s, r)| uri::is_known_scheme(s) && !r.is_empty());
         if !rest[1 + n..].starts_with('>') || !known {
             return None;
         }
-        let link = Inline::Link(
-            Attr::empty(),
-            vec![Inline::Str(url.into())],
-            Target(url.into(), String::new()),
-        );
+        let link = Inline::Link(Attr::empty(), vec![Inline::Str(url.into())], Target(url.into(), String::new()));
         Some((n + 2, vec![link]))
     }
 
@@ -898,9 +798,7 @@ fn verbatim_text(c: &Cursor, marker: u8) -> Option<usize> {
         }
         if ch == marker as char && !text[..i].ends_with(border) {
             let next = text[i + 1..].chars().next();
-            if may_follow_emphasis(next)
-                || next.is_some_and(|n| n.is_ascii() && c.markers.contains(&(n as u8)))
-            {
+            if may_follow_emphasis(next) || next.is_some_and(|n| n.is_ascii() && c.markers.contains(&(n as u8))) {
                 return (i > 0).then_some(i + 2);
             }
         }
@@ -932,9 +830,7 @@ fn math_dollars(rest: &str) -> Option<(usize, Inline)> {
 /// `src_language[arguments]{code}`
 fn inline_source(rest: &str) -> Option<(usize, Vec<Inline>)> {
     let after = rest.strip_prefix("src_")?;
-    let n = after
-        .find(|c| !(is_alnum(c) || matches!(c, '-' | '_')))
-        .filter(|&n| n > 0)?;
+    let n = after.find(|c| !(is_alnum(c) || matches!(c, '-' | '_'))).filter(|&n| n > 0)?;
     let mut attr = Attr::empty();
     source_language(&after[..n], &mut attr);
     let mut len = 4 + n;
@@ -947,14 +843,8 @@ fn inline_source(rest: &str) -> Option<(usize, Vec<Inline>)> {
         len += end + 2;
     }
     let code = rest[len..].strip_prefix('{')?;
-    let end = code
-        .find(['}', '\n'])
-        .filter(|&n| n > 0 && code.as_bytes()[n] == b'}')?;
-    let export = attr
-        .2
-        .iter()
-        .find(|(k, _)| k == "exports")
-        .map(|(_, v)| v.as_str());
+    let end = code.find(['}', '\n']).filter(|&n| n > 0 && code.as_bytes()[n] == b'}')?;
+    let export = attr.2.iter().find(|(k, _)| k == "exports").map(|(_, v)| v.as_str());
     let shown = matches!(export, None | Some("code" | "both"));
     let code = Inline::Code(attr, code[..end].into());
     Some((len + end + 2, if shown { vec![code] } else { Vec::new() }))

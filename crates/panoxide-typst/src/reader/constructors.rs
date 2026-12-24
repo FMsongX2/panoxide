@@ -31,9 +31,7 @@ pub fn constructor(t: Type) -> Option<Val> {
             [("min", i64::MIN), ("max", i64::MAX)].map(|(k, n)| (k.into(), Val::Int(n as i128))).into(),
         ),
         Type::Regex => native(|_, a| Ok(Val::Regex(Rc::new(Re::new(&a.nth(1).to_text()?)?)))),
-        Type::Version => {
-            native(|_, a| Ok(Val::Version(Rc::new(a.pos.iter().map(Val::to_int).collect::<Res<_>>()?))))
-        }
+        Type::Version => native(|_, a| Ok(Val::Version(Rc::new(a.pos.iter().map(Val::to_int).collect::<Res<_>>()?)))),
         Type::Str => native_with_scope(
             |_, a| {
                 let v = a.nth(1);
@@ -79,9 +77,7 @@ pub fn constructor(t: Type) -> Option<Val> {
             Ok(Val::Symbol(Rc::new(Symbol { default, accent: false, variants })))
         }),
         Type::Dict => native(|_, a| match a.nth(1) {
-            Val::Module(_, m) => {
-                Ok(Val::Dict(Rc::new(m.iter().map(|(k, v)| (k.clone(), v.clone())).collect())))
-            }
+            Val::Module(_, m) => Ok(Val::Dict(Rc::new(m.iter().map(|(k, v)| (k.clone(), v.clone())).collect()))),
             _ => fail("dictionary constructor requires a module as argument"),
         }),
         Type::Path => native(|env, a| match a.nth(1) {
@@ -217,7 +213,9 @@ pub fn date_time(_: &mut super::eval::Env, a: &Args) -> Res<Val> {
         _ => None,
     };
     let time = match (part("hour"), part("minute"), part("second")) {
-        (Some(h), Some(m), Some(s)) => h.checked_mul(3600).and_then(|h| h.checked_add(m.checked_mul(60)?)?.checked_add(s)),
+        (Some(h), Some(m), Some(s)) => {
+            h.checked_mul(3600).and_then(|h| h.checked_add(m.checked_mul(60)?)?.checked_add(s))
+        }
         _ => None,
     };
     Ok(Val::DateTime(date, time))

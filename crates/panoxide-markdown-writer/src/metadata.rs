@@ -15,11 +15,9 @@ impl Writer<'_> {
             return Ok(Context::new());
         }
         let cell = std::cell::RefCell::new(&mut *self);
-        let mut context = panoxide_template::meta_context(
-            meta,
-            &mut |bs| cell.borrow_mut().blocks(bs),
-            &mut |v| cell.borrow_mut().inlines(v),
-        )?;
+        let mut context = panoxide_template::meta_context(meta, &mut |bs| cell.borrow_mut().blocks(bs), &mut |v| {
+            cell.borrow_mut().inlines(v)
+        })?;
         let title_block = self.title_block(&context);
         if !title_block.is_empty() {
             context.define("titleblock", title_block);
@@ -34,7 +32,8 @@ impl Writer<'_> {
     }
 
     fn title_block(&self, context: &Context) -> Doc {
-        let fields = Context(context.0.iter().filter(|(k, _)| *k != "meta-json").map(|(k, v)| (k.clone(), v.clone())).collect());
+        let fields =
+            Context(context.0.iter().filter(|(k, _)| *k != "meta-json").map(|(k, v)| (k.clone(), v.clone())).collect());
         if self.plain() {
             plain_title_block(&fields)
         } else if self.variant == Variant::Markua {

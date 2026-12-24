@@ -1,8 +1,8 @@
 //! `{#id .class key=value}` attributes.
 
-use panoxide_core::util::is_alnum;
-use panoxide_core::uri::decode_entities;
 use panoxide_core::ast::Attr;
+use panoxide_core::uri::decode_entities;
+use panoxide_core::util::is_alnum;
 
 fn is_letter(c: char) -> bool {
     is_alnum(c) && c.is_alphabetic()
@@ -33,6 +33,10 @@ fn skip_ws(s: &str, mut i: usize) -> Option<usize> {
 fn quoted(s: &str, i: usize) -> Option<(String, usize)> {
     let q = s.as_bytes()[i] as char;
     let mut out = String::new();
+    // The value cannot start with a space.
+    if s[i + 1..].starts_with(char::is_whitespace) {
+        return None;
+    }
     let mut it = s[i + 1..].char_indices().peekable();
     while let Some((k, c)) = it.next() {
         match c {

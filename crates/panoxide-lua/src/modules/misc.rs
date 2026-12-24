@@ -16,24 +16,25 @@ use panoxide_core::image::{image_size, image_type, ImageType};
 
 // ---------------------------------------------------------------- pandoc.cli
 
-static CLI: &[Func] = &[
-    Func::new("parse_options", |l| {
-        let args = Args::new(l, "parse_options").req(1, "args", |l, i| peek_list(l, i, peek_text))?;
-        let v = (host()?.parse_options)(&args)?;
-        // Unlike the defaults, these contain proper lists.
-        push_decoded(l, &v.into()).map(|_| 1)
-    }),
-    Func::new("repl", |l| {
-        let env = Args::new(l, "repl").opt(1, "env", |l, i| {
-            if l.ty(i) == LUA_TTABLE {
-                Ok(i)
-            } else {
-                mismatch(l, "table", i)
-            }
-        })?;
-        crate::engine::repl(l, env)
-    }),
-];
+static CLI: &[Func] =
+    &[
+        Func::new("parse_options", |l| {
+            let args = Args::new(l, "parse_options").req(1, "args", |l, i| peek_list(l, i, peek_text))?;
+            let v = (host()?.parse_options)(&args)?;
+            // Unlike the defaults, these contain proper lists.
+            push_decoded(l, &v.into()).map(|_| 1)
+        }),
+        Func::new("repl", |l| {
+            let env = Args::new(l, "repl").opt(1, "env", |l, i| {
+                if l.ty(i) == LUA_TTABLE {
+                    Ok(i)
+                } else {
+                    mismatch(l, "table", i)
+                }
+            })?;
+            crate::engine::repl(l, env)
+        }),
+    ];
 
 pub fn push_cli(l: Lua) -> LuaResult<()> {
     push_functions(l, CLI);
@@ -115,9 +116,7 @@ static JSON: &[Func] = &[
         Ok(1)
     }),
     Func::new("encode", |l| {
-        let v = Args::new(l, "encode").req(1, "object", |l, i| {
-            peek_json_value(l, i)
-        })?;
+        let v = Args::new(l, "encode").req(1, "object", peek_json_value)?;
         let mut s = String::new();
         encode(&v, &mut s);
         l.push_str(&s);
@@ -167,16 +166,16 @@ pub fn messages(warnings: &[String], infos: &[(usize, String)]) -> Vec<LogMessag
 
 impl UserData for LogMessage {
     fn ty() -> &'static UdType<LogMessage> {
-        static T: std::sync::LazyLock<UdType<LogMessage>> =
-            std::sync::LazyLock::new(|| {
-                UdType::<LogMessage>::new(c"LogMessage")
-                    .op("__eq", |l| eq_op(l, peek_ud::<LogMessage>))
-                    .op("__tojson", |l| {
-                        let m = Args::new(l, "").req(1, "msg", peek_ud::<LogMessage>)?;
-                        l.push_str(&(host()?.message_json)(&m.text, m.is_warning));
-                        Ok(1)
-                    })
-            });
+        static T: std::sync::LazyLock<UdType<LogMessage>> = std::sync::LazyLock::new(|| {
+            UdType::<LogMessage>::new(c"LogMessage").op("__eq", |l| eq_op(l, peek_ud::<LogMessage>)).op(
+                "__tojson",
+                |l| {
+                    let m = Args::new(l, "").req(1, "msg", peek_ud::<LogMessage>)?;
+                    l.push_str(&(host()?.message_json)(&m.text, m.is_warning));
+                    Ok(1)
+                },
+            )
+        });
         &T
     }
 }
@@ -202,8 +201,13 @@ static LOG: &[Func] = &[
         Ok(0)
     }),
     Func::new("silence", |l| {
-        Args::new(l, "silence")
-            .req(1, "fn", |l, i| if l.ty(i) == LUA_TFUNCTION { Ok(()) } else { mismatch(l, "function", i) })?;
+        Args::new(l, "silence").req(1, "fn", |l, i| {
+            if l.ty(i) == LUA_TFUNCTION {
+                Ok(())
+            } else {
+                mismatch(l, "function", i)
+            }
+        })?;
         let saved = {
             let mut e = env(l);
             (std::mem::take(&mut e.warnings), std::mem::take(&mut e.infos))

@@ -90,9 +90,7 @@ impl CslJson {
                     out.extend(x.quotes(q, !outer).0);
                     out.push(CslNode::Text(close.clone()));
                 }
-                CslNode::Fmt(f, x) if !matches!(f, CslFmt::Link(_)) => {
-                    out.push(CslNode::Fmt(f, x.quotes(q, outer)))
-                }
+                CslNode::Fmt(f, x) if !matches!(f, CslFmt::Link(_)) => out.push(CslNode::Fmt(f, x.quotes(q, outer))),
                 n => out.push(n),
             }
         }
@@ -279,9 +277,7 @@ fn render(escape: bool, q: &Quotes, ctx: RenderContext, x: &CslJson, out: &mut S
             }
             CslFmt::Normal if ctx.italics => render(escape, q, ctx, x, out),
             CslFmt::Normal => wrap(out, "<span style=\"font-style:normal;\">", ctx, x, "</span>"),
-            CslFmt::Italic if ctx.italics => {
-                wrap(out, "<i>", RenderContext { italics: false, ..ctx }, x, "</i>")
-            }
+            CslFmt::Italic if ctx.italics => wrap(out, "<i>", RenderContext { italics: false, ..ctx }, x, "</i>"),
             CslFmt::Italic => {
                 let c = RenderContext { italics: true, ..ctx };
                 wrap(out, "<span style=\"font-style:normal;\">", c, x, "</span>")

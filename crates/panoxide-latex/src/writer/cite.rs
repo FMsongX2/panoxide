@@ -99,13 +99,22 @@ impl Writer<'_> {
         // Markup of labels and locators is lost.
         let mut v = original.clone();
         for i in v.iter_mut().skip(start).take(3) {
-            if !matches!(i, Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::LineBreak | Inline::Math(..) | Inline::RawInline(..)) {
+            if !matches!(
+                i,
+                Inline::Str(_)
+                    | Inline::Space
+                    | Inline::SoftBreak
+                    | Inline::LineBreak
+                    | Inline::Math(..)
+                    | Inline::RawInline(..)
+            ) {
                 *i = Inline::Str(stringify(std::slice::from_ref(i)));
             }
         }
         let Some(Inline::Str(s)) = v.get(start) else { return original };
         let word = s.trim_start_matches('\u{A0}');
-        let label = page_labels(self.lang.as_ref()).iter().rev().find_map(|l| Some((l, prefix_ignoring_case(word, l)?)));
+        let label =
+            page_labels(self.lang.as_ref()).iter().rev().find_map(|l| Some((l, prefix_ignoring_case(word, l)?)));
         let (at, rest) = match label {
             // Only a non-breaking space is left out if there is one.
             None if word.chars().take_while(|c| *c != '\u{A0}').any(|c| c.is_ascii_digit()) => {
@@ -116,7 +125,9 @@ impl Writer<'_> {
                 let rest = word[n..].trim_start_matches('\u{A0}');
                 if rest.is_empty() {
                     match (v.get(start + 1), v.get(start + 2)) {
-                        (Some(i), Some(Inline::Str(next))) if is_space(i) && is_locator(next) => (start + 2, next.clone()),
+                        (Some(i), Some(Inline::Str(next))) if is_space(i) && is_locator(next) => {
+                            (start + 2, next.clone())
+                        }
                         (Some(Inline::Str(next)), _) if is_locator(next) => (start + 1, next.clone()),
                         _ => return original,
                     }
@@ -140,8 +151,9 @@ impl Writer<'_> {
 /// Whether a word is a number, possibly a roman one.
 fn is_locator(s: &str) -> bool {
     s.contains(|c: char| c.is_ascii_digit())
-        || s.chars().all(|c| matches!(c.to_ascii_lowercase(), 'i' | 'v' | 'x' | 'l' | 'c' | 'd' | 'm' | '-' | '\u{2013}' | ',' | '.'))
-            && s.starts_with(|c: char| c.is_ascii_alphabetic())
+        || s.chars().all(|c| {
+            matches!(c.to_ascii_lowercase(), 'i' | 'v' | 'x' | 'l' | 'c' | 'd' | 'm' | '-' | '\u{2013}' | ',' | '.')
+        }) && s.starts_with(|c: char| c.is_ascii_alphabetic())
 }
 
 fn prefix_ignoring_case(s: &str, prefix: &str) -> Option<usize> {

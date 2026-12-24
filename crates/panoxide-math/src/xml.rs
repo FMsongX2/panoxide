@@ -20,10 +20,7 @@ pub enum Node {
 
 impl Element {
     pub fn new(name: impl Into<Name>) -> Element {
-        Element {
-            name: name.into(),
-            ..Element::default()
-        }
+        Element { name: name.into(), ..Element::default() }
     }
 
     pub fn attr(mut self, name: impl Into<Name>, value: impl Into<String>) -> Element {

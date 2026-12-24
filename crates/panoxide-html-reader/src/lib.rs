@@ -104,9 +104,7 @@ fn select_main(mut blocks: Vec<Block>) -> Vec<Block> {
     let mut found = find.0;
     match found.as_mut_slice() {
         [] => blocks,
-        [Block::Div(Attr(id, classes, _), content)] if id.is_empty() && classes.is_empty() => {
-            std::mem::take(content)
-        }
+        [Block::Div(Attr(id, classes, _), content)] if id.is_empty() && classes.is_empty() => std::mem::take(content),
         _ => found,
     }
 }

@@ -20,18 +20,11 @@ pub(super) struct Attributes {
 
 impl Attributes {
     pub fn id(&self) -> String {
-        self.label
-            .clone()
-            .or_else(|| self.name.clone())
-            .unwrap_or_default()
+        self.label.clone().or_else(|| self.name.clone()).unwrap_or_default()
     }
 
     pub fn caption(&self) -> Vec<Block> {
-        self.caption
-            .iter()
-            .filter(|c| !c.is_empty())
-            .map(|c| Block::Plain(c.clone()))
-            .collect()
+        self.caption.iter().filter(|c| !c.is_empty()).map(|c| Block::Plain(c.clone())).collect()
     }
 }
 
@@ -53,13 +46,7 @@ fn attr(id: String, classes: Vec<String>) -> Attr {
 impl Reader<'_> {
     /// Parses the lines `i..end` up to the first headline. Returns the index
     /// of the line where it stopped.
-    pub(super) fn blocks(
-        &mut self,
-        src: &Source,
-        mut i: usize,
-        end: usize,
-        ctx: Context,
-    ) -> (Vec<Block>, usize) {
+    pub(super) fn blocks(&mut self, src: &Source, mut i: usize, end: usize, ctx: Context) -> (Vec<Block>, usize) {
         let mut out = Vec::new();
         loop {
             i = src.skip_blank(i, end);
@@ -122,9 +109,7 @@ impl Reader<'_> {
         let found = match start.as_bytes()[0] {
             b'#' if is_comment(start) => Some((Vec::new(), i + 1)),
             b'#' if start.starts_with("#+") => self.special_line(src, i, end),
-            b':' => self
-                .drawer(src, i, end)
-                .or_else(|| example_lines(src, i, end)),
+            b':' => self.drawer(src, i, end).or_else(|| example_lines(src, i, end)),
             b'-' if is_rule(start) => Some((vec![Block::HorizontalRule], i + 1)),
             b'\\' => self.latex_environment(src, i, end),
             b'|' => {
@@ -135,9 +120,7 @@ impl Reader<'_> {
             b'[' => self.note_definition(src, i, end),
             _ => None,
         };
-        found
-            .or_else(|| self.list(src, i, end, ctx))
-            .unwrap_or_else(|| self.paragraph(src, i, end, ctx))
+        found.or_else(|| self.list(src, i, end, ctx)).unwrap_or_else(|| self.paragraph(src, i, end, ctx))
     }
 
     /// Whether line `i` starts a block that ends a paragraph before it.
@@ -157,22 +140,14 @@ impl Reader<'_> {
             b'|' => true,
             b'+' => start.starts_with("+-"),
             b'[' => self.note_label(line).is_some(),
-            b'\\' => {
-                latex::environment_name(start).is_some_and(|name| !latex::is_math_environment(name))
-            }
+            b'\\' => latex::environment_name(start).is_some_and(|name| !latex::is_math_environment(name)),
             _ => false,
         };
         found || headline::is_headline(line) || self.is_list_start(line)
     }
 
     /// Text up to a blank line or the start of another block.
-    pub(super) fn paragraph(
-        &mut self,
-        src: &Source,
-        i: usize,
-        end: usize,
-        ctx: Context,
-    ) -> (Vec<Block>, usize) {
+    pub(super) fn paragraph(&mut self, src: &Source, i: usize, end: usize, ctx: Context) -> (Vec<Block>, usize) {
         let from = src.offset(i);
         let mut last = i + 1;
         if i > self.chunk.unwrap_or(0) {
@@ -195,10 +170,7 @@ impl Reader<'_> {
                 last += 1;
             }
             let after = src.offset(last);
-            let stop = from
-                + src.text[from..after]
-                    .trim_end_matches([' ', '\t', '\n'])
-                    .len();
+            let stop = from + src.text[from..after].trim_end_matches([' ', '\t', '\n']).len();
             let (content, reached) = self.inlines_in(src.text, from, stop, src.offset(end));
             if reached <= after {
                 break (content, last);
@@ -206,19 +178,10 @@ impl Reader<'_> {
             last = src.line_at(reached, last) + 1;
         };
         let plain = match ctx {
-            _ if next >= end => {
-                ctx == Context::Open || matches!(content.last(), Some(Inline::LineBreak))
-            }
+            _ if next >= end => ctx == Context::Open || matches!(content.last(), Some(Inline::LineBreak)),
             _ => self.in_list && self.is_list_start(src.lines[next]),
         };
-        (
-            vec![if plain {
-                Block::Plain(content)
-            } else {
-                Block::Para(content)
-            }],
-            next,
-        )
+        (vec![if plain { Block::Plain(content) } else { Block::Para(content) }], next)
     }
 
     fn latex_environment(&mut self, src: &Source, i: usize, end: usize) -> Parsed {
@@ -227,10 +190,7 @@ impl Reader<'_> {
             return None;
         }
         let blocks = match self.settings.tex {
-            Tex::Yes => vec![Block::RawBlock(
-                "latex".into(),
-                format!("{}\n", src.slice(i, last + 1).trim()),
-            )],
+            Tex::Yes => vec![Block::RawBlock("latex".into(), format!("{}\n", src.slice(i, last + 1).trim()))],
             Tex::No => Vec::new(),
             Tex::Verbatim => return None,
         };
@@ -249,11 +209,7 @@ impl Reader<'_> {
         };
         let blocks = self.drawer_contents(src, i + 1, last);
         let classes = vec![name.to_uppercase(), "drawer".into()];
-        let out = if shown {
-            vec![Block::Div(attr(String::new(), classes), blocks)]
-        } else {
-            Vec::new()
-        };
+        let out = if shown { vec![Block::Div(attr(String::new(), classes), blocks)] } else { Vec::new() };
         Some((out, last + 1))
     }
 
@@ -318,10 +274,7 @@ impl Reader<'_> {
     fn attributes(&mut self, src: &Source, mut i: usize, end: usize) -> (Attributes, usize) {
         let mut out = Attributes::default();
         while i < end {
-            let Some((key, value)) = src.lines[i]
-                .trim_start()
-                .strip_prefix("#+")
-                .and_then(|l| l.split_once(':'))
+            let Some((key, value)) = src.lines[i].trim_start().strip_prefix("#+").and_then(|l| l.split_once(':'))
             else {
                 break;
             };
@@ -361,8 +314,7 @@ impl Reader<'_> {
             }
             let from = rest.trim_start().as_ptr() as usize - src.text.as_ptr() as usize;
             let src = Source::new(&src.text[from..src.offset(end)]);
-            let (more, lines) =
-                self.nested(|r| r.blocks(&src, 0, src.lines.len(), Context::Normal));
+            let (more, lines) = self.nested(|r| r.blocks(&src, 0, src.lines.len(), Context::Normal));
             blocks.extend(more);
             return Some((blocks, last + lines));
         }
@@ -380,9 +332,7 @@ impl Reader<'_> {
     fn figure(&mut self, src: &Source, i: usize, end: usize, a: &Attributes) -> Parsed {
         let line = src.lines[i].trim();
         let target = line.strip_prefix("[[")?.strip_suffix("]]")?;
-        if target.contains(['[', ']'])
-            || i + 1 < end && !src.is_blank(i + 1) && !self.starts_block(src, i + 1)
-        {
+        if target.contains(['[', ']']) || i + 1 < end && !src.is_blank(i + 1) && !self.starts_block(src, i + 1) {
             return None;
         }
         let url = self.image_url(target)?;
@@ -395,23 +345,12 @@ impl Reader<'_> {
         }
         let image = Inline::Image(Attr::empty(), vec![], Target(url, String::new()));
         attr.0 = id;
-        let figure = Block::Figure(
-            attr,
-            Caption(None, a.caption()),
-            vec![Block::Plain(vec![image])],
-        );
+        let figure = Block::Figure(attr, Caption(None, a.caption()), vec![Block::Plain(vec![image])]);
         Some((vec![figure], i + 1))
     }
 
     /// `#+begin_name arguments` ... `#+end_name`; `rest` follows `#+begin_`.
-    fn begin_block(
-        &mut self,
-        src: &Source,
-        i: usize,
-        end: usize,
-        rest: &str,
-        a: &Attributes,
-    ) -> Parsed {
+    fn begin_block(&mut self, src: &Source, i: usize, end: usize, rest: &str, a: &Attributes) -> Parsed {
         let name = rest.split_whitespace().next()?;
         if !rest.starts_with(name) {
             return None;
@@ -446,18 +385,14 @@ impl Reader<'_> {
             "quote" => Block::BlockQuote(contents(self)),
             _ if name == "abstract" => {
                 let blocks = contents(self);
-                self.meta
-                    .insert("abstract".into(), MetaValue::MetaBlocks(blocks));
+                self.meta.insert("abstract".into(), MetaValue::MetaBlocks(blocks));
                 return Some((Vec::new(), next));
             }
             "note" | "warning" | "tip" | "caution" | "important" => {
                 let mut title = lower.clone();
                 title[..1].make_ascii_uppercase();
                 let title = Block::Para(vec![Inline::Str(title)]);
-                let mut blocks = vec![Block::Div(
-                    attr(String::new(), vec!["title".into()]),
-                    vec![title],
-                )];
+                let mut blocks = vec![Block::Div(attr(String::new(), vec!["title".into()]), vec![title])];
                 blocks.extend(contents(self));
                 Block::Div(Attr(a.id(), vec![lower], vec![]), blocks)
             }
@@ -486,13 +421,7 @@ impl Reader<'_> {
         let last = src.find_end(i + 1, end, "#+end:".into(), is_end)?.0;
         let kvs = parameters(rest.trim_start()[name.len()..].trim());
         let blocks = self.contents(&src.lines[i + 1..last]);
-        Some((
-            vec![Block::Div(
-                Attr(String::new(), vec![name.into()], kvs),
-                blocks,
-            )],
-            last + 1,
-        ))
+        Some((vec![Block::Div(Attr(String::new(), vec![name.into()], kvs), blocks)], last + 1))
     }
 
     fn verse_line(&mut self, line: &str) -> Vec<Inline> {
@@ -564,11 +493,7 @@ impl Reader<'_> {
         // Captions and names may come before the keyword.
         let is_results = |l: &str| strip_prefix_ci(l, "#+results:").is_some_and(is_blank);
         while at < end && !is_results(src.lines[at]) {
-            let key = src.lines[at]
-                .trim_start()
-                .strip_prefix("#+")
-                .and_then(|l| l.split_once(':'))?
-                .0;
+            let key = src.lines[at].trim_start().strip_prefix("#+").and_then(|l| l.split_once(':'))?.0;
             let key = key.to_ascii_lowercase();
             if !matches!(key.as_str(), "caption" | "name" | "label") && !key.starts_with("attr_") {
                 return None;
@@ -651,20 +576,10 @@ impl Reader<'_> {
     /// The text of the item at line `i` after its marker, and the index of the
     /// line after it. Lines lose the indentation that makes them part of the
     /// item, except in blocks, which belong to it however they are indented.
-    fn item_text<'t>(
-        &self,
-        src: &Source<'t>,
-        i: usize,
-        end: usize,
-        m: &Marker,
-    ) -> (Cow<'t, str>, usize) {
+    fn item_text<'t>(&self, src: &Source<'t>, i: usize, end: usize, m: &Marker) -> (Cow<'t, str>, usize) {
         let first = &src.lines[i][m.len..];
-        let belongs = |l: usize| {
-            l < end
-                && !src.is_blank(l)
-                && indent(src.lines[l]) > m.indent
-                && src.open_line != Some(l)
-        };
+        let belongs =
+            |l: usize| l < end && !src.is_blank(l) && indent(src.lines[l]) > m.indent && src.open_line != Some(l);
         // At most one blank line comes after the first line, any number later.
         let mut last = i + 1;
         if last < end && src.is_blank(last) {
@@ -700,11 +615,7 @@ impl Reader<'_> {
         let mut text = text;
         let mut checkbox = None;
         if self.task_lists {
-            for (mark, symbol) in [
-                ("[ ]", "\u{2610}"),
-                ("[X]", "\u{2612}"),
-                ("[-]", "\u{2610}"),
-            ] {
+            for (mark, symbol) in [("[ ]", "\u{2610}"), ("[X]", "\u{2612}"), ("[-]", "\u{2610}")] {
                 if let Some(rest) = text.trim_start().strip_prefix(mark) {
                     text = rest;
                     checkbox = Some(symbol);
@@ -747,14 +658,7 @@ impl Reader<'_> {
         blocks
     }
 
-    fn definition_list(
-        &mut self,
-        src: &Source,
-        i: usize,
-        end: usize,
-        first: &Marker,
-        ctx: Context,
-    ) -> Parsed {
+    fn definition_list(&mut self, src: &Source, i: usize, end: usize, first: &Marker, ctx: Context) -> Parsed {
         let mut items = Vec::new();
         let (mut at, mut next) = (i, i);
         while let Some(m) = src.lines[..end].get(at).and_then(|l| self.marker(l)) {
@@ -804,11 +708,7 @@ impl Reader<'_> {
             digits
         } else if self.fancy_lists && c.is_ascii_alphabetic() {
             let lower = c.is_ascii_lowercase();
-            marker.style = if lower {
-                ListNumberStyle::LowerAlpha
-            } else {
-                ListNumberStyle::UpperAlpha
-            };
+            marker.style = if lower { ListNumberStyle::LowerAlpha } else { ListNumberStyle::UpperAlpha };
             1
         } else {
             return None;
@@ -827,12 +727,8 @@ impl Reader<'_> {
 /// The last line of the `#+begin_name` block starting at line `i`, and the text
 /// after its end marker.
 fn block_end<'t>(src: &Source<'t>, i: usize, end: usize) -> Option<(usize, &'t str)> {
-    let name = strip_prefix_ci(src.lines[i].trim_start(), "#+begin_")?
-        .split_whitespace()
-        .next()?;
-    let after_end = |l: &'t str| {
-        strip_prefix_ci(l.trim_start(), "#+end_").and_then(|r| strip_prefix_ci(r, name))
-    };
+    let name = strip_prefix_ci(src.lines[i].trim_start(), "#+begin_")?.split_whitespace().next()?;
+    let after_end = |l: &'t str| strip_prefix_ci(l.trim_start(), "#+end_").and_then(|r| strip_prefix_ci(r, name));
     src.find_end(i + 1, end, name.to_ascii_lowercase(), after_end)
 }
 
@@ -856,9 +752,7 @@ fn first_line(text: &str) -> &str {
 /// `term :: text` in the first line of an item.
 fn definition_term(line: &str) -> Option<(&str, &str)> {
     let at = line.match_indices("::").map(|m| m.0).find(|&n| {
-        line[..n].ends_with(' ')
-            && !is_blank(&line[..n])
-            && (line.len() == n + 2 || line[n + 2..].starts_with(' '))
+        line[..n].ends_with(' ') && !is_blank(&line[..n]) && (line.len() == n + 2 || line[n + 2..].starts_with(' '))
     })?;
     Some((&line[..at], &line[at + 2..]))
 }
@@ -876,11 +770,7 @@ fn counter(text: &str) -> Option<(i64, &str)> {
 
 /// Decides between paragraphs and plain text for the text of list items.
 fn compact(items: &mut [Vec<Block>]) {
-    let paras = items
-        .iter()
-        .flatten()
-        .filter(|b| matches!(b, Block::Para(_)))
-        .count();
+    let paras = items.iter().flatten().filter(|b| matches!(b, Block::Para(_))).count();
     match items.last_mut().and_then(|i| i.last_mut()) {
         Some(last @ Block::Para(_)) if paras == 1 => make_plain(last),
         _ if paras > 0 => {
@@ -901,9 +791,7 @@ fn make_plain(b: &mut Block) {
 }
 
 pub(super) fn is_comment(start: &str) -> bool {
-    start
-        .strip_prefix('#')
-        .is_some_and(|r| r.is_empty() || r.starts_with([' ', '\t']))
+    start.strip_prefix('#').is_some_and(|r| r.is_empty() || r.starts_with([' ', '\t']))
 }
 
 fn is_rule(start: &str) -> bool {
@@ -912,9 +800,7 @@ fn is_rule(start: &str) -> bool {
 }
 
 fn is_example(start: &str) -> bool {
-    start
-        .strip_prefix(':')
-        .is_some_and(|r| r.is_empty() || r.starts_with([' ', '\t']))
+    start.strip_prefix(':').is_some_and(|r| r.is_empty() || r.starts_with([' ', '\t']))
 }
 
 /// The name in a line that contains only `:name:`.
@@ -926,10 +812,7 @@ fn drawer_name(start: &str) -> Option<&str> {
 
 /// Consecutive lines starting with `: `.
 fn example_lines(src: &Source, i: usize, end: usize) -> Parsed {
-    let lines = src.lines[i..end]
-        .iter()
-        .map(|l| l.trim_start())
-        .take_while(|l| is_example(l));
+    let lines = src.lines[i..end].iter().map(|l| l.trim_start()).take_while(|l| is_example(l));
     let mut n = 0;
     let mut code = String::new();
     for line in lines {
@@ -949,12 +832,7 @@ pub(super) fn raw_line(line: &str) -> Block {
 fn literal_text(lines: &[&str], keep_indent: bool) -> String {
     let n = match keep_indent {
         true => 0,
-        false => lines
-            .iter()
-            .filter(|l| !is_blank(l))
-            .map(|l| indent(l))
-            .min()
-            .unwrap_or(0),
+        false => lines.iter().filter(|l| !is_blank(l)).map(|l| indent(l)).min().unwrap_or(0),
     };
     let mut out = String::new();
     for line in lines.iter() {
@@ -980,8 +858,7 @@ pub(super) fn html_attributes(s: &str) -> Vec<(String, String)> {
 }
 
 fn key_len(s: &str) -> usize {
-    s.find(|c| !(is_alnum(c) || matches!(c, '-' | '_')))
-        .unwrap_or(s.len())
+    s.find(|c| !(is_alnum(c) || matches!(c, '-' | '_'))).unwrap_or(s.len())
 }
 
 /// Splits `:key value :key value`. `None` if the text has another form.
@@ -998,15 +875,9 @@ pub(super) fn key_values(s: &str) -> Option<Vec<(String, String)>> {
         let after = &rest[n..];
         // The value ends before whitespace followed by another key.
         let starts_key = |at: usize| {
-            after[at..].starts_with(':')
-                && key_len(&after[at + 1..]) > 0
-                && after[..at].ends_with([' ', '\t'])
+            after[at..].starts_with(':') && key_len(&after[at + 1..]) > 0 && after[..at].ends_with([' ', '\t'])
         };
-        let end = after
-            .char_indices()
-            .map(|c| c.0)
-            .find(|&at| starts_key(at))
-            .unwrap_or(after.len());
+        let end = after.char_indices().map(|c| c.0).find(|&at| starts_key(at)).unwrap_or(after.len());
         out.push((key.to_string(), after[..end].trim().to_string()));
         rest = &after[end..];
     }
@@ -1022,10 +893,7 @@ fn parameters(s: &str) -> Vec<(String, String)> {
                 return None;
             }
             if let Some(quoted) = value.strip_prefix('"') {
-                *value = quoted
-                    .strip_suffix('"')
-                    .filter(|v| !v.contains('"'))?
-                    .to_string();
+                *value = quoted.strip_suffix('"').filter(|v| !v.contains('"'))?.to_string();
             }
         }
         Some(out)
@@ -1042,9 +910,7 @@ fn parameters(s: &str) -> Vec<(String, String)> {
     if s.is_empty() {
         return Vec::new();
     }
-    colon_form()
-        .or_else(equals_form)
-        .unwrap_or_else(|| vec![("parameters".into(), s.into())])
+    colon_form().or_else(equals_form).unwrap_or_else(|| vec![("parameters".into(), s.into())])
 }
 
 /// `-n 10 +n -i -l "format"`
@@ -1069,11 +935,7 @@ impl Switches<'_> {
 
 /// Reads switches separated by whitespace. `-n` takes the space after it.
 fn parse_switches(s: &str) -> Option<Switches<'_>> {
-    let mut out = Switches {
-        numbers: None,
-        keep_indent: false,
-        rest: s,
-    };
+    let mut out = Switches { numbers: None, keep_indent: false, rest: s };
     let mut rest = s;
     loop {
         if let Some(r) = rest.strip_prefix("-n").or_else(|| rest.strip_prefix("+n")) {
@@ -1112,11 +974,7 @@ impl SourceHeader {
         let s = s.trim_start();
         let n = s.find(char::is_whitespace).unwrap_or(s.len());
         let language = &s[..n];
-        if n == 0
-            || !language
-                .chars()
-                .all(|c| is_alnum(c) || matches!(c, '-' | '_'))
-        {
+        if n == 0 || !language.chars().all(|c| is_alnum(c) || matches!(c, '-' | '_')) {
             return None;
         }
         let switches = parse_switches(s[n..].trim_start())?;
@@ -1124,10 +982,7 @@ impl SourceHeader {
         source_language(language, &mut attr);
         switches.apply(&mut attr);
         attr.2.extend(source_arguments(switches.rest)?);
-        Some(SourceHeader {
-            attr,
-            keep_indent: switches.keep_indent,
-        })
+        Some(SourceHeader { attr, keep_indent: switches.keep_indent })
     }
 }
 

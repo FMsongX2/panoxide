@@ -162,8 +162,10 @@ impl Spec {
     /// The columns of the usage text.
     fn columns(&self) -> (String, String) {
         let join = |v: Vec<String>| v.join(", ");
-        (join(self.short.chars().map(|c| self.show_short(c)).collect()),
-         join(self.long.iter().map(|n| self.show_long(n)).collect()))
+        (
+            join(self.short.chars().map(|c| self.show_short(c)).collect()),
+            join(self.long.iter().map(|n| self.show_long(n)).collect()),
+        )
     }
     /// `--standalone/-s`, as named in error messages.
     fn display_name(&self) -> String {
@@ -363,8 +365,21 @@ fn choose<T: Copy>(table: &[(&str, &str, T)], v: &str, message: &str) -> Result<
 }
 
 pub const PDF_ENGINES: &[&str] = &[
-    "weasyprint", "wkhtmltopdf", "pagedjs-cli", "prince", "pdflatex", "lualatex", "xelatex", "latexmk", "tectonic",
-    "pdflatex-dev", "lualatex-dev", "groff", "pdfroff", "typst", "context",
+    "weasyprint",
+    "wkhtmltopdf",
+    "pagedjs-cli",
+    "prince",
+    "pdflatex",
+    "lualatex",
+    "xelatex",
+    "latexmk",
+    "tectonic",
+    "pdflatex-dev",
+    "lualatex-dev",
+    "groff",
+    "pdfroff",
+    "typst",
+    "context",
 ];
 
 fn apply(o: &mut Opts, s: &'static Spec, value: Option<String>, env: &mut Env) -> Result<()> {
@@ -513,8 +528,7 @@ fn apply(o: &mut Opts, s: &'static Spec, value: Option<String>, env: &mut Env) -
             o.reference_location = choose(REFERENCE_LOCATIONS, &val(), message)?;
         }
         "figure-caption-position" | "table-caption-position" => {
-            let position =
-                choose(CAPTION_POSITIONS, &val(), &format!("Argument of --{name} must be above or below"))?;
+            let position = choose(CAPTION_POSITIONS, &val(), &format!("Argument of --{name} must be above or below"))?;
             if name.starts_with('f') {
                 o.figure_caption_position = position;
             } else {
@@ -632,9 +646,13 @@ mod tests {
     #[test]
     fn reports_errors_like_pandoc() {
         let e = |s: &str| p(s).unwrap_err().to_string();
-        assert_eq!(e("--foo -Z"), "Unknown option --foo.\nUnknown option -Z.\nTry panoxide --help for more information.");
+        assert_eq!(
+            e("--foo -Z"),
+            "Unknown option --foo.\nUnknown option -Z.\nTry panoxide --help for more information."
+        );
         assert_eq!(e("--css"), "option `--css' requires an argument URL\nTry panoxide --help for more information.");
         assert_eq!(e("-s=true"), "Argument of --standalone/-s must be either true or false");
-        assert!(e("--ver").starts_with("option `--ver' is ambiguous; could be one of:\n      --verbose  \n  -v  --version  \n"));
+        assert!(e("--ver")
+            .starts_with("option `--ver' is ambiguous; could be one of:\n      --verbose  \n  -v  --version  \n"));
     }
 }

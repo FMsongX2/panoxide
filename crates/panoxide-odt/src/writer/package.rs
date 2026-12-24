@@ -105,7 +105,11 @@ fn is_path_reference(s: &str) -> bool {
     let valid = |s: &str, extra: &str| {
         s.bytes().enumerate().all(|(i, b)| match b {
             b'%' => s.as_bytes().get(i + 1..i + 3).is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit)),
-            b => b.is_ascii_alphanumeric() || "-._~!$&'()*+,;=:@/".contains(b as char) && b.is_ascii() || extra.contains(b as char),
+            b => {
+                b.is_ascii_alphanumeric()
+                    || "-._~!$&'()*+,;=:@/".contains(b as char) && b.is_ascii()
+                    || extra.contains(b as char)
+            }
         })
     };
     !path.is_empty()
@@ -368,9 +372,7 @@ fn token_style(t: TokenType, s: &TokenStyle, default_color: Option<&str>) -> Str
     if s.underline {
         props.push_str(" style:text-underline-style=\"solid\"");
     }
-    format!(
-        "<style:style style:name=\"{t:?}Tok\" style:family=\"text\"><style:text-properties{props} /></style:style>"
-    )
+    format!("<style:style style:name=\"{t:?}Tok\" style:family=\"text\"><style:text-properties{props} /></style:style>")
 }
 
 // ---------------------------------------------------------------- metadata

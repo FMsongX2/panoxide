@@ -12,7 +12,12 @@ pub fn rebase_path(source: &str, path: String) -> String {
         Some(i) => source[..i].trim_end_matches('/'),
         None => return path,
     };
-    if dir == "." || path.is_empty() || path.starts_with(['#', '/']) || is_windows_absolute(&path) || is_absolute_uri(&path) {
+    if dir == "."
+        || path.is_empty()
+        || path.starts_with(['#', '/'])
+        || is_windows_absolute(&path)
+        || is_absolute_uri(&path)
+    {
         return path;
     }
     format!("{dir}/{path}")

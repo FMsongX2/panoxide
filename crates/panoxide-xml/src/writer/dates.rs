@@ -3,7 +3,17 @@
 /// Year, month and day of a date in one of the usual formats.
 pub(super) fn parse_date(s: &str) -> Option<(i64, u32, u32)> {
     const MONTHS: [&str; 12] = [
-        "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
         "december",
     ];
     let number = |s: &str, max_len: usize| {
@@ -65,8 +75,7 @@ pub(super) fn parse_date(s: &str) -> Option<(i64, u32, u32)> {
 /// A date in the format of RFC 822, which covers the years 1601 to 9999 here.
 pub(super) fn rfc822(s: &str) -> Option<String> {
     const DAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const MONTHS: [&str; 12] =
-        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     let (year, month, day) = parse_date(s).filter(|(year, ..)| (1601..=9999).contains(year))?;
     // Years start in March here, so that leap days come last.
     let months = i64::from((month + 9) % 12);

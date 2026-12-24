@@ -12,10 +12,37 @@ impl TokenType {
     pub const ALL: [TokenType; 31] = {
         use TokenType::*;
         [
-            Keyword, DataType, DecVal, BaseN, Float, Constant, Char, SpecialChar, String, VerbatimString,
-            SpecialString, Import, Comment, Documentation, Annotation, CommentVar, Other, Function, Variable,
-            ControlFlow, Operator, BuiltIn, Extension, Preprocessor, Attribute, RegionMarker, Information, Warning,
-            Alert, Error, Normal,
+            Keyword,
+            DataType,
+            DecVal,
+            BaseN,
+            Float,
+            Constant,
+            Char,
+            SpecialChar,
+            String,
+            VerbatimString,
+            SpecialString,
+            Import,
+            Comment,
+            Documentation,
+            Annotation,
+            CommentVar,
+            Other,
+            Function,
+            Variable,
+            ControlFlow,
+            Operator,
+            BuiltIn,
+            Extension,
+            Preprocessor,
+            Attribute,
+            RegionMarker,
+            Information,
+            Warning,
+            Alert,
+            Error,
+            Normal,
         ]
     };
 
@@ -133,7 +160,8 @@ fn color(m: &Map<String, Value>, key: &str) -> Option<Option<String>> {
     match m.get(key) {
         None | Some(Value::Null) => Some(None),
         Some(Value::String(s)) => {
-            let hex = s.strip_prefix('#').filter(|h| matches!(h.len(), 6 | 8) && h.bytes().all(|b| b.is_ascii_hexdigit()))?;
+            let hex =
+                s.strip_prefix('#').filter(|h| matches!(h.len(), 6 | 8) && h.bytes().all(|b| b.is_ascii_hexdigit()))?;
             // Of `#AARRGGBB` the alpha channel is ignored.
             Some(Some(format!("#{}", hex[hex.len() - 6..].to_ascii_lowercase())))
         }

@@ -308,9 +308,7 @@ impl Writer {
             let is_break = |p: Option<&Piece>| matches!(p, Some(Piece::SoftBreak));
             match piece {
                 Piece::Text(s) => self.escaped(s),
-                Piece::Spaces(1)
-                    if before.is_none() || after.is_none() || is_break(before) || is_break(after) =>
-                {
+                Piece::Spaces(1) if before.is_none() || after.is_none() || is_break(before) || is_break(after) => {
                     self.out.push_str("<Space />");
                 }
                 Piece::Spaces(1) => self.out.push(' '),
@@ -461,6 +459,5 @@ fn is_name_start(c: char) -> bool {
 }
 
 fn is_name_char(c: char) -> bool {
-    is_name_start(c)
-        || matches!(c, '-' | '.' | '0'..='9' | '\u{B7}' | '\u{300}'..='\u{36F}' | '\u{203F}'..='\u{2040}')
+    is_name_start(c) || matches!(c, '-' | '.' | '0'..='9' | '\u{B7}' | '\u{300}'..='\u{36F}' | '\u{203F}'..='\u{2040}')
 }

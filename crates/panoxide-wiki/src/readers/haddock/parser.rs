@@ -32,7 +32,10 @@ pub enum Item {
     Property(String),
     Examples(Vec<Example>),
     Header(i64, Doc),
-    Table { head: Vec<Vec<Doc>>, body: Vec<Vec<Doc>> },
+    Table {
+        head: Vec<Vec<Doc>>,
+        body: Vec<Vec<Doc>>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -546,11 +549,7 @@ enum More<T> {
 
 /// The lines that continue a list item, and what follows them: nested
 /// paragraphs or further items of the same list.
-fn more<'a, T: Default>(
-    p: &mut P<'a>,
-    indent: &str,
-    item: &dyn Fn(&mut P<'a>) -> R<T>,
-) -> (Vec<&'a str>, More<T>) {
+fn more<'a, T: Default>(p: &mut P<'a>, indent: &str, item: &dyn Fn(&mut P<'a>) -> R<T>) -> (Vec<&'a str>, More<T>) {
     let mut lines = Vec::new();
     loop {
         let nested = p.attempt(|p| {
@@ -746,8 +745,8 @@ fn codeblock(p: &mut P) -> R<Item> {
     p.pos += end + 1;
     let text = &rest[..end];
     let lines: Vec<&str> = text.split('\n').collect();
-    let indented = lines.last().is_some_and(|l| l.starts_with(' '))
-        && lines.iter().all(|l| l.is_empty() || l.starts_with(' '));
+    let indented =
+        lines.last().is_some_and(|l| l.starts_with(' ')) && lines.iter().all(|l| l.is_empty() || l.starts_with(' '));
     Ok(Item::CodeBlock(if indented {
         let stripped: Vec<&str> = lines.iter().map(|l| l.strip_prefix(' ').unwrap_or(l)).collect();
         parse_inline(&stripped.join("\n"))

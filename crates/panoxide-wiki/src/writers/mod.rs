@@ -32,4 +32,3 @@ pub use textile::write_textile;
 pub use vimdoc::write_vimdoc;
 pub use xwiki::write_xwiki;
 pub use zimwiki::write_zimwiki;
-

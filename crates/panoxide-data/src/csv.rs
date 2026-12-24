@@ -21,7 +21,8 @@ struct Parser<'a> {
 pub fn read(input: &Input, opts: &ReaderOptions, delim: char, quotes: bool) -> Result<Pandoc> {
     let raw = input.text();
     let src = if delim == '\t' { Cow::Borrowed(&*raw) } else { expand_tabs(&raw, opts) };
-    let mut p = Parser { chars: src.chars().peekable(), delim, quotes, tab_stop: opts.tab_stop.max(1), line: 1, col: 1 };
+    let mut p =
+        Parser { chars: src.chars().peekable(), delim, quotes, tab_stop: opts.tab_stop.max(1), line: 1, col: 1 };
     let mut rows = p.records(src.ends_with('\n'))?.into_iter();
     let blocks = match rows.next() {
         None => Vec::new(),
@@ -117,7 +118,8 @@ impl Parser<'_> {
             skipped = true;
         }
         if self.chars.peek().is_some() {
-            let expecting = if skipped { "\nexpecting end of input" } else { "\nexpecting white space or end of input" };
+            let expecting =
+                if skipped { "\nexpecting end of input" } else { "\nexpecting white space or end of input" };
             return Err(self.error(expecting, final_newline));
         }
         Ok(rows)

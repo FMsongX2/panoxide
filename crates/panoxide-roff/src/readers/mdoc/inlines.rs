@@ -160,7 +160,10 @@ pub fn is_callable(line: &str, arg: &str) -> bool {
                 s,
                 "Ap" | "At" | "Bsx" | "Bx" | "Dx" | "Eo" | "Fl" | "Fn" | "Fo" | "Fx" | "In" | "Lk" | "Nm" | "No" | "Ns"
             )
-            || matches!(s, "Nx" | "Ox" | "Pf" | "Ql" | "St" | "Tn" | "Ux" | "Xo" | "Xr" | "Ta" | "En" | "Es" | "Fr" | "Ot")
+            || matches!(
+                s,
+                "Nx" | "Ox" | "Pf" | "Ql" | "St" | "Tn" | "Ux" | "Xo" | "Xr" | "Ta" | "En" | "Es" | "Fr" | "Ot"
+            )
             || matches!(s, "Ac" | "Bc" | "Brc" | "Dc" | "Ec" | "Fc" | "Oc" | "Pc" | "Qc" | "Sc" | "Xc")
     };
     known(arg) && (known(line) && !matches!(line, "Fo" | "Fd") || matches!(line, "Sh" | "Ss" | "D1" | "Dl" | "It"))
@@ -784,10 +787,7 @@ impl Parser<'_> {
                     );
                     append_inlines(&mut text, builder::text(" the value 0 if successful;"));
                 }
-                append_inlines(
-                    &mut text,
-                    builder::text(" otherwise the value -1 is returned and the global variable"),
-                );
+                append_inlines(&mut text, builder::text(" otherwise the value -1 is returned and the global variable"));
                 text.push(code("variable", "errno"));
                 append_inlines(&mut text, builder::text("is set to indicate the error."));
                 out.push(Item::new(text));

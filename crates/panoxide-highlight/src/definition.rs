@@ -80,13 +80,28 @@ pub enum RuleKind {
     DetectChar(char),
     /// `DetectChar` with `dynamic`: a digit stands for that capture.
     DetectCaptured(char),
-    Detect2Chars { chars: (char, char), dynamic: bool },
+    Detect2Chars {
+        chars: (char, char),
+        dynamic: bool,
+    },
     AnyChar(String),
     RangeDetect(char, char),
-    StringDetect { text: String, insensitive: bool, dynamic: bool },
-    WordDetect { text: String, insensitive: bool, delimiters: Delimiters },
+    StringDetect {
+        text: String,
+        insensitive: bool,
+        dynamic: bool,
+    },
+    WordDetect {
+        text: String,
+        insensitive: bool,
+        delimiters: Delimiters,
+    },
     RegExpr(Box<RegexRule>),
-    Keyword { list: String, insensitive: bool, delimiters: Delimiters },
+    Keyword {
+        list: String,
+        insensitive: bool,
+        delimiters: Delimiters,
+    },
     Int(Delimiters),
     Float(Delimiters),
     HlCOct(Delimiters),
@@ -117,10 +132,7 @@ impl RegexRule {
         self.compiled
             .get_or_init(|| {
                 Regex::new(&self.pattern, self.insensitive, self.minimal, self.dynamic).map_err(|at| {
-                    format!(
-                        "Error compiling regex {}: Failed reading: parse error at byte position {at}",
-                        self.pattern
-                    )
+                    format!("Error compiling regex {}: Failed reading: parse error at byte position {at}", self.pattern)
                 })
             })
             .as_ref()

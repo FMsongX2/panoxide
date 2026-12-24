@@ -77,7 +77,10 @@ mod tests {
     #[test]
     fn parses_tags() {
         let l = Lang::parse("zh-cmn-hans_cn").unwrap();
-        assert_eq!((l.language.as_str(), l.script.as_deref(), l.region.as_deref()), ("zh-cmn", Some("Hans"), Some("CN")));
+        assert_eq!(
+            (l.language.as_str(), l.script.as_deref(), l.region.as_deref()),
+            ("zh-cmn", Some("Hans"), Some("CN"))
+        );
         assert_eq!(Lang::parse("de-1996-DE").unwrap().region, None);
         assert_eq!(Lang::parse("de-AT%").unwrap().region, None);
         assert_eq!(Lang::parse("de AT").unwrap().region, None);

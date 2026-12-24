@@ -96,8 +96,7 @@ fn citations(v: &Value) -> Vec<Citation<Markup>> {
 /// Later citations replace earlier ones with the same id.
 fn remove_replaced(cs: Vec<Citation<Markup>>) -> Vec<Citation<Markup>> {
     let mut seen = HashSet::new();
-    let mut out: Vec<_> =
-        cs.into_iter().rev().filter(|c| c.id.is_none() || seen.insert(c.id.clone())).collect();
+    let mut out: Vec<_> = cs.into_iter().rev().filter(|c| c.id.is_none() || seen.insert(c.id.clone())).collect();
     out.reverse();
     out
 }
@@ -181,8 +180,7 @@ fn run(path: &Path) -> (String, String) {
             .collect()
     };
     let expected = &s["result"];
-    let expected =
-        if mode == "citation" && numbered { remove_citation_numbers(expected) } else { expected.clone() };
+    let expected = if mode == "citation" && numbered { remove_citation_numbers(expected) } else { expected.clone() };
     (actual.join("\n"), expected)
 }
 

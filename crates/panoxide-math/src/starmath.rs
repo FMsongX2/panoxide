@@ -6,11 +6,7 @@ use crate::tex;
 
 /// `None` when a delimiter has no StarMath name.
 pub fn write(display: bool, exps: &[Exp]) -> Option<String> {
-    let w = Writer {
-        display,
-        aligned: None,
-        stacked: false,
-    };
+    let w = Writer { display, aligned: None, stacked: false };
     let l = match exps {
         [Exp::Group(l)] => l,
         _ => exps,
@@ -67,10 +63,7 @@ enum Edge {
 
 fn needs_blank(left: Edge, right: Edge) -> bool {
     use Edge::*;
-    let named = matches!(
-        right,
-        Prefix | Accent | Func | Bold | Left | Root | BoldText | ItalicText | Arrow
-    );
+    let named = matches!(right, Prefix | Accent | Func | Bold | Left | Root | BoldText | ItalicText | Arrow);
     match left {
         Word => named,
         Greek => named || matches!(right, Word | Greek | Comma | Braced),
@@ -79,8 +72,7 @@ fn needs_blank(left: Edge, right: Edge) -> bool {
         Prefix => matches!(right, Word | Greek | Open | Func | Bold),
         Minus | Arrow => matches!(right, Word | Greek | Func | Bold),
         Close | Right => {
-            matches!(right, Word | Greek | Prefix | Accent | Func | Bold | Matrix)
-                || left == Right && right == Left
+            matches!(right, Word | Greek | Prefix | Accent | Func | Bold | Matrix) || left == Right && right == Left
         }
         Accent => matches!(right, Word | Greek | Open | Func | Bold | Frac | Root),
         _ => false,
@@ -95,11 +87,7 @@ struct Piece {
 
 impl Piece {
     fn new(s: impl Into<String>, start: Edge, end: Edge) -> Piece {
-        Piece {
-            s: s.into(),
-            start,
-            end,
-        }
+        Piece { s: s.into(), start, end }
     }
 
     fn same(s: impl Into<String>, edge: Edge) -> Piece {
@@ -283,11 +271,7 @@ fn attributes(style: Style) -> &'static str {
         Style::SansBold => "bold font sans nitalic",
         Style::SansItalic => "font sans ital",
         Style::SansBoldItalic => "bold font sans ital",
-        Style::DoubleStruck
-        | Style::Script
-        | Style::BoldScript
-        | Style::Fraktur
-        | Style::BoldFraktur => "nitalic",
+        Style::DoubleStruck | Style::Script | Style::BoldScript | Style::Fraktur | Style::BoldFraktur => "nitalic",
     }
 }
 
@@ -333,11 +317,7 @@ impl Writer {
             let piece = if let Some((j, open, close)) = pair {
                 next = j + 1;
                 let body = self.list(&l[i + 1..j], false)?;
-                let mut p = Piece::new(
-                    format!("left {open} {} right {close}", body.trim()),
-                    Edge::Left,
-                    Edge::Right,
-                );
+                let mut p = Piece::new(format!("left {open} {} right {close}", body.trim()), Edge::Left, Edge::Right);
                 if let Exp::Scripts { sub, sup, .. } = &l[j] {
                     let base = Piece::same(format!("{{{}}}", p.s), Edge::Braced);
                     p = self.attach(base, sub.as_deref(), sup.as_deref())?;
@@ -363,9 +343,7 @@ impl Writer {
                 end = p.end;
                 started = true;
                 let after = after || matches!(&l[i], Exp::Sym(_, s) if is_named_operator(s));
-                let last = l[next..]
-                    .iter()
-                    .all(|e| matches!(e, Exp::Space(w) if *w < 0.99));
+                let last = l[next..].iter().all(|e| matches!(e, Exp::Space(w) if *w < 0.99));
                 if complete && after && last {
                     if !out.ends_with(' ') {
                         out.push(' ');
@@ -411,20 +389,12 @@ impl Writer {
             Exp::Space(_) => return Ok(format!("{{{}}}", self.contents(e)?.trim())),
             Exp::Styled(Style::Normal, _) => {
                 let s = self.contents(e)?;
-                return Ok(if s.starts_with('"') {
-                    s
-                } else {
-                    format!("{{{s}}}")
-                });
+                return Ok(if s.starts_with('"') { s } else { format!("{{{s}}}") });
             }
             _ => false,
         };
         let s = self.operand(e)?;
-        Ok(if atomic {
-            s.trim().to_string()
-        } else {
-            format!("{{{s}}}")
-        })
+        Ok(if atomic { s.trim().to_string() } else { format!("{{{s}}}") })
     }
 
     fn base(&self, e: &Exp) -> Res<Piece> {
@@ -458,10 +428,7 @@ impl Writer {
                 }
             }
             Exp::Func(s) => {
-                let known = matches!(
-                    s.as_str(),
-                    "sin" | "cos" | "cot" | "sinh" | "cosh" | "exp" | "ln" | "log"
-                );
+                let known = matches!(s.as_str(), "sin" | "cos" | "cot" | "sinh" | "cosh" | "exp" | "ln" | "log");
                 let name = if known {
                     s.clone()
                 } else if s.chars().all(char::is_alphabetic) {
@@ -487,24 +454,14 @@ impl Writer {
                 let q = quoted(s);
                 match style {
                     Style::Normal => Piece::same(q, Edge::Other),
-                    Style::Bold | Style::BoldRoman => {
-                        Piece::new(format!("bold {{{q}}}"), Edge::BoldText, Edge::Other)
-                    }
+                    Style::Bold | Style::BoldRoman => Piece::new(format!("bold {{{q}}}"), Edge::BoldText, Edge::Other),
                     Style::Italic => {
-                        let body = if s.chars().nth(1).is_some() {
-                            format!("{{{s}}}")
-                        } else {
-                            s.clone()
-                        };
+                        let body = if s.chars().nth(1).is_some() { format!("{{{s}}}") } else { s.clone() };
                         Piece::new(format!("ital {body}"), Edge::ItalicText, Edge::Other)
                     }
                     Style::Mono => Piece::same(format!("font fixed {q}"), Edge::Other),
                     Style::Sans => Piece::same(format!("font sans {q}"), Edge::Other),
-                    st => Piece::new(
-                        format!("{} {{{q}}}", attributes(*st)),
-                        Edge::BoldText,
-                        Edge::Other,
-                    ),
+                    st => Piece::new(format!("{} {{{q}}}", attributes(*st)), Edge::BoldText, Edge::Other),
                 }
             }
             Exp::Styled(style, l) => self.styled(*style, l)?,
@@ -516,11 +473,7 @@ impl Writer {
                 let (open, close) = (delimiter(open, false)?, delimiter(close, true)?);
                 let mut s = String::new();
                 if let [Fence::Exp(Exp::Frac(FracKind::NoBar, a, b))] = body.as_slice() {
-                    s = format!(
-                        "binom{{{}}}{{{}}}",
-                        self.contents(a)?.trim(),
-                        self.contents(b)?.trim()
-                    );
+                    s = format!("binom{{{}}}{{{}}}", self.contents(a)?.trim(), self.contents(b)?.trim());
                 } else {
                     let mut run = Vec::new();
                     for f in body {
@@ -539,32 +492,15 @@ impl Writer {
                     }
                     s.push_str(self.list(&run, false)?.trim());
                 }
-                Piece::new(
-                    format!("left {open} {} right {close}", s.trim()),
-                    Edge::Left,
-                    Edge::Right,
-                )
+                Piece::new(format!("left {open} {} right {close}", s.trim()), Edge::Left, Edge::Right)
             }
             Exp::Frac(kind, a, b) => self.fraction(*kind, a, b)?,
-            Exp::Sqrt(a) => Piece::new(
-                format!("sqrt {{{}}}", self.operand(a)?),
-                Edge::Root,
-                Edge::Other,
-            ),
-            Exp::Root(i, a) => Piece::new(
-                format!("nroot {{{}}} {{{}}}", self.operand(i)?, self.operand(a)?),
-                Edge::Root,
-                Edge::Other,
-            ),
-            Exp::Scripts { base, sub, sup } => {
-                self.scripts(base, sub.as_deref(), sup.as_deref())?
+            Exp::Sqrt(a) => Piece::new(format!("sqrt {{{}}}", self.operand(a)?), Edge::Root, Edge::Other),
+            Exp::Root(i, a) => {
+                Piece::new(format!("nroot {{{}}} {{{}}}", self.operand(i)?, self.operand(a)?), Edge::Root, Edge::Other)
             }
-            Exp::Limits {
-                movable,
-                base,
-                under,
-                over,
-            } => {
+            Exp::Scripts { base, sub, sup } => self.scripts(base, sub.as_deref(), sup.as_deref())?,
+            Exp::Limits { movable, base, under, over } => {
                 if *movable && !self.display {
                     self.scripts(base, under.as_deref(), over.as_deref())?
                 } else {
@@ -594,11 +530,7 @@ impl Writer {
             FracKind::Display => false,
             FracKind::Normal => !self.display,
             FracKind::NoBar => {
-                let s = format!(
-                    "binom{{{}}}{{{}}}",
-                    self.contents(a)?.trim(),
-                    self.contents(b)?.trim()
-                );
+                let s = format!("binom{{{}}}{{{}}}", self.contents(a)?.trim(), self.contents(b)?.trim());
                 return Ok(Piece::same(s, Edge::Other));
             }
         };
@@ -620,19 +552,10 @@ impl Writer {
     fn scripts(&self, base: &Exp, sub: Option<&Exp>, sup: Option<&Exp>) -> Res<Piece> {
         let large = limits_operator(base).is_some() && matches!(base, Exp::Sym(..));
         // A prime closes the scripts; further ones need another base.
-        if let Exp::Scripts {
-            base: b,
-            sub: inner,
-            sup: Some(p),
-        } = base
-        {
+        if let Exp::Scripts { base: b, sub: inner, sup: Some(p) } = base {
             let ticks = sup.is_some_and(is_prime);
             if is_prime(p) && !ticks && (sup.is_some() || inner.is_none()) {
-                let first = if inner.is_some() {
-                    inner.as_deref()
-                } else {
-                    sub
-                };
+                let first = if inner.is_some() { inner.as_deref() } else { sub };
                 let mut out = self.scripts(b, first, Some(p))?;
                 if let Some(e) = sup {
                     out.s.push_str(&format!(" {{}}^{}", self.script(e)?));
@@ -649,10 +572,7 @@ impl Writer {
     }
 
     fn attach(&self, base: Piece, sub: Option<&Exp>, sup: Option<&Exp>) -> Res<Piece> {
-        let stacked = Writer {
-            stacked: true,
-            ..*self
-        };
+        let stacked = Writer { stacked: true, ..*self };
         let mut s = base.s;
         if let Some(e) = sub {
             s.push_str(&format!("_{}", stacked.script(e)?));
@@ -666,14 +586,12 @@ impl Writer {
     }
 
     fn limits(&self, base: &Exp, under: Option<&Exp>, over: Option<&Exp>) -> Res<Piece> {
-        let stacked = Writer {
-            stacked: true,
-            ..*self
-        };
+        let stacked = Writer { stacked: true, ..*self };
         let limit = |e: &Exp| -> Res<String> {
             let s = stacked.contents(e)?;
             let s = s.trim();
-            let signed = matches!(e, Exp::Group(l) if matches!(l.first(), Some(Exp::Sym(_, s)) if s == "+" || s == "−"));
+            let signed =
+                matches!(e, Exp::Group(l) if matches!(l.first(), Some(Exp::Sym(_, s)) if s == "+" || s == "−"));
             Ok(
                 if s.is_empty()
                     || signed
@@ -706,10 +624,7 @@ impl Writer {
         };
         if let (None, Some(Exp::Sym(Class::Rel, s))) = (under, over) {
             if s == "→" {
-                return Ok(Piece::same(
-                    format!("vec {}", self.script(base)?),
-                    Edge::Accent,
-                ));
+                return Ok(Piece::same(format!("vec {}", self.script(base)?), Edge::Accent));
             }
         }
         match (mark(under), mark(over)) {
@@ -728,32 +643,17 @@ impl Writer {
             }
             (Some(m), None) if over.is_none() => match m.as_str() {
                 "⏟" | "⎵" => return self.brace(base, "underbrace", None),
-                "_" | "\u{332}" => {
-                    return Ok(Piece::same(
-                        format!("underline {}", self.script(base)?),
-                        Edge::Other,
-                    ))
-                }
+                "_" | "\u{332}" => return Ok(Piece::same(format!("underline {}", self.script(base)?), Edge::Other)),
                 _ => {}
             },
             _ => {}
         }
-        if let Exp::Limits {
-            movable: false,
-            base: inner,
-            under: u,
-            over: o,
-        } = base
-        {
+        if let Exp::Limits { movable: false, base: inner, under: u, over: o } = base {
             let script = under.or(over);
             if under.is_none() || over.is_none() {
                 match (mark(u.as_deref()), mark(o.as_deref())) {
-                    (Some(m), None) if m == "⏟" || m == "⎵" => {
-                        return self.brace(inner, "underbrace", script)
-                    }
-                    (None, Some(m)) if m == "⏞" || m == "⎴" => {
-                        return self.brace(inner, "overbrace", script)
-                    }
+                    (Some(m), None) if m == "⏟" || m == "⎵" => return self.brace(inner, "underbrace", script),
+                    (None, Some(m)) if m == "⏞" || m == "⎴" => return self.brace(inner, "overbrace", script),
                     _ => {}
                 }
             } else {
@@ -771,8 +671,7 @@ impl Writer {
         }
         let arrow = matches!(base, Exp::Sym(_, s) if matches!(s.as_str(), "→" | "←"));
         if arrow || matches!(base, Exp::Func(_)) {
-            let shown =
-                |e: Option<&'_ Exp>| !e.is_some_and(|e| matches!(e, Exp::Group(l) if l.is_empty()));
+            let shown = |e: Option<&'_ Exp>| !e.is_some_and(|e| matches!(e, Exp::Group(l) if l.is_empty()));
             let (under, over) = (under.filter(|_| shown(under)), over.filter(|_| shown(over)));
             let mut s = match base {
                 Exp::Sym(_, s) => symbol_name(s).to_string(),
@@ -837,11 +736,7 @@ impl Writer {
             }
             Style::Normal => end = Edge::Word,
             Style::Sans | Style::Mono => (start, end) = (Edge::Word, Edge::Word),
-            Style::DoubleStruck
-            | Style::Script
-            | Style::BoldScript
-            | Style::Fraktur
-            | Style::BoldFraktur => {
+            Style::DoubleStruck | Style::Script | Style::BoldScript | Style::Fraktur | Style::BoldFraktur => {
                 body = plain(l).map_or(String::new(), |s| alphabets::styled_str(style, &s));
             }
             _ => {}
@@ -876,11 +771,7 @@ impl Writer {
                     _ if mixed => Some("alignc"),
                     _ => None,
                 };
-                let w = Writer {
-                    stacked: false,
-                    aligned: align,
-                    ..*self
-                };
+                let w = Writer { stacked: false, aligned: align, ..*self };
                 let cell = row.get(j).map_or(&[][..], Vec::as_slice);
                 let s = match cell {
                     [e @ Exp::Group(_)] if self.stacked => w.operand(e)?,
@@ -935,9 +826,7 @@ fn symbol(class: Class, s: &str) -> Piece {
         "∑" | "∫" => return Piece::new(format!("{name} "), Edge::Other, Edge::Spaced),
         "*" => return Piece::same(name, Edge::Other),
         "¬" | "∀" | "∂" | "∃" | "∇" => return Piece::same(name, Edge::Prefix),
-        "−" | "-" if !matches!(class, Class::Bin | Class::Rel) => {
-            return Piece::new(name, Edge::Other, Edge::Minus)
-        }
+        "−" | "-" if !matches!(class, Class::Bin | Class::Rel) => return Piece::new(name, Edge::Other, Edge::Minus),
         _ => {}
     }
     // Letters and digits that were given another class.

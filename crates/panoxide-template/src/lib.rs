@@ -90,7 +90,11 @@ pub fn default_template(format: &str) -> Option<&'static str> {
         "jats" => "jats_archiving",
         "epub" => "epub3",
         "markdown_strict" | "markdown_phpextra" | "markdown_mmd" | "markdown_github" | "gfm" | "commonmark_x" => {
-            if format == "commonmark_x" || format == "gfm" { "commonmark" } else { "markdown" }
+            if format == "commonmark_x" || format == "gfm" {
+                "commonmark"
+            } else {
+                "markdown"
+            }
         }
         "asciidoctor" | "asciidoc_legacy" => "asciidoc",
         "fodt" | "odt" => "opendocument",
@@ -183,9 +187,7 @@ fn meta_value(
 ) -> Result<Val> {
     Ok(match v {
         MetaValue::MetaMap(m) => Val::Map(meta_map(m, blocks, inlines)?),
-        MetaValue::MetaList(l) => {
-            Val::List(l.iter().map(|x| meta_value(x, blocks, inlines)).collect::<Result<_>>()?)
-        }
+        MetaValue::MetaList(l) => Val::List(l.iter().map(|x| meta_value(x, blocks, inlines)).collect::<Result<_>>()?),
         MetaValue::MetaBool(b) => Val::Bool(*b),
         MetaValue::MetaString(s) => inlines(&panoxide_core::builder::text(s))?.into(),
         MetaValue::MetaInlines(i) => inlines(i)?.into(),

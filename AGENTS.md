@@ -18,7 +18,9 @@ panoxide is MIT OR Apache-2.0. pandoc is GPL-2.0-or-later.
   never committed).
 - BSD/MIT/ISC packages may be read and ported: pandoc-types, doclayout,
   doctemplates, commonmark-hs, commonmark-extensions, commonmark-pandoc,
-  citeproc, unicode-collation; texmath is NOT allowed (GPL), skylighting is NOT allowed (GPL).
+  citeproc, unicode-collation, gridtables, djot, typst-hs, hslua modules,
+  pandoc-lua-marshal, ipynb, zip-archive and the others listed under
+  `licenses/`. texmath and skylighting are GPL and NOT allowed.
   A ported file starts with a comment naming the upstream package, version and
   module, followed by the upstream copyright line and license name, and the
   upstream license text is added under `licenses/`.

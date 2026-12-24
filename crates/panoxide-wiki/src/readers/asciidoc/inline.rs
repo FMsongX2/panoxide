@@ -23,23 +23,7 @@ pub fn parse_inlines(p: &mut P, text: &str) -> Vec<Inline> {
 fn is_plain(c: char) -> bool {
     !matches!(
         c,
-        '*' | '_'
-            | '`'
-            | '#'
-            | '~'
-            | '^'
-            | '+'
-            | '"'
-            | '\''
-            | '('
-            | '{'
-            | '\\'
-            | '<'
-            | '&'
-            | '['
-            | '/'
-            | ':'
-            | '@'
+        '*' | '_' | '`' | '#' | '~' | '^' | '+' | '"' | '\'' | '(' | '{' | '\\' | '<' | '&' | '[' | '/' | ':' | '@'
     )
 }
 
@@ -109,8 +93,25 @@ fn cut(plain: &mut Vec<&str>, n: usize) {
 }
 
 const MACROS: [&str; 19] = [
-    "footnoteref", "indexterm2", "asciimath", "indexterm", "latexmath", "footnote", "anchor", "mailto", "image",
-    "icon", "link", "menu", "pass", "stem", "xref", "btn", "kbd", "https", "http",
+    "footnoteref",
+    "indexterm2",
+    "asciimath",
+    "indexterm",
+    "latexmath",
+    "footnote",
+    "anchor",
+    "mailto",
+    "image",
+    "icon",
+    "link",
+    "menu",
+    "pass",
+    "stem",
+    "xref",
+    "btn",
+    "kbd",
+    "https",
+    "http",
 ];
 
 /// At a colon: a macro or URL scheme whose name ends the plain text so far.
@@ -150,7 +151,8 @@ fn is_email_local(c: char) -> bool {
 /// Tries e-mail addresses whose local part starts within the plain text.
 fn email_at(p: &mut P, plain: &mut Vec<&str>) -> Option<Inline> {
     let piece = *plain.last()?;
-    let start = piece.rfind(|c| !is_email_local(c)).map_or(0, |i| i + piece[i..].chars().next().map_or(1, char::len_utf8));
+    let start =
+        piece.rfind(|c| !is_email_local(c)).map_or(0, |i| i + piece[i..].chars().next().map_or(1, char::len_utf8));
     let mut local = &piece[start..];
     loop {
         local = local.trim_start_matches(|c| !is_alpha(c));

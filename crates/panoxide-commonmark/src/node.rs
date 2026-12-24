@@ -74,23 +74,43 @@ pub enum Kind<'a> {
     /// Link reference definitions taken from a paragraph.
     Definitions,
     IndentedCode,
-    FencedCode { fence: Fence, info: String, attrs: Attributes },
-    RawFenced { fence: Fence, format: String },
+    FencedCode {
+        fence: Fence,
+        info: String,
+        attrs: Attributes,
+    },
+    RawFenced {
+        fence: Fence,
+        format: String,
+    },
     BlockQuote,
     Alert(&'static str),
     AtxHeading(i64),
     SetextHeading(i64),
     ThematicBreak,
-    List { marker: Marker, task: bool, tight: bool },
+    List {
+        marker: Marker,
+        task: bool,
+        tight: bool,
+    },
     ListItem(Item),
     /// Condition that ends the block (1 to 7), or 0 when it has ended.
     RawHtml(u8),
     Attributes(Attributes),
-    FencedDiv { fence: Fence, attrs: Attributes },
-    Footnote { label: String },
+    FencedDiv {
+        fence: Fence,
+        attrs: Attributes,
+    },
+    Footnote {
+        label: String,
+    },
     DefinitionList,
-    DefinitionItem { tight: bool },
-    Definition { indent: u32 },
+    DefinitionItem {
+        tight: bool,
+    },
+    Definition {
+        indent: u32,
+    },
     Table(Box<Table<'a>>),
 }
 

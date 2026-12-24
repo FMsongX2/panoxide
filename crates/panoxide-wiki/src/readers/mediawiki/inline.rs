@@ -83,7 +83,17 @@ fn is_special(c: char) -> bool {
 
 impl<'r, 'a, 's> InlineParser<'r, 'a, 's> {
     pub fn new(r: &'r Reader<'a>, s: &'s str, pos: usize) -> Self {
-        InlineParser { r, s, pos, spaces: false, within: None, single: false, quote: Quote::None, error: None, last: Vec::new() }
+        InlineParser {
+            r,
+            s,
+            pos,
+            spaces: false,
+            within: None,
+            single: false,
+            quote: Quote::None,
+            error: None,
+            last: Vec::new(),
+        }
     }
 
     /// The error for markup that has to be closed but is not.
@@ -146,9 +156,10 @@ impl<'r, 'a, 's> InlineParser<'r, 'a, 's> {
                         break;
                     }
                     if until != Until::Item
-                        && (self.pos + 1 >= self.s.len() || self.r.ends_paragraph(self.s, self.pos + 1)) {
-                            break;
-                        }
+                        && (self.pos + 1 >= self.s.len() || self.r.ends_paragraph(self.s, self.pos + 1))
+                    {
+                        break;
+                    }
                     self.pos += 1;
                     // Skip lines that only have a comment.
                     while let Some(n) = html::comment(self.rest()).filter(|n| is_blank(&self.rest()[*n..])) {
@@ -293,7 +304,9 @@ impl<'r, 'a, 's> InlineParser<'r, 'a, 's> {
     fn marked(&mut self) -> Option<Inline> {
         self.strong().or_else(|| {
             let start = self.pos;
-            if !self.rest().starts_with("''") || self.rest()[2..].starts_with("''") && !self.rest()[2..].starts_with("'''") {
+            if !self.rest().starts_with("''")
+                || self.rest()[2..].starts_with("''") && !self.rest()[2..].starts_with("'''")
+            {
                 return None;
             }
             let content = self.enclosed(start + 2, "''", Until::Text("''"))?;
@@ -646,8 +659,24 @@ fn is_closing(s: &str, name: &str) -> bool {
 /// Text after the name of an option makes the whole image invalid.
 fn image_option(s: &str, a: &mut Attr) -> Option<usize> {
     const NAMES: [&str; 18] = [
-        "border", "frameless", "frame", "thumbnail", "thumb", "upright", "left", "right", "center", "none", "baseline",
-        "middle", "sub", "super", "text-top", "text-bottom", "top", "bottom",
+        "border",
+        "frameless",
+        "frame",
+        "thumbnail",
+        "thumb",
+        "upright",
+        "left",
+        "right",
+        "center",
+        "none",
+        "baseline",
+        "middle",
+        "sub",
+        "super",
+        "text-top",
+        "text-bottom",
+        "top",
+        "bottom",
     ];
     if let Some(name) = NAMES.iter().find(|n| s.starts_with(**n)) {
         return Some(name.len());

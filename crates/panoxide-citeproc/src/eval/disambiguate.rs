@@ -164,10 +164,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
                 for n in ns.iter().take(if primary { 1 } else { usize::MAX }) {
                     if let Some(f) = &n.family {
                         if seen.insert(n.clone()) {
-                            families
-                                .entry((n.non_dropping_particle.clone(), f.clone()))
-                                .or_default()
-                                .push(n.clone());
+                            families.entry((n.non_dropping_particle.clone(), f.clone())).or_default().push(n.clone());
                         }
                     }
                 }
@@ -205,9 +202,8 @@ impl<O: CiteprocOutput> Eval<'_, O> {
         let mut n = 1;
         while n <= rest.iter().map(|d| d.names.len()).max().unwrap_or(0) {
             let shown: Vec<Vec<Name>> = rest.iter().map(|d| self.comparable_names(rule, n, d)).collect();
-            let unique: Vec<bool> = (0..rest.len())
-                .map(|i| (0..rest.len()).all(|j| rest[i] == rest[j] || shown[i] != shown[j]))
-                .collect();
+            let unique: Vec<bool> =
+                (0..rest.len()).map(|i| (0..rest.len()).all(|j| rest[i] == rest[j] || shown[i] != shown[j])).collect();
             if unique.contains(&true) {
                 for d in &rest {
                     self.disamb_mut(&d.item, |x| x.et_al_names = Some(n as i64));
@@ -258,9 +254,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
             for &(item, name) in &column {
                 let lang = self.locale.language.as_ref();
                 let mut same_family = column.iter().map(|(_, n)| *n).filter(|n| {
-                    *n != name
-                        && n.family == name.family
-                        && n.non_dropping_particle == name.non_dropping_particle
+                    *n != name && n.family == name.family && n.non_dropping_particle == name.non_dropping_particle
                 });
                 let Some(first) = same_family.next() else { continue };
                 let same_initials =

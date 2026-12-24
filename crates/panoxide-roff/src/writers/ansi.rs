@@ -8,8 +8,8 @@ use panoxide_core::util::blocks_to_inlines;
 use panoxide_core::{Env, Highlighting, Output, Result, WrapOption, WriterOptions};
 use panoxide_highlight::{first_line_number, Style, TokenStyle};
 use panoxide_layout::{
-    bg, blankline, bold, cblock, cr, fg, hsep, italic, lblock, link, literal, nest, prefixed, rblock, strikeout, underlined,
-    vcat, vfill, vsep, Color, Doc,
+    bg, blankline, bold, cblock, cr, fg, hsep, italic, lblock, link, literal, nest, prefixed, rblock, strikeout,
+    underlined, vcat, vfill, vsep, Color, Doc,
 };
 use panoxide_template::{Context, Val};
 use panoxide_writer::{list_markers, make_sections, math_warning, place_rows, SectionOptions};
@@ -22,15 +22,21 @@ pub fn write_ansi(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<O
         Highlighting::Style(name) => panoxide_highlight::style(name).ok(),
         _ => None,
     };
-    let mut w = Ansi { opts, style, warnings: Vec::new(), notes: Vec::new(), in_figure: false, in_table: false, columns: opts.columns };
+    let mut w = Ansi {
+        opts,
+        style,
+        warnings: Vec::new(),
+        notes: Vec::new(),
+        in_figure: false,
+        in_table: false,
+        columns: opts.columns,
+    };
     let mut ctx = Context::new();
     if opts.standalone() {
         let cell = RefCell::new(&mut w);
-        ctx = panoxide_template::meta_context(
-            &doc.meta,
-            &mut |b| Ok(cell.borrow_mut().blocks(b)),
-            &mut |i| Ok(cell.borrow_mut().inlines(i)),
-        )?;
+        ctx = panoxide_template::meta_context(&doc.meta, &mut |b| Ok(cell.borrow_mut().blocks(b)), &mut |i| {
+            Ok(cell.borrow_mut().inlines(i))
+        })?;
         if let Some(title) = w.title_block(&ctx) {
             ctx.define("titleblock", title);
         }
@@ -153,7 +159,9 @@ impl Ansi<'_> {
                     end_block(cr() + body)
                 }
             }
-            Block::BulletList(items) => self.narrower(2, |w| vsep(items.iter().map(|it| literal("• ") + nest(2, w.blocks(it))))),
+            Block::BulletList(items) => {
+                self.narrower(2, |w| vsep(items.iter().map(|it| literal("• ") + nest(2, w.blocks(it)))))
+            }
             Block::OrderedList(attrs, items) => {
                 let markers: Vec<String> = list_markers(attrs).take(items.len()).collect();
                 let width = markers.iter().map(String::len).max().unwrap_or(0);
@@ -190,13 +198,14 @@ impl Ansi<'_> {
         let bodies: Vec<Doc> = self.narrower(if narrow { width } else { 4 }, |w| {
             items.iter().map(|(_, definitions)| vsep(definitions.iter().map(|d| w.blocks(d)))).collect()
         });
-        let items = terms.into_iter().zip(bodies).map(|(term, body)| match (term.is_empty(), body.is_empty(), narrow) {
-            (true, true, _) => Doc::Empty,
-            (true, false, true) => nest(width + 1, body),
-            (_, true, true) => rblock(width, term),
-            (_, false, true) => rblock(width, term) + " " + nest(width + 1, body),
-            (_, _, false) => vcat([term, nest(4, body)]),
-        });
+        let items =
+            terms.into_iter().zip(bodies).map(|(term, body)| match (term.is_empty(), body.is_empty(), narrow) {
+                (true, true, _) => Doc::Empty,
+                (true, false, true) => nest(width + 1, body),
+                (_, true, true) => rblock(width, term),
+                (_, false, true) => rblock(width, term) + " " + nest(width + 1, body),
+                (_, _, false) => vcat([term, nest(4, body)]),
+            });
         end_block(vsep(items))
     }
 
@@ -432,15 +441,16 @@ fn escape(t: &TokenStyle) -> String {
 fn closest_color(color: &str, base: u8) -> Option<u8> {
     let rgb = u32::from_str_radix(color.trim_start_matches('#'), 16).ok()?;
     let channels = [rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255];
-    (0..16u8).min_by_key(|&i| {
-        let level = |bit: u8| match (i, i >> bit & 1) {
-            (7, _) => 192,
-            (8, _) => 128,
-            (0..=6, 1) => 128,
-            (_, 1) => 255,
-            _ => 0,
-        };
-        channels.iter().enumerate().map(|(bit, &c)| c.abs_diff(level(bit as u8))).sum::<u32>()
-    })
-    .map(|i| if i < 8 { base + i } else { base + 60 + i - 8 })
+    (0..16u8)
+        .min_by_key(|&i| {
+            let level = |bit: u8| match (i, i >> bit & 1) {
+                (7, _) => 192,
+                (8, _) => 128,
+                (0..=6, 1) => 128,
+                (_, 1) => 255,
+                _ => 0,
+            };
+            channels.iter().enumerate().map(|(bit, &c)| c.abs_diff(level(bit as u8))).sum::<u32>()
+        })
+        .map(|i| if i < 8 { base + i } else { base + 60 + i - 8 })
 }

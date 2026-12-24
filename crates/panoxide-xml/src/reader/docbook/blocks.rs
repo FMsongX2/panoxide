@@ -100,7 +100,7 @@ impl Reader<'_> {
         match e.name.as_str() {
             "para" | "simpara" | "ackno" | "biblioentry" | "bibliomisc" | "bibliomixed" => {
                 self.mixed(&e.nodes, Block::Para, out)
-            },
+            }
             "article" | "book" => {
                 if !self.metadata_allowed {
                     self.in_book = e.is("book");
@@ -166,9 +166,8 @@ impl Reader<'_> {
                 out.push(list);
             }
             "calloutlist" => {
-                let list = self.titled(e, |r| {
-                    Block::BulletList(e.children("callout").map(|c| r.blocks(&c.nodes)).collect())
-                });
+                let list =
+                    self.titled(e, |r| Block::BulletList(e.children("callout").map(|c| r.blocks(&c.nodes)).collect()));
                 out.push(list);
             }
             "procedure" | "substeps" => {
@@ -299,8 +298,20 @@ impl Reader<'_> {
 fn is_section(name: &str) -> bool {
     matches!(
         name,
-        "sect1" | "sect2" | "sect3" | "sect4" | "sect5" | "section" | "refsect1" | "refsect2" | "refsect3"
-            | "refsection" | "simplesect" | "qandadiv" | "bibliography" | "bibliodiv"
+        "sect1"
+            | "sect2"
+            | "sect3"
+            | "sect4"
+            | "sect5"
+            | "section"
+            | "refsect1"
+            | "refsect2"
+            | "refsect3"
+            | "refsection"
+            | "simplesect"
+            | "qandadiv"
+            | "bibliography"
+            | "bibliodiv"
     )
 }
 

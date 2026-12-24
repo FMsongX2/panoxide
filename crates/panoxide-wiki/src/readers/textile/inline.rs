@@ -125,7 +125,8 @@ impl<'r, 'a> InlineParser<'r, 'a> {
             Until::End => false,
             Until::Term => rest.starts_with(":="),
             Until::Mark(m) => {
-                rest.strip_prefix(m).is_some_and(|r| r.is_empty() || (r.starts_with(is_boundary) && !(m == "-" && r.starts_with('-'))))
+                rest.strip_prefix(m)
+                    .is_some_and(|r| r.is_empty() || (r.starts_with(is_boundary) && !(m == "-" && r.starts_with('-'))))
                     && !self.s[..self.pos].ends_with(char::is_whitespace)
             }
             Until::Bracketed(m) => rest.strip_prefix(m).is_some_and(|r| r.starts_with(']')),
@@ -147,7 +148,9 @@ impl<'r, 'a> InlineParser<'r, 'a> {
         let mut text: Option<String> = None;
         let found = match c {
             '<' => {
-                if let Some((raw, n)) = self.raw_text("<notextile>", "</notextile>").or_else(|| self.raw_text("==", "==")) {
+                if let Some((raw, n)) =
+                    self.raw_text("<notextile>", "</notextile>").or_else(|| self.raw_text("==", "=="))
+                {
                     self.pos += n;
                     text = Some(raw.to_string());
                     None

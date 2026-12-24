@@ -86,9 +86,9 @@ pub static FUNCTIONS: &[Func] = &[
         let old = a.req(1, "old", peek_text)?;
         let new = a.req(2, "new", peek_text)?;
         let what = if Path::new(&old).is_dir() { "renameDirectory" } else { "renameFile" };
-        std::fs::rename(&old, &new).map(|_| 0).map_err(|e| {
-            LuaError::msg(format!("{what}:renamePath:rename '{old}' to '{new}': {}", describe_io(&e)))
-        })
+        std::fs::rename(&old, &new)
+            .map(|_| 0)
+            .map_err(|e| LuaError::msg(format!("{what}:renamePath:rename '{old}' to '{new}': {}", describe_io(&e))))
     }),
     Func::new("times", |l| {
         let p = path_arg(l, "times", "filepath")?;
@@ -193,7 +193,8 @@ fn invoke(l: Lua, f: c_int, arg: Option<&str>) -> LuaResult<c_int> {
 }
 
 fn temp_dir_in(parent: &Path, template: &str) -> LuaResult<PathBuf> {
-    let mut n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos() as u64
+    let mut n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()
+        as u64
         ^ (u64::from(std::process::id()) << 32);
     loop {
         let d = parent.join(format!("{template}-{n:016x}"));
@@ -291,9 +292,9 @@ fn xdg(l: Lua) -> LuaResult<c_int> {
         }
     };
     let home = |name: &str, default: &str| -> String {
-        let base = var(name).filter(|v| v.starts_with('/')).unwrap_or_else(|| {
-            crate::filepath::combine(&std::env::var("HOME").unwrap_or_default(), default)
-        });
+        let base = var(name)
+            .filter(|v| v.starts_with('/'))
+            .unwrap_or_else(|| crate::filepath::combine(&std::env::var("HOME").unwrap_or_default(), default));
         if file.is_empty() {
             base
         } else {

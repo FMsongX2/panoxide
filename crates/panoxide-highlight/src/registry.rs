@@ -114,7 +114,9 @@ impl Registry {
         };
         for f in directory().and_then(|d| std::fs::read_dir(d).ok()).into_iter().flatten().flatten() {
             let path = f.path();
-            let Some(file) = path.file_name().and_then(|n| n.to_str()).filter(|n| n.ends_with(".xml")) else { continue };
+            let Some(file) = path.file_name().and_then(|n| n.to_str()).filter(|n| n.ends_with(".xml")) else {
+                continue;
+            };
             let short = definition::short_name(file);
             let entry = Entry::new(file, Source::File(path.clone()));
             if !r.languages.iter().any(|l| l.short == short) {
@@ -138,9 +140,9 @@ impl Registry {
 
     fn by_pattern(&self, class: &str) -> Option<&Language> {
         let file = format!(".{class}");
-        self.languages.iter().find(|l| {
-            l.patterns.iter().any(|p| p.starts_with('*') && (glob(p, &file) || glob(p, class)))
-        })
+        self.languages
+            .iter()
+            .find(|l| l.patterns.iter().any(|p| p.starts_with('*') && (glob(p, &file) || glob(p, class))))
     }
 
     fn find(&self, class: &str) -> Option<&Language> {
@@ -201,7 +203,9 @@ pub fn add(path: &Path) -> Result<(), String> {
 
 /// The definition a rule names, by exact syntax name.
 pub fn by_name(name: &str) -> Option<&'static Definition> {
-    with(|r| r.languages.iter().find(|l| l.name == name).and_then(|l| r.entries.get(&l.short).copied()))?.definition().ok()
+    with(|r| r.languages.iter().find(|l| l.name == name).and_then(|l| r.entries.get(&l.short).copied()))?
+        .definition()
+        .ok()
 }
 
 /// A language found by a code block class.
@@ -253,8 +257,7 @@ pub fn check_installed(name: &str) -> Result<(), Failure> {
 }
 
 pub fn short_names() -> Vec<String> {
-    let mut v: Vec<String> =
-        with(|r| r.languages.iter().filter(|l| !l.hidden).map(|l| l.short.clone()).collect());
+    let mut v: Vec<String> = with(|r| r.languages.iter().filter(|l| !l.hidden).map(|l| l.short.clone()).collect());
     v.sort();
     v
 }

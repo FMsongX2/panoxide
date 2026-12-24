@@ -200,7 +200,11 @@ impl<'e> Reader<'e> {
     fn offset_of(&self, line: &str) -> usize {
         let text = self.includes.last().map_or(self.source, |(_, text)| text);
         let at = (line.as_ptr() as usize).wrapping_sub(text.as_ptr() as usize);
-        if at <= text.len() { at } else { 0 }
+        if at <= text.len() {
+            at
+        } else {
+            0
+        }
     }
 
     /// Identifier for a heading, unique within the document.

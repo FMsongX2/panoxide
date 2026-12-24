@@ -247,7 +247,8 @@ impl<'a> Parser<'a> {
             let (line, next) = self.line();
             let marker: String = line.iter().collect();
             let marker = marker.trim_matches(is_blank);
-            let separate = self.src[next.min(self.src.len())..].iter().find(|c| !is_blank(**c)).is_none_or(|c| *c == '\n');
+            let separate =
+                self.src[next.min(self.src.len())..].iter().find(|c| !is_blank(**c)).is_none_or(|c| *c == '\n');
             let found = match marker {
                 "" | "*" if separate => ListKind::Bullet,
                 "1" | "1." if separate && items.is_empty() => ListKind::Ordered,

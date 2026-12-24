@@ -106,9 +106,7 @@ fn type_inlines(ty: &str) -> Vec<Inline> {
         plain.push_str(&rest[..start]);
         rest = &rest[start..];
         // Dots belong to names such as `zip.Entry`, but not to an ellipsis.
-        let end = rest.char_indices().find(|&(i, c)| {
-            !is_name(c) && !(c == '.' && rest[i + 1..].starts_with(is_name))
-        });
+        let end = rest.char_indices().find(|&(i, c)| !is_name(c) && !(c == '.' && rest[i + 1..].starts_with(is_name)));
         let (name, tail) = rest.split_at(end.map_or(rest.len(), |e| e.0));
         rest = tail;
         if UNKNOWN.contains(&name) {
@@ -296,7 +294,11 @@ pub fn documentation(l: Lua) -> LuaResult<c_int> {
         Some(s) => s,
         None => parse_format_spec("ansi", false)?,
     };
-    let opts = WriterOptions { format: spec.name, extensions: spec.extensions, ..crate::options::default_writer_options().opts };
+    let opts = WriterOptions {
+        format: spec.name,
+        extensions: spec.extensions,
+        ..crate::options::default_writer_options().opts
+    };
     super::pandoc::push_written(l, &Pandoc::new(Meta::new(), blocks), &opts)?;
     Ok(1)
 }

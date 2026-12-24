@@ -3,8 +3,7 @@
 use crate::attr::{parse_attributes, parse_raw_attribute};
 use crate::html::{Kind, Tag};
 use crate::parser::OpenElement;
-use crate::link::unescape;
-use crate::parser::{dedent, indent, is_blank, line_at, push_str, Context, Parser};
+use crate::parser::{blank_at, dedent, indent, is_blank, line_at, push_str, Context, Parser};
 use crate::state::{normalize_label, LinkRef, MAX_DEPTH};
 use panoxide_core::ast::*;
 use panoxide_core::builder::trim_inlines;
@@ -64,7 +63,7 @@ impl<'s> Parser<'s, '_, '_> {
     /// Skips the indentation that the content of the current HTML element has.
     fn skip_html_indent(&mut self) {
         let Some(&OpenElement { width, .. }) = self.ctx.html.last() else { return };
-        if width > 0 && (self.pos == 0 || self.src.as_bytes()[self.pos - 1] == b'\n') {
+        if width > 0 && self.at_line_start() {
             let lead = self.rest().len() - self.rest().trim_start_matches(' ').len();
             self.pos += lead.min(width);
         }
@@ -78,7 +77,16 @@ impl<'s> Parser<'s, '_, '_> {
 
     /// Whether the end tag of an open native div is at `pos`.
     fn div_tag_closes(&self, pos: usize) -> bool {
-        self.has(NATIVE_DIVS) && self.ctx.html.last().is_some_and(|e| e.name == "div") && self.open_tag_closes(pos).is_some()
+        let markup = self.has(MARKDOWN_IN_HTML_BLOCKS) || self.has(MARKDOWN_ATTRIBUTE);
+        let raw = self.has(RAW_HTML) && markup || self.src[pos..].starts_with('<');
+        raw && self.has(NATIVE_DIVS)
+            && self.ctx.html.last().is_some_and(|e| e.name == "div")
+            && self.open_tag_closes(pos).is_some()
+    }
+
+    /// Whether the line at `pos` starts with the end tag of the innermost element.
+    pub fn end_tag_line(&self, pos: usize) -> bool {
+        self.src[pos..].starts_with('<') && self.open_tag_closes(pos).is_some()
     }
 
     /// The end tag of the innermost open HTML element at `pos`, after spaces.
@@ -89,6 +97,10 @@ impl<'s> Parser<'s, '_, '_> {
             return None;
         }
         crate::html::tag(rest).filter(|t| t.kind == Kind::Close && t.name == name)
+    }
+
+    fn at_line_start(&self) -> bool {
+        self.pos == 0 || self.src.as_bytes()[self.pos - 1] == b'\n'
     }
 
     fn block(&mut self, out: &mut Blocks) {
@@ -133,8 +145,7 @@ impl<'s> Parser<'s, '_, '_> {
         if let Some(b) = self.attempt(|p| p.setext_heading()) {
             return out.push(b);
         }
-        let literate = self.has(LITERATE_HASKELL);
-        if literate {
+        if self.has(LITERATE_HASKELL) && self.at_line_start() && self.open_tag_closes(self.pos).is_none() {
             if let Some(b) = self.literate_code() {
                 return out.push(b);
             }
@@ -206,7 +217,7 @@ impl<'s> Parser<'s, '_, '_> {
             c if c == self.atx_mark() && lead == 0 && !self.has(BLANK_BEFORE_HEADER) => return true,
             b'`' if lead == 0 && self.has(BACKTICK_CODE_BLOCKS) && self.code_block_at(pos) => return true,
             b':' if self.div_fence_interrupts(pos) => return true,
-            b'<' if self.open_tag_closes(pos).is_some() => return true,
+            b'<' if lead == 0 && self.open_tag_closes(pos).is_some() => return true,
             _ => {}
         }
         (self.ctx.in_list || self.has(LISTS_WITHOUT_PRECEDING_BLANKLINE)) && self.item_starts(pos)
@@ -267,7 +278,12 @@ impl<'s> Parser<'s, '_, '_> {
             c if c == self.atx_mark() => !self.has(BLANK_BEFORE_HEADER) && lead == 0 && self.atx_heading_at(next),
             b'`' => self.code_block_at(next),
             b':' => self.div_fence_interrupts(next),
-            b'<' => lead == 0 && self.div_tag_closes(next),
+            b'<' => {
+                lead == 0
+                    && self.has(NATIVE_DIVS)
+                    && self.innermost_tag() == Some("div")
+                    && self.open_tag_closes(next).is_some()
+            }
             _ => false,
         };
         !block && (self.ctx.in_list || !self.has(LISTS_WITHOUT_PRECEDING_BLANKLINE))
@@ -289,7 +305,11 @@ impl<'s> Parser<'s, '_, '_> {
     /// Character of ATX headings. In literate Haskell `#` at the start of a
     /// line is left to the C preprocessor.
     fn atx_mark(&self) -> u8 {
-        if self.has(LITERATE_HASKELL) { b'=' } else { b'#' }
+        if self.has(LITERATE_HASKELL) {
+            b'='
+        } else {
+            b'#'
+        }
     }
 
     fn atx_level(&self, line: &str) -> Option<usize> {
@@ -330,7 +350,11 @@ impl<'s> Parser<'s, '_, '_> {
             i = spaces(i + n);
         } else if b.get(i) == Some(&b'[') && b.get(i + 1) != Some(&b'^') && self.has(MMD_HEADER_IDENTIFIERS) {
             let line = line_at(self.src, i);
-            let end = line.find(']')?;
+            let mut depth = 0;
+            let end = line.find(|c: char| {
+                depth += i32::from(c == '[') - i32::from(c == ']');
+                depth == 0
+            })?;
             label = Some((i + 1, i + end));
             attr.0 = line[1..end].chars().filter(|c| !c.is_whitespace()).flat_map(char::to_lowercase).collect();
             i = spaces(i + end + 1);
@@ -413,7 +437,7 @@ impl<'s> Parser<'s, '_, '_> {
             }
             let spaced = lines.iter().all(|l| l.is_empty() || l.starts_with(' '));
             let tags = mark == b'<' && lines.iter().any(|l| l.starts_with(is_alpha));
-            if end >= self.src.len() || !is_blank(line_at(self.src, end)) || tags {
+            if end >= self.src.len() || !blank_at(self.src, end) || tags {
                 return None;
             }
             self.pos = end;
@@ -436,7 +460,7 @@ impl<'s> Parser<'s, '_, '_> {
             }
         }
         let after = end + "\\end{code}".len();
-        if !is_blank(line_at(self.src, after)) {
+        if !blank_at(self.src, after) {
             return None;
         }
         self.pos = after;
@@ -447,6 +471,7 @@ impl<'s> Parser<'s, '_, '_> {
     /// `*[HTML]: Hyper Text Markup Language` is recognized and dropped.
     fn abbreviation(&mut self) -> bool {
         let found = self.byte(1) == b'['
+            && self.byte(2) != b'^'
             && self.bracket_end(self.pos + 1).is_some_and(|e| self.src.as_bytes().get(e + 1) == Some(&b':'));
         if found {
             self.next_line();
@@ -464,7 +489,7 @@ impl<'s> Parser<'s, '_, '_> {
             }
         } else if !self.st.used_ids.insert(attr.0.clone()) {
             let mut next = self.pos;
-            while next < self.src.len() && is_blank(line_at(self.src, next)) {
+            while next < self.src.len() && blank_at(self.src, next) {
                 next = (next + line_at(self.src, next).len() + 1).min(self.src.len());
             }
             let at = self.position(next);
@@ -587,11 +612,14 @@ impl<'s> Parser<'s, '_, '_> {
         while i < self.src.len() {
             let line = line_at(self.src, i);
             i += line.len() + 1;
-            if is_blank(line) {
+            let col = indent(line, tab).0;
+            // Blank lines at the end only count if they are longer than the
+            // indentation and follow code.
+            if is_blank(line) && (col <= tab || kept < lines.len()) {
                 lines.push(dedent(line, tab, tab));
                 continue;
             }
-            if indent(line, tab).0 < tab {
+            if col < tab {
                 break;
             }
             lines.push(dedent(line, tab, tab));
@@ -623,7 +651,9 @@ impl<'s> Parser<'s, '_, '_> {
             } else if is_blank(line) || line[lead..].starts_with('>') || self.quote_line_ends(self.pos) {
                 break;
             } else {
-                text.push_str(line.trim_start_matches([' ', '\t']));
+                // White space matters if line breaks do not become spaces.
+                let keep = self.has(HARD_LINE_BREAKS) || self.has(IGNORE_LINE_BREAKS);
+                text.push_str(if keep { line } else { line.trim_start_matches([' ', '\t']) });
             }
             text.push('\n');
             lines += 1;
@@ -653,7 +683,7 @@ impl<'s> Parser<'s, '_, '_> {
             || ((self.ctx.in_list || self.has(LISTS_WITHOUT_PRECEDING_BLANKLINE)) && self.item_starts(pos))
             || (self.byte(0) == self.atx_mark() && !self.has(BLANK_BEFORE_HEADER))
             || self.div_fence_interrupts(pos)
-            || self.open_tag_closes(pos).is_some()
+            || self.end_tag_line(pos)
     }
 
     /// Context for text extracted from this one.
@@ -708,7 +738,8 @@ impl<'s> Parser<'s, '_, '_> {
             return None;
         }
         self.pos = (i + tail.len() + 1).min(self.src.len());
-        let inner = Context { fence: true, in_list: self.ctx.in_list, open_end: self.ctx.open_end, ..Context::default() };
+        let inner =
+            Context { fence: true, in_list: self.ctx.in_list, open_end: self.ctx.open_end, ..Context::default() };
         let outer = std::mem::replace(&mut self.ctx, inner);
         self.st.depth += 10;
         let blocks = if self.st.depth < MAX_DEPTH { self.blocks() } else { Vec::new() };
@@ -736,7 +767,7 @@ impl<'s> Parser<'s, '_, '_> {
         if tag.kind == Kind::Other {
             return start && self.has(RAW_HTML);
         }
-        if start && tag.name == "script" && self.has(RAW_HTML) {
+        if start && matches!(tag.name.as_str(), "script" | "style") && self.has(RAW_HTML) {
             return true;
         }
         if tag.name == "div" && tag.kind != Kind::Close && self.has(NATIVE_DIVS) && start {
@@ -755,10 +786,25 @@ impl<'s> Parser<'s, '_, '_> {
         self.st.opts.strip_comments && tag.text.starts_with("<!--")
     }
 
+    /// A complete element whose start tag has malformed attributes is kept as it is.
+    fn malformed_element(&mut self, out: &mut Blocks, start: usize) -> bool {
+        if !self.has(RAW_HTML) {
+            return false;
+        }
+        let Some(tag) = crate::html::malformed_tag(&self.src[start..]).filter(|t| t.is_block()) else { return false };
+        let Some(end) = self.element_end(start + tag.text.len(), &tag.name, true) else { return false };
+        out.push(Block::RawBlock("html".into(), self.src[start..end].to_string()));
+        self.after_tag(end);
+        if self.pos == end {
+            self.skip_spaces();
+        }
+        true
+    }
+
     fn html_block(&mut self, out: &mut Blocks) -> bool {
         let lead = self.line().len() - self.line().trim_start_matches([' ', '\t']).len();
         let start = self.pos + lead;
-        let Some(tag) = self.tag_at(start) else { return false };
+        let Some(tag) = self.tag_at(start) else { return lead == 0 && self.malformed_element(out, start) };
         // Indented tags only count when they can interrupt a paragraph.
         if !self.html_block_tag(&tag, lead == 0) {
             return false;
@@ -775,12 +821,20 @@ impl<'s> Parser<'s, '_, '_> {
                 return true;
             }
         }
-        // Whether the content is Markdown.
-        let inside = self.has(MARKDOWN_IN_HTML_BLOCKS)
-            || self.innermost_tag().is_some() && !tag.attr().2.iter().any(|(k, v)| k == "markdown" && v == "0");
+        // Whether the content is Markdown. Native divs do not count.
+        let raw = |name: &str| name != "div" || !self.has(NATIVE_DIVS);
+        let inside = self.has(MARKDOWN_IN_HTML_BLOCKS) && !self.has(MARKDOWN_ATTRIBUTE)
+            || self.has(MARKDOWN_ATTRIBUTE)
+                && self.innermost_tag().is_some_and(raw)
+                && !tag.attr().2.iter().any(|(k, v)| k == "markdown" && v == "0");
         if tag.kind != Kind::Other && !inside {
             if !self.html_element(out, start, &tag) {
                 out.push(Block::RawBlock("html".into(), tag.text.to_string()));
+                if self.has(MARKDOWN_ATTRIBUTE) && tag.kind == Kind::Open && tag.markdown() {
+                    let width = self.after_open_tag(end);
+                    self.ctx.html.push(OpenElement { name: tag.name, width, block: out.len() - 1 });
+                    return true;
+                }
                 self.after_tag(end);
                 if self.pos == end {
                     self.skip_spaces();
@@ -804,8 +858,21 @@ impl<'s> Parser<'s, '_, '_> {
                     if let Some(Block::RawBlock(_, start)) = out.get_mut(e.block) {
                         crate::html::normalize_start_tag(start);
                     }
-                } else if self.pos == end {
-                    self.skip_spaces();
+                } else {
+                    // `<embed></embed>`
+                    let n = out.len();
+                    let mut matched = false;
+                    if let Some(Block::RawBlock(_, s)) = n.checked_sub(2).and_then(|i| out.get_mut(i)) {
+                        if self.src[..start].ends_with(s.as_str())
+                            && crate::html::tag(s).is_some_and(|t| t.is_void() && t.name == tag.name)
+                        {
+                            crate::html::normalize_start_tag(s);
+                            matched = true;
+                        }
+                    }
+                    if !matched && self.pos == end {
+                        self.skip_spaces();
+                    }
                 }
             }
             Kind::Other => {
@@ -883,9 +950,16 @@ impl<'s> Parser<'s, '_, '_> {
         while let Some(n) = self.src[i..].find('<') {
             i += n;
             let Some(t) = self.tag_at(i) else {
-                i += 1;
+                // Whatever looks like a tag is skipped, except in scripts.
+                let letter = self.src[i + 1..].starts_with(char::is_alphabetic);
+                let end = if letter && name != "script" { crate::html::loose_tag_end(&self.src[i..]) } else { None };
+                i += end.unwrap_or(1);
                 continue;
             };
+            if t.name == "script" && t.kind == Kind::Open && name != "script" {
+                i = self.element_end(i + t.text.len(), "script", false)?;
+                continue;
+            }
             if t.name == name {
                 match t.kind {
                     Kind::Close => {
@@ -896,7 +970,7 @@ impl<'s> Parser<'s, '_, '_> {
                     _ => {}
                 }
             }
-            i += if nested || t.name == name { t.text.len() } else { 1 };
+            i += if name != "script" || t.name == name { t.text.len() } else { 1 };
             if depth == 0 {
                 return Some(i);
             }
@@ -911,23 +985,17 @@ impl<'s> Parser<'s, '_, '_> {
     /// has the attribute `markdown="1"`.
     fn html_element(&mut self, out: &mut Blocks, start: usize, tag: &Tag) -> bool {
         let end = start + tag.text.len();
-        if tag.kind == Kind::Open && self.has(MARKDOWN_ATTRIBUTE) {
-            let mut attr = tag.attr();
-            if let Some(i) = attr.2.iter().position(|(k, v)| k == "markdown" && matches!(v.as_str(), "1" | "block")) {
-                attr.2.remove(i);
-                out.push(Block::RawBlock("html".into(), render_tag(&tag.name, &attr)));
-                let width = self.after_open_tag(end);
-                self.ctx.html.push(OpenElement { name: tag.name.clone(), width, block: out.len() - 1 });
-                return true;
-            }
-        }
-        if tag.kind != Kind::Open || tag.is_void() || !tag.is_block() {
+        let close = match tag.kind {
+            Kind::Open if !tag.is_void() && tag.is_block() => self.element_end(end, &tag.name, true),
+            _ => None,
+        };
+        let Some(close) = close else { return false };
+        if self.has(MARKDOWN_ATTRIBUTE) && tag.markdown() {
             return false;
         }
-        let Some(end) = self.element_end(end, &tag.name, true) else { return false };
-        out.push(Block::RawBlock("html".into(), self.src[start..end].to_string()));
-        self.after_tag(end);
-        if self.pos == end {
+        out.push(Block::RawBlock("html".into(), self.src[start..close].to_string()));
+        self.after_tag(close);
+        if self.pos == close {
             self.skip_spaces();
         }
         true
@@ -948,7 +1016,7 @@ impl<'s> Parser<'s, '_, '_> {
             let line = self.line();
             if is_blank(line) {
                 let mut i = self.pos;
-                while i < self.src.len() && is_blank(line_at(self.src, i)) {
+                while i < self.src.len() && blank_at(self.src, i) {
                     i += line_at(self.src, i).len() + 1;
                 }
                 if i >= self.src.len() || indent(line_at(self.src, i), tab).0 < width {
@@ -964,7 +1032,7 @@ impl<'s> Parser<'s, '_, '_> {
             if !blank && stop(self, self.pos) {
                 break;
             }
-            text.push_str(&dedent(line, width, tab));
+            text.push_str(&if indent(line, tab).0 < width { line.into() } else { dedent(line, width, tab) });
             text.push('\n');
             blank = false;
             self.next_line();
@@ -990,8 +1058,9 @@ impl<'s> Parser<'s, '_, '_> {
                 self.next_line();
                 spaced = true;
             }
-            let lead = self.line().len() - dedent(self.line(), self.tab(), self.tab()).len();
-            self.pos += lead;
+            if indent(self.line(), self.tab()).0 >= self.tab() {
+                self.pos += self.line().len() - dedent(self.line(), self.tab(), self.tab()).len();
+            }
         }
         if self.at_end() || is_blank(self.line()) || spaced && self.note_marker(self.pos).is_some() {
             return self.define_note(label, Vec::new(), start);
@@ -1001,7 +1070,7 @@ impl<'s> Parser<'s, '_, '_> {
             self.pos += spaces - 1;
         }
         let mut text = self.indented_text(self.tab(), |p, pos| {
-            if p.div_fence_interrupts(pos) || p.open_tag_closes(pos).is_some() {
+            if p.div_fence_interrupts(pos) || p.end_tag_line(pos) {
                 return true;
             }
             let line = line_at(p.src, pos);
@@ -1038,15 +1107,12 @@ impl<'s> Parser<'s, '_, '_> {
             let label = &p.src[p.pos + 1..close];
             if p.src.as_bytes().get(close + 1) != Some(&b':')
                 || label.starts_with('^') && p.has(FOOTNOTES) && p.note_marker(p.pos).is_some()
-                || label.starts_with('@') && p.has(CITATIONS)
+                || p.has(CITATIONS) && p.citation_key(p.pos + 1).is_some()
             {
                 return None;
             }
             p.pos = close + 2;
-            let target = p.after_line_break(p.pos);
-            if p.byte(target - p.pos) != b'\n' {
-                p.pos = target;
-            }
+            p.pos = p.after_line_break(p.pos);
             let (url, title) = p.definition_target()?;
             let mut attr = Attr::empty();
             if p.has(LINK_ATTRIBUTES) {
@@ -1119,7 +1185,9 @@ impl<'s> Parser<'s, '_, '_> {
             }
             loop {
                 let attributes = self.has(LINK_ATTRIBUTES);
-                if self.byte(0) == b'{' && attributes && parse_attributes(self.rest()).is_some() {
+                if self.byte(0) == b'{' && attributes && parse_attributes(self.rest()).is_some()
+                    || url.is_empty() && self.has(MMD_LINK_ATTRIBUTES) && mmd_attribute(self.rest()).is_some()
+                {
                     break;
                 }
                 let word = self.line().find([' ', '\t']).unwrap_or(self.line().len());
@@ -1132,7 +1200,9 @@ impl<'s> Parser<'s, '_, '_> {
                         self.definition_title(next)?;
                         true
                     }
-                    Some(b'[') if next > self.pos && (b.get(next + 1) != Some(&b'^') || !self.has(FOOTNOTES)) => return None,
+                    Some(b'[') if next > self.pos && (b.get(next + 1) != Some(&b'^') || !self.has(FOOTNOTES)) => {
+                        return None
+                    }
                     Some(b'{') if attributes => parse_attributes(&self.src[next..]).is_some(),
                     _ => self.has(MMD_LINK_ATTRIBUTES) && mmd_attribute(&self.src[next..]).is_some(),
                 };
@@ -1143,7 +1213,8 @@ impl<'s> Parser<'s, '_, '_> {
                 self.pos = next;
             }
         }
-        if url.is_empty() && !self.title_at(self.pos) && self.byte(0) == b'\n' && self.pos + 1 >= self.src.len() {
+        // Only ASCII white space separates the parts.
+        if url.contains(|c: char| !c.is_ascii() && c.is_whitespace()) {
             return None;
         }
         let mut title = String::new();
@@ -1154,7 +1225,7 @@ impl<'s> Parser<'s, '_, '_> {
         } else if self.title_at(at) {
             return None;
         }
-        Some((escape_uri(&unescape(&url)).into_owned(), title))
+        Some((escape_uri(&self.unescape(&url)).into_owned(), title))
     }
 
     fn skip_ahead_spaces(&self) -> usize {
@@ -1190,11 +1261,17 @@ impl<'s> Parser<'s, '_, '_> {
         loop {
             let at = self.after_line_break(self.pos);
             let Some((k, v, n)) = mmd_attribute(&self.src[at..]) else { return };
-            attr.2.push((k, v));
+            match k.as_str() {
+                "id" => attr.0 = v,
+                "class" => attr.1.extend(v.split_whitespace().map(String::from)),
+                _ => {
+                    attr.2.retain(|(old, _)| *old != k);
+                    attr.2.push((k, v));
+                }
+            }
             self.pos = at + n;
         }
     }
-
 }
 
 /// An image that is a paragraph of its own. An `alt` attribute becomes the
@@ -1216,7 +1293,7 @@ fn mmd_attribute(s: &str) -> Option<(String, String, usize)> {
         return None;
     }
     let rest = &s[k + 1..];
-    let (value, n) = match rest.as_bytes().first()? {
+    let (value, n) = match rest.as_bytes().first().unwrap_or(&b' ') {
         &q @ (b'"' | b'\'') => {
             let end = rest[1..].find(q as char)?;
             (&rest[1..1 + end], end + 2)
@@ -1248,18 +1325,20 @@ pub fn is_rule(line: &str) -> bool {
     let mut chars = line.bytes().filter(|c| !matches!(c, b' ' | b'\t'));
     let Some(c) = chars.next() else { return false };
     let mut n = 1;
-    matches!(c, b'*' | b'-' | b'_') && chars.all(|d| {
-        n += 1;
-        d == c
-    }) && n >= 3
+    matches!(c, b'*' | b'-' | b'_')
+        && chars.all(|d| {
+            n += 1;
+            d == c
+        })
+        && n >= 3
 }
 
 /// Code language names as classes: lowercase, with two traditional spellings.
 fn language(s: &str) -> String {
-    match s.to_lowercase().as_str() {
+    match s {
         "c++" => "cpp".into(),
         "objective-c" => "objectivec".into(),
-        l => l.into(),
+        _ => s.to_lowercase(),
     }
 }
 
@@ -1276,23 +1355,4 @@ fn alert(text: &str) -> Option<(&'static str, &'static str, usize)> {
         _ => return None,
     };
     Some((kind, title, line.len() + 1))
-}
-
-/// A start tag with the given attributes.
-fn render_tag(name: &str, attr: &Attr) -> String {
-    let mut s = format!("<{name}");
-    let mut push = |k: &str, v: &str| {
-        s.push_str(&format!(" {k}=\"{}\"", panoxide_core::util::escape_xml(v, true)));
-    };
-    if !attr.0.is_empty() {
-        push("id", &attr.0);
-    }
-    if !attr.1.is_empty() {
-        push("class", &attr.1.join(" "));
-    }
-    for (k, v) in &attr.2 {
-        push(k, v);
-    }
-    s.push('>');
-    s
 }

@@ -456,11 +456,9 @@ end
 
     #[test]
     fn typewise_runs_one_pass_per_kind() {
-        let got = run(
-            r#"
+        let got = run(r#"
 sample():walk(tracer 'typewise')
-return table.concat(log, ' ')"#,
-        );
+return table.concat(log, ' ')"#);
         assert_eq!(
             got,
             r#"Str=m Str=l Str=a Emph Str=b Note Str=d Str=e Str=c Cite Str=h Str=g Str=f Str=j Str=k Inlines Inlines Inlines Inlines Inlines Inlines Inlines Inlines Inlines Inlines Inlines Inlines Inlines Plain Plain Para Plain Plain Figure Plain DefinitionList Blocks Blocks Blocks Blocks Blocks Blocks Meta Pandoc"#
@@ -469,11 +467,9 @@ return table.concat(log, ' ')"#,
 
     #[test]
     fn topdown_goes_from_the_root_to_the_leaves() {
-        let got = run(
-            r#"
+        let got = run(r#"
 sample():walk(tracer 'topdown')
-return table.concat(log, ' ')"#,
-        );
+return table.concat(log, ' ')"#);
         assert_eq!(
             got,
             r#"Pandoc Meta Blocks Plain Inlines Str=m Inlines Str=l Blocks Para Inlines Emph Inlines Str=a Note Blocks Plain Inlines Str=b Cite Inlines Str=d Inlines Str=e Inlines Str=c Figure Inlines Str=h Blocks Plain Inlines Str=g Blocks Plain Inlines Str=f DefinitionList Inlines Str=j Blocks Plain Inlines Str=k"#
@@ -482,8 +478,7 @@ return table.concat(log, ' ')"#,
 
     #[test]
     fn second_result_false_skips_children_in_topdown_only() {
-        let got = run(
-            r#"
+        let got = run(r#"
 local doc = P.Pandoc({P.Para {P.Emph 'a'}, P.Plain 'b'}, {m = P.Inlines 'c'})
 for _, order in ipairs {'topdown', 'typewise'} do
   for _, name in ipairs {'Emph', 'Para', 'Inlines', 'Blocks', 'Meta', 'Pandoc'} do
@@ -491,8 +486,7 @@ for _, order in ipairs {'topdown', 'typewise'} do
     log[#log + 1] = '\n'
   end
 end
-return table.concat(log, ' ')"#,
-        );
+return table.concat(log, ' ')"#);
         assert_eq!(
             got,
             r#"Pandoc Meta Inlines Str=c Blocks Para Inlines Emph Plain Inlines Str=b 
@@ -513,8 +507,7 @@ return table.concat(log, ' ')"#,
 
     #[test]
     fn results_are_spliced_and_not_filtered_again() {
-        let got = run(
-            r#"
+        let got = run(r#"
 local function run(order) return tostring(P.Blocks {
   P.Para {'a', P.Emph {'b'}, 'c', P.Strong {'d'}, 'e'}, P.HorizontalRule(), P.Plain 'f',
 }:walk {
@@ -524,8 +517,7 @@ local function run(order) return tostring(P.Blocks {
   Str = function(x) return x.text .. '!' end,
   HorizontalRule = function() return {'one', P.Plain 'two'} end,
 }) end
-return run 'typewise' .. '\n' .. run 'topdown'"#,
-        );
+return run 'typewise' .. '\n' .. run 'topdown'"#);
         assert_eq!(
             got,
             r#"[Para [Str "a!",Str "c!",Str "d!",Strong [Str "g"],Str "e!"],Plain [Str "one"],Plain [Str "two"],Plain [Str "f!"]]
@@ -535,15 +527,13 @@ return run 'typewise' .. '\n' .. run 'topdown'"#,
 
     #[test]
     fn walk_methods_filter_the_contents_only() {
-        let got = run(
-            r#"
+        let got = run(r#"
 for _, order in ipairs {'typewise', 'topdown'} do
   local f = {traverse = order, Inline = function() return {} end, Block = function() return {} end,
     Inlines = function(x) return x .. {'i'} end}
   for _, x in ipairs {P.Emph {'a'}, P.Para {'a'}, P.Str 'a', P.Div {P.Para 'a'}} do log[#log + 1] = tostring(x:walk(f)) end
 end
-return table.concat(log, '\n')"#,
-        );
+return table.concat(log, '\n')"#);
         assert_eq!(
             got,
             r#"Emph [Str "i"]
@@ -559,32 +549,22 @@ Div ("",[],[]) []"#
 
     #[test]
     fn rows_and_cells() {
-        let got = run(
-            r#"
+        let got = run(r#"
 local row = P.Row {P.Cell {P.Plain 'a'}, P.Cell {P.Plain 'b'}}
 row:walk(tracer 'topdown')
 row.cells[1]:walk(tracer 'typewise')
-return table.concat(log, ' ')"#,
-        );
-        assert_eq!(
-            got,
-            r#"Blocks Plain Inlines Str=a Blocks Plain Inlines Str=b Str=a Inlines Plain Blocks"#
-        );
+return table.concat(log, ' ')"#);
+        assert_eq!(got, r#"Blocks Plain Inlines Str=a Blocks Plain Inlines Str=b Str=a Inlines Plain Blocks"#);
     }
 
     #[test]
     fn specific_functions_shadow_generic_ones() {
-        let got = run(
-            r#"
+        let got = run(r#"
 P.Para {P.Emph 'a', P.Code 'b'}:walk {
   Inline = note 'generic', Str = note 'specific', Code = 'not a function', Block = note 'block',
 }
-return table.concat(log, ' ')"#,
-        );
-        assert_eq!(
-            got,
-            r#"specific=a generic generic=b"#
-        );
+return table.concat(log, ' ')"#);
+        assert_eq!(got, r#"specific=a generic generic=b"#);
     }
 
     #[test]

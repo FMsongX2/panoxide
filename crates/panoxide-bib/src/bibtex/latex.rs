@@ -1,9 +1,9 @@
 //! LaTeX in fields.
 
-use crate::inlines::Inlines;
-use panoxide_core::ext::{self, default_extensions};
 use super::tables::Strings;
+use crate::inlines::Inlines;
 use panoxide_core::ast::{Block, Inline};
+use panoxide_core::ext::{self, default_extensions};
 use panoxide_core::walk::{walk_inline, Visitor};
 use panoxide_core::{Env, Error, Input, ReaderOptions, Result};
 
@@ -42,7 +42,16 @@ impl<'a> Latex<'a> {
         let doc = panoxide_latex_reader::read_latex(&Input::Text(s.to_string()), &self.opts, self.env)?;
         let mut x = match <[Block; 1]>::try_from(doc.blocks) {
             Ok([Block::Para(x) | Block::Plain(x)]) => x,
+            Ok([Block::RawBlock(format, tex)]) => vec![Inline::RawInline(format, tex)],
             Ok([b]) => all_inlines(vec![b]),
+            // Commands alone, each a block of its own.
+            Err(blocks) if blocks.iter().all(|b| matches!(b, Block::RawBlock(..))) => blocks
+                .into_iter()
+                .filter_map(|b| match b {
+                    Block::RawBlock(format, tex) => Some(Inline::RawInline(format, tex)),
+                    _ => None,
+                })
+                .collect(),
             Err(blocks) => all_inlines(blocks),
         };
         Clean(&self.strings).inlines(&mut x);
@@ -52,7 +61,8 @@ impl<'a> Latex<'a> {
 
 /// Text in which nothing has a meaning in LaTeX, so that it does not have to be parsed.
 fn is_plain(s: &str) -> bool {
-    let plain = |c: char| c.is_alphanumeric() || matches!(c, ' ' | '\n' | '.' | ',' | ';' | ':' | '(' | ')' | '/' | '-');
+    let plain =
+        |c: char| c.is_alphanumeric() || matches!(c, ' ' | '\n' | '.' | ',' | ';' | ':' | '(' | ')' | '/' | '-');
     s.chars().all(plain) && !s.contains("--") && s.trim().lines().all(|l| !l.trim().is_empty())
 }
 

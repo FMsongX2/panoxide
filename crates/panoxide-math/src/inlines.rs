@@ -70,13 +70,7 @@ fn list(l: &[Exp], style: Option<Style>, out: &mut Vec<Inline>) -> Option<()> {
 }
 
 /// An expression with the space TeX puts around it.
-fn item(
-    e: &Exp,
-    prev: Side,
-    next: Side,
-    style: Option<Style>,
-    out: &mut Vec<Inline>,
-) -> Option<()> {
+fn item(e: &Exp, prev: Side, next: Side, style: Option<Style>, out: &mut Vec<Inline>) -> Option<()> {
     use Class::{Bin, Op, Open, Punct, Rel};
     let last = matches!(next, Side::None | Side::Space);
     let before_punct = next == Side::Class(Punct);
@@ -84,9 +78,7 @@ fn item(
         Exp::Func(_) => (0.0, THIN),
         Exp::Sym(Bin, _) if !last => (MEDIUM, MEDIUM),
         Exp::Sym(Rel, _) if !last && !before_punct => (THICK, THICK),
-        Exp::Sym(Punct, _)
-            if !last && !before_punct && !matches!(prev, Side::Class(Op | Rel | Open | Punct)) =>
-        {
+        Exp::Sym(Punct, _) if !last && !before_punct && !matches!(prev, Side::Class(Op | Rel | Open | Punct)) => {
             (0.0, THIN)
         }
         _ => (0.0, 0.0),
@@ -107,25 +99,14 @@ fn combining(s: &str) -> Option<char> {
     match (c.next()?, c.next()) {
         ('‾', None) => Some('\u{304}'),
         (
-            c @ ('\u{300}'..='\u{304}'
-            | '\u{306}'
-            | '\u{307}'
-            | '\u{30a}'
-            | '\u{30c}'
-            | '\u{20d6}'
-            | '\u{20d7}'),
+            c @ ('\u{300}'..='\u{304}' | '\u{306}' | '\u{307}' | '\u{30a}' | '\u{30c}' | '\u{20d6}' | '\u{20d7}'),
             None,
         ) => Some(c),
         _ => None,
     }
 }
 
-fn script(
-    e: &Exp,
-    style: Option<Style>,
-    make: fn(Vec<Inline>) -> Inline,
-    out: &mut Vec<Inline>,
-) -> Option<()> {
+fn script(e: &Exp, style: Option<Style>, make: fn(Vec<Inline>) -> Inline, out: &mut Vec<Inline>) -> Option<()> {
     let mut l = Vec::new();
     exp(e, style, &mut l)?;
     out.push(make(l));
@@ -166,12 +147,7 @@ fn exp(e: &Exp, style: Option<Style>, out: &mut Vec<Inline>) -> Option<()> {
                 script(e, style, Inline::Superscript, out)?;
             }
         }
-        Exp::Limits {
-            movable: true,
-            base,
-            under,
-            over,
-        } if under.is_some() != over.is_some() => {
+        Exp::Limits { movable: true, base, under, over } if under.is_some() != over.is_some() => {
             exp(base, style, out)?;
             if let Some(e) = under {
                 script(e, style, Inline::Subscript, out)?;
@@ -180,12 +156,7 @@ fn exp(e: &Exp, style: Option<Style>, out: &mut Vec<Inline>) -> Option<()> {
                 script(e, style, Inline::Superscript, out)?;
             }
         }
-        Exp::Limits {
-            base,
-            under: None,
-            over: Some(mark),
-            ..
-        } => {
+        Exp::Limits { base, under: None, over: Some(mark), .. } => {
             let Exp::Sym(Class::Accent, mark) = &**mark else {
                 return None;
             };

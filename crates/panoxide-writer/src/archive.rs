@@ -64,7 +64,9 @@ mod tests {
 
     #[test]
     fn keeps_entries_in_order() {
-        let a = Archive { entries: vec![("mimetype".into(), b"x".to_vec()), ("d/".into(), vec![]), ("a".into(), vec![0; 99])] };
+        let a = Archive {
+            entries: vec![("mimetype".into(), b"x".to_vec()), ("d/".into(), vec![]), ("a".into(), vec![0; 99])],
+        };
         assert_eq!(Archive::from_zip(&a.to_zip().unwrap()).unwrap(), a);
     }
 }

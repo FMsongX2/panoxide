@@ -23,7 +23,8 @@ impl std::fmt::Display for Version {
 
 fn parse_version(s: &str) -> Option<Version> {
     let (numbers, tags) = s.split_at(s.find('-').unwrap_or(s.len()));
-    let tags_ok = tags.is_empty() || tags[1..].split('-').all(|t| !t.is_empty() && t.chars().all(char::is_alphanumeric));
+    let tags_ok =
+        tags.is_empty() || tags[1..].split('-').all(|t| !t.is_empty() && t.chars().all(char::is_alphanumeric));
     let digits = |p: &str| (!p.is_empty() && p.bytes().all(|b| b.is_ascii_digit())).then(|| p.parse().ok()).flatten();
     numbers.split('.').map(digits).collect::<Option<Vec<i64>>>().filter(|_| tags_ok).map(Version)
 }
@@ -201,12 +202,8 @@ pub fn peek_sources(l: Lua, i: c_int) -> Peek<Vec<Source>> {
 }
 
 pub static FUNCTIONS: &[Func] = &[
-    Func::new("Sources", |l| {
-        push_sources(l, &Args::new(l, "Sources").req(1, "srcs", peek_sources)?).map(|_| 1)
-    }),
-    Func::new("Version", |l| {
-        push_ud(l, Args::new(l, "Version").req(1, "version_specifier", peek_version)?).map(|_| 1)
-    }),
+    Func::new("Sources", |l| push_sources(l, &Args::new(l, "Sources").req(1, "srcs", peek_sources)?).map(|_| 1)),
+    Func::new("Version", |l| push_ud(l, Args::new(l, "Version").req(1, "version_specifier", peek_version)?).map(|_| 1)),
 ];
 
 pub fn push(l: Lua) -> LuaResult<()> {

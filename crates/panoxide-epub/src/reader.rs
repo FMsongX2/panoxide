@@ -125,9 +125,7 @@ fn missing(name: &str, ns: Option<&str>) -> Error {
 }
 
 fn child<'a>(package: &'a Element, name: &str) -> Result<&'a Element> {
-    package
-        .find(&|e| e.is(name) && e.ns.as_deref() == Some(OPF))
-        .ok_or_else(|| missing(name, Some(OPF)))
+    package.find(&|e| e.is(name) && e.ns.as_deref() == Some(OPF)).ok_or_else(|| missing(name, Some(OPF)))
 }
 
 fn attr<'a>(e: &'a Element, name: &str) -> Result<&'a str> {
@@ -150,8 +148,11 @@ impl<'a> Manifest<'a> {
         let mut m = Manifest { items: Vec::new(), by_id: HashMap::new() };
         for i in e.children("item") {
             let id = attr(i, "id")?;
-            let item =
-                Item { href: attr(i, "href")?, media_type: attr(i, "media-type")?, properties: i.attr_or_empty("properties") };
+            let item = Item {
+                href: attr(i, "href")?,
+                media_type: attr(i, "media-type")?,
+                properties: i.attr_or_empty("properties"),
+            };
             m.by_id.insert(id, m.items.len());
             m.items.push(item);
         }

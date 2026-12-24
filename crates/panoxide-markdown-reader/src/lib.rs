@@ -187,10 +187,7 @@ mod tests {
     use panoxide_core::ast::{Block, Inline, MetaValue};
 
     fn options(format: &str) -> ReaderOptions {
-        ReaderOptions {
-            extensions: panoxide_core::ext::default_extensions(format),
-            ..ReaderOptions::default()
-        }
+        ReaderOptions { extensions: panoxide_core::ext::default_extensions(format), ..ReaderOptions::default() }
     }
 
     fn blocks(text: &str) -> Vec<Block> {

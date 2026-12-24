@@ -92,7 +92,8 @@ struct Writer<'a> {
     ids: UsedIdentifiers,
 }
 
-const ADMONITIONS: &[&str] = &["attention", "caution", "danger", "error", "hint", "important", "note", "tip", "warning", "sidebar"];
+const ADMONITIONS: &[&str] =
+    &["attention", "caution", "danger", "error", "hint", "important", "note", "tip", "warning", "sidebar"];
 
 impl Writer<'_> {
     fn blocks(&mut self, bs: &[Block], env: &mut Env) -> Result<Doc> {
@@ -105,9 +106,7 @@ impl Writer<'_> {
 
     fn block(&mut self, b: &Block, env: &mut Env) -> Result<Doc> {
         Ok(match b {
-            Block::Plain(i) => {
-                self.inlines(i, env)?.nestle() + self.end()
-            }
+            Block::Plain(i) => self.inlines(i, env)?.nestle() + self.end(),
             Block::Para(i) => {
                 let text = self.inlines(i, env)?.nestle();
                 let guard = is_ambiguous(&text.render(None));
@@ -129,7 +128,8 @@ impl Writer<'_> {
             Block::Header(level, Attr(id, ..), i) => {
                 let text = self.inlines(i, env)?;
                 let auto = self.auto_id(i);
-                let anchor = if id.is_empty() || *id == auto { Doc::Empty } else { literal(&format!("[[{id}]]")) + cr() };
+                let anchor =
+                    if id.is_empty() || *id == auto { Doc::Empty } else { literal(&format!("[[{id}]]")) + cr() };
                 anchor + literal(&("=".repeat((level + 1).max(0) as usize) + " ")) + nowrap(text) + blankline()
             }
             Block::CodeBlock(Attr(_, classes, _), code) => {
@@ -139,18 +139,15 @@ impl Writer<'_> {
                 let lines = if classes.iter().any(|c| c == "numberLines") { "%linesnum" } else { "" };
                 let langs: String = classes.iter().filter(|c| *c != "numberLines").map(|c| format!(",{c}")).collect();
                 let fence = || cr() + literal("----");
-                flush(literal(&format!("[source{lines}{langs}]")) + fence() + cr() + literal(code) + fence()) + blankline()
+                flush(literal(&format!("[source{lines}{langs}]")) + fence() + cr() + literal(code) + fence())
+                    + blankline()
             }
             Block::BlockQuote(bs) => {
                 let nested = bs.iter().any(|b| matches!(b, Block::BlockQuote(_)));
                 let in_item = std::mem::replace(&mut self.in_item, false);
                 let text = self.blocks(bs, env);
                 self.in_item = in_item;
-                let text = if nested {
-                    literal("--") + cr() + text? + cr() + literal("--")
-                } else {
-                    text?.chomp()
-                };
+                let text = if nested { literal("--") + cr() + text? + cr() + literal("--") } else { text?.chomp() };
                 literal("____") + cr() + text + cr() + literal("____") + blankline()
             }
             Block::Table(..) => self.table(&b.as_table().unwrap(), env)?,
@@ -272,7 +269,14 @@ impl Writer<'_> {
         };
         let fence = if kind == "sidebar" { "****" } else { "====" };
         let body = self.blocks(rest, env)?.chomp();
-        Ok(literal(&format!("[{}]", kind.to_uppercase())) + cr() + title + literal(fence) + cr() + body + cr() + literal(fence))
+        Ok(literal(&format!("[{}]", kind.to_uppercase()))
+            + cr()
+            + title
+            + literal(fence)
+            + cr()
+            + body
+            + cr()
+            + literal(fence))
     }
 
     fn items(&mut self, marker: &str, items: &[Vec<Block>], env: &mut Env) -> Result<Doc> {
@@ -287,9 +291,7 @@ impl Writer<'_> {
 
     fn item(&mut self, item: &[Block], bullet: bool, env: &mut Env) -> Result<Doc> {
         let (mut out, rest) = match item {
-            [first @ (Block::Plain(i) | Block::Para(i)), rest @ ..]
-                if !is_display_math(i.first()) =>
-            {
+            [first @ (Block::Plain(i) | Block::Para(i)), rest @ ..] if !is_display_math(i.first()) => {
                 let task = match &i[..] {
                     [Inline::Str(s), Inline::Space, ..] if bullet && self.flavor != Flavor::Legacy => match &s[..] {
                         "☐" => Some("[ ]"),
@@ -460,7 +462,11 @@ impl Writer<'_> {
                         let (left, row, cell) = covered[i];
                         if left > 0 {
                             covered[i].0 -= 1;
-                            if i == 0 || covered[i - 1].1 != row || covered[i - 1].2 != cell || lines[row][cell].column == i {
+                            if i == 0
+                                || covered[i - 1].1 != row
+                                || covered[i - 1].2 != cell
+                                || lines[row][cell].column == i
+                            {
                                 lines[row][cell].rows -= 1;
                             }
                         }
@@ -527,9 +533,7 @@ impl Writer<'_> {
                     }
                     // Tables cannot be nested deeper.
                     bs if bs.is_empty() || self.table > 1 => literal(&format!("{spec}{bar}")),
-                    bs => {
-                        literal(&format!("{spec}a{bar}")) + cr() + self.blocks(bs, env)?
-                    }
+                    bs => literal(&format!("{spec}a{bar}")) + cr() + self.blocks(bs, env)?,
                 };
             }
             *long |= text.offset() > self.opts.columns;
@@ -673,7 +677,11 @@ impl Writer<'_> {
 
     /// `src[alt,title="…",width=…]`.
     fn image(&mut self, attr: &Attr, alt: &[Inline], Target(src, title): &Target, env: &mut Env) -> Result<Doc> {
-        let alt = if stringify(alt).is_empty() { self.inlines(&[Inline::Str(without_extension(src).into())], env)? } else { self.inlines(alt, env)? };
+        let alt = if stringify(alt).is_empty() {
+            self.inlines(&[Inline::Str(without_extension(src).into())], env)?
+        } else {
+            self.inlines(alt, env)?
+        };
         let mut params = String::new();
         if !title.is_empty() {
             params.push_str(&format!(",title=\"{title}\""));

@@ -6,7 +6,6 @@ use crate::attributes::{add_to_inlines, attributes, raw_attribute};
 use crate::autolink::{autolink, Autolinks};
 use crate::brackets::{process_brackets, Links};
 use crate::chars::normalize_label;
-use panoxide_core::chars::is_space;
 use crate::chunk::{ranged, token_range, un_chunk, Chunk, ChunkKind};
 use crate::cursor::Cur;
 use crate::emphasis::process_emphasis;
@@ -19,6 +18,7 @@ use crate::tag::Enders;
 use crate::tokens::{untokenize, Tok, Ty};
 use panoxide_core::ast::{Attr, Block, Inline, MathType, Target};
 use panoxide_core::builder::{append_inlines, text};
+use panoxide_core::chars::is_space;
 use std::cell::Cell;
 use std::collections::{HashMap, VecDeque};
 
@@ -337,8 +337,7 @@ impl<'c, 't, 'a> Chunker<'c, 't, 'a> {
         let math = if display {
             Inline::Math(MathType::DisplayMath, content)
         } else {
-            let before_digit =
-                matches!(self.cur.peek(), Some(t) if t.ty == Ty::Word && t.text.starts_with(|c: char| c.is_ascii_digit()));
+            let before_digit = matches!(self.cur.peek(), Some(t) if t.ty == Ty::Word && t.text.starts_with(|c: char| c.is_ascii_digit()));
             if before_digit || content.is_empty() || content.ends_with([' ', '\t', '\r', '\n']) {
                 return None;
             }

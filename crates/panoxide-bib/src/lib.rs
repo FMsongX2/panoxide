@@ -147,7 +147,8 @@ pub type Abbreviations = std::collections::HashMap<String, std::collections::Has
 pub fn read_abbreviations(bytes: &[u8]) -> Result<Abbreviations> {
     let fail = |e: String| Error::Other(24, format!("CiteprocParseError: {e}"));
     let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| fail(e.to_string()))?;
-    let default = v.get("default").and_then(|d| d.as_object()).ok_or_else(|| fail("key \"default\" not found".into()))?;
+    let default =
+        v.get("default").and_then(|d| d.as_object()).ok_or_else(|| fail("key \"default\" not found".into()))?;
     Ok(default
         .iter()
         .map(|(var, m)| {

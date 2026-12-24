@@ -94,7 +94,10 @@ impl Shape {
                 Text::Subtitle => out.push_str(&line("Edit the subtitle style")),
                 Text::Outline(levels) => {
                     for (n, text) in LEVELS.iter().take(levels).enumerate() {
-                        let _ = write!(out, "<a:p><a:pPr lvl=\"{n}\"/><a:r><a:rPr lang=\"en-US\"/><a:t>{text}</a:t></a:r></a:p>");
+                        let _ = write!(
+                            out,
+                            "<a:p><a:pPr lvl=\"{n}\"/><a:r><a:rPr lang=\"en-US\"/><a:t>{text}</a:t></a:r></a:p>"
+                        );
                     }
                 }
                 Text::Date => {
@@ -231,7 +234,12 @@ fn layouts() -> Vec<(&'static str, &'static str, Vec<Shape>)> {
     for (_, _, shapes) in &mut all {
         shapes.push(shape("Date Placeholder", " type=\"dt\" sz=\"half\" idx=\"10\"", None, Text::Date));
         shapes.push(shape("Footer Placeholder", " type=\"ftr\" sz=\"quarter\" idx=\"11\"", None, Text::Empty));
-        shapes.push(shape("Slide Number Placeholder", " type=\"sldNum\" sz=\"quarter\" idx=\"12\"", None, Text::Number));
+        shapes.push(shape(
+            "Slide Number Placeholder",
+            " type=\"sldNum\" sz=\"quarter\" idx=\"12\"",
+            None,
+            Text::Number,
+        ));
     }
     all
 }
@@ -240,7 +248,9 @@ fn slide_master(layouts: usize) -> String {
     let shapes = [
         shape("Title Placeholder", " type=\"title\"", Some(TITLE), Text::Title).body(" anchor=\"ctr\""),
         shape("Text Placeholder", " type=\"body\" idx=\"1\"", Some(CONTENT), Text::Outline(5)),
-        shape("Date Placeholder", " type=\"dt\" sz=\"half\" idx=\"2\"", Some(DATE), Text::Date).body(" anchor=\"ctr\"").style(small("l")),
+        shape("Date Placeholder", " type=\"dt\" sz=\"half\" idx=\"2\"", Some(DATE), Text::Date)
+            .body(" anchor=\"ctr\"")
+            .style(small("l")),
         shape("Footer Placeholder", " type=\"ftr\" sz=\"quarter\" idx=\"3\"", Some(FOOTER), Text::Empty)
             .body(" anchor=\"ctr\"")
             .style(small("ctr")),
@@ -255,12 +265,21 @@ fn slide_master(layouts: usize) -> String {
     for n in 1..=layouts {
         let _ = write!(out, "<p:sldLayoutId id=\"{}\" r:id=\"rId{n}\"/>", 2_147_483_648 + n as u64);
     }
-    let title = level("lvl1pPr", 0, 0, " algn=\"l\"", "<a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/>", 3000, &run_fill("tx2", "mj"));
+    let title = level(
+        "lvl1pPr",
+        0,
+        0,
+        " algn=\"l\"",
+        "<a:spcBef><a:spcPct val=\"0\"/></a:spcBef><a:buNone/>",
+        3000,
+        &run_fill("tx2", "mj"),
+    );
     let body: String = [2200, 2000, 1800, 1600, 1600, 1600, 1600, 1600, 1600]
         .into_iter()
         .enumerate()
         .map(|(n, size)| {
-            let bullet = "<a:spcBef><a:spcPct val=\"25000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/>";
+            let bullet =
+                "<a:spcBef><a:spcPct val=\"25000\"/></a:spcBef><a:buFont typeface=\"Arial\"/><a:buChar char=\"•\"/>";
             let margin = 320_040 * (n as i64 + 1);
             level(&format!("lvl{}pPr", n + 1), margin, -274_320, " algn=\"l\"", bullet, size, &run_fill("tx1", "mn"))
         })
@@ -276,11 +295,26 @@ fn slide_master(layouts: usize) -> String {
 
 fn notes_master() -> String {
     let shapes = [
-        shape("Slide Image Placeholder", " type=\"sldImg\" idx=\"2\"", Some([685_800, 1_143_000, 5_486_400, 3_086_100]), Text::SlideImage),
-        shape("Notes Placeholder", " type=\"body\" sz=\"quarter\" idx=\"3\"", Some([685_800, 4_480_560, 5_486_400, 3_840_480]), Text::Outline(5)),
-        shape("Slide Number Placeholder", " type=\"sldNum\" sz=\"quarter\" idx=\"5\"", Some([3_886_200, 8_686_800, 2_971_800, 457_200]), Text::Number)
-            .body(" anchor=\"b\"")
-            .style(small("r")),
+        shape(
+            "Slide Image Placeholder",
+            " type=\"sldImg\" idx=\"2\"",
+            Some([685_800, 1_143_000, 5_486_400, 3_086_100]),
+            Text::SlideImage,
+        ),
+        shape(
+            "Notes Placeholder",
+            " type=\"body\" sz=\"quarter\" idx=\"3\"",
+            Some([685_800, 4_480_560, 5_486_400, 3_840_480]),
+            Text::Outline(5),
+        ),
+        shape(
+            "Slide Number Placeholder",
+            " type=\"sldNum\" sz=\"quarter\" idx=\"5\"",
+            Some([3_886_200, 8_686_800, 2_971_800, 457_200]),
+            Text::Number,
+        )
+        .body(" anchor=\"b\"")
+        .style(small("r")),
     ];
     let data = slide_data(None, "<p:bg><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg>", &shapes);
     let style = plain_levels(320_040, 1200);
@@ -306,9 +340,13 @@ fn theme() -> String {
     .into_iter()
     .map(color)
     .collect();
-    let font = |tag: &str| format!("<a:{tag}><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:{tag}>");
+    let font = |tag: &str| {
+        format!("<a:{tag}><a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:{tag}>")
+    };
     let solid = "<a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill>";
-    let line = |w: u32| format!("<a:ln w=\"{w}\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">{solid}<a:prstDash val=\"solid\"/></a:ln>");
+    let line = |w: u32| {
+        format!("<a:ln w=\"{w}\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">{solid}<a:prstDash val=\"solid\"/></a:ln>")
+    };
     format!(
         "{DECL}<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Panoxide\"><a:themeElements>\
          <a:clrScheme name=\"Panoxide\">{colors}</a:clrScheme>\
@@ -343,14 +381,22 @@ fn presentation() -> String {
 fn relationships<'a>(items: impl IntoIterator<Item = (&'a str, String)>) -> String {
     let mut out = format!("{DECL}<Relationships xmlns=\"{RELATIONSHIPS}\">");
     for (n, (kind, target)) in items.into_iter().enumerate() {
-        let _ = write!(out, "<Relationship Id=\"rId{}\" Type=\"{OFFICE_RELATIONSHIPS}/{kind}\" Target=\"{target}\"/>", n + 1);
+        let _ = write!(
+            out,
+            "<Relationship Id=\"rId{}\" Type=\"{OFFICE_RELATIONSHIPS}/{kind}\" Target=\"{target}\"/>",
+            n + 1
+        );
     }
     out.push_str("</Relationships>");
     out
 }
 
 fn content_types(layouts: usize) -> String {
-    let part = |name: &str, kind: &str| format!("<Override PartName=\"/{name}\" ContentType=\"application/vnd.openxmlformats-officedocument.{kind}+xml\"/>");
+    let part = |name: &str, kind: &str| {
+        format!(
+            "<Override PartName=\"/{name}\" ContentType=\"application/vnd.openxmlformats-officedocument.{kind}+xml\"/>"
+        )
+    };
     let mut out = format!(
         "{DECL}<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
          <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\
@@ -383,7 +429,10 @@ pub fn reference() -> Archive {
         ("[Content_Types].xml".to_string(), content_types(count)),
         (
             "_rels/.rels".into(),
-            relationships([("officeDocument", "ppt/presentation.xml".into()), ("extended-properties", "docProps/app.xml".into())]),
+            relationships([
+                ("officeDocument", "ppt/presentation.xml".into()),
+                ("extended-properties", "docProps/app.xml".into()),
+            ]),
         ),
         (
             "docProps/app.xml".into(),
@@ -428,7 +477,10 @@ pub fn reference() -> Archive {
             ),
         ),
         ("ppt/notesMasters/notesMaster1.xml".into(), notes_master()),
-        ("ppt/notesMasters/_rels/notesMaster1.xml.rels".into(), relationships([("theme", "../theme/theme2.xml".into())])),
+        (
+            "ppt/notesMasters/_rels/notesMaster1.xml.rels".into(),
+            relationships([("theme", "../theme/theme2.xml".into())]),
+        ),
     ];
     for (n, (name, attrs, shapes)) in layouts.iter().enumerate() {
         files.push((

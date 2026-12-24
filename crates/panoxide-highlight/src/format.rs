@@ -216,7 +216,10 @@ fn push_attr(out: &mut String, name: &str, value: &str) {
 
 /// HTML5 names for attributes that are not part of HTML.
 fn data_name(name: &str) -> String {
-    if name.starts_with("data-") || name.contains(':') || matches!(name, "style" | "title" | "lang" | "dir" | "width" | "height") {
+    if name.starts_with("data-")
+        || name.contains(':')
+        || matches!(name, "style" | "title" | "lang" | "dir" | "width" | "height")
+    {
         name.to_owned()
     } else {
         format!("data-{name}")

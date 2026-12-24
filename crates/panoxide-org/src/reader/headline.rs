@@ -1,7 +1,7 @@
 //! Headlines, the tree they form, and its conversion to blocks.
 
 use super::block::{is_comment, Context};
-use super::source::{indent, is_blank, Source, trim};
+use super::source::{indent, is_blank, trim, Source};
 use super::{Archived, Reader};
 use panoxide_core::ast::*;
 use panoxide_core::builder::push_inline;
@@ -37,11 +37,7 @@ impl Reader<'_> {
     /// Parses a whole file.
     pub(super) fn document(&mut self, src: &Source, ctx: Context) -> Vec<Block> {
         let end = src.lines.len();
-        let mut i = src
-            .lines
-            .iter()
-            .take_while(|l| is_comment(l.trim_start()))
-            .count();
+        let mut i = src.lines.iter().take_while(|l| is_comment(l.trim_start())).count();
         if let Some((properties, next)) = properties(src, i) {
             self.document_properties.extend(properties);
             i = next;
@@ -98,14 +94,7 @@ impl Reader<'_> {
         }
         let commented = text[..word(text)] == *"COMMENT";
         let title = self.inlines_of(trim(text));
-        Node {
-            level,
-            todo,
-            title,
-            tags,
-            commented,
-            ..Node::default()
-        }
+        Node { level, todo, title, tags, commented, ..Node::default() }
     }
 
     /// Drops trees that are not exported. Also returns whether only trees with
@@ -116,9 +105,7 @@ impl Reader<'_> {
         }
         // An excluded tree that is also selected still makes its parents appear.
         fn any_selected(nodes: &[Node], tags: &[String]) -> bool {
-            nodes
-                .iter()
-                .any(|n| has(n, tags) || any_selected(&n.children, tags))
+            nodes.iter().any(|n| has(n, tags) || any_selected(&n.children, tags))
         }
         fn filter(r: &Reader, nodes: Vec<Node>, selected_tags: &[String], select: bool) -> Vec<Node> {
             let default = ["noexport".to_string()];
@@ -167,11 +154,7 @@ impl Reader<'_> {
                 item
             };
             let items = nodes.into_iter().map(item).collect();
-            let attrs = ListAttributes(
-                1,
-                ListNumberStyle::DefaultStyle,
-                ListNumberDelim::DefaultDelim,
-            );
+            let attrs = ListAttributes(1, ListNumberStyle::DefaultStyle, ListNumberDelim::DefaultDelim);
             out.push(Block::OrderedList(attrs, items));
         }
     }
@@ -194,15 +177,8 @@ impl Reader<'_> {
                 if i > 0 {
                     title.push(Inline::Str("\u{a0}".into()));
                 }
-                let attr = Attr(
-                    String::new(),
-                    vec!["tag".into()],
-                    vec![("tag-name".into(), tag.clone())],
-                );
-                title.push(Inline::Span(
-                    attr,
-                    vec![Inline::SmallCaps(vec![Inline::Str(tag)])],
-                ));
+                let attr = Attr(String::new(), vec!["tag".into()], vec![("tag-name".into(), tag.clone())]);
+                title.push(Inline::Span(attr, vec![Inline::SmallCaps(vec![Inline::Str(tag)])]));
             }
         }
         out.push(match node.level > self.settings.headline_levels && !node.archived {
@@ -231,10 +207,7 @@ impl Reader<'_> {
 
     fn heading_attr(&mut self, node: &Node) -> Attr {
         let property = |name: &str| {
-            node.properties
-                .iter()
-                .find(|(k, _)| k.eq_ignore_ascii_case(name))
-                .map(|(_, value)| value.as_str())
+            node.properties.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, value)| value.as_str())
         };
         let id = match property("custom_id").or_else(|| property("id")) {
             Some(id) => {
@@ -244,22 +217,13 @@ impl Reader<'_> {
             // Headlines that are too deep use up identifiers as well.
             None => self.heading_id(&node.title),
         };
-        let mut classes: Vec<String> = property("class")
-            .map(|c| c.split_whitespace().map(String::from).collect())
-            .unwrap_or_default();
+        let mut classes: Vec<String> =
+            property("class").map(|c| c.split_whitespace().map(String::from).collect()).unwrap_or_default();
         if property("unnumbered").is_some_and(|v| v != "nil") {
             classes.push("unnumbered".into());
         }
-        let special = |k: &str| {
-            ["custom_id", "id", "class", "unnumbered"]
-                .iter()
-                .any(|s| k.eq_ignore_ascii_case(s))
-        };
-        let kvs = node
-            .properties
-            .iter()
-            .filter(|(k, _)| !special(k))
-            .map(|(k, v)| (k.to_lowercase(), v.clone()));
+        let special = |k: &str| ["custom_id", "id", "class", "unnumbered"].iter().any(|s| k.eq_ignore_ascii_case(s));
+        let kvs = node.properties.iter().filter(|(k, _)| !special(k)).map(|(k, v)| (k.to_lowercase(), v.clone()));
         Attr(id, classes, kvs.collect())
     }
 }
@@ -313,22 +277,15 @@ fn planning(line: &str) -> Option<Vec<(&'static str, String)>> {
 fn properties(src: &Source, i: usize) -> Option<(Vec<(String, String)>, usize)> {
     let is = |l: &&str, name: &str| l.trim().eq_ignore_ascii_case(name);
     src.lines.get(i).filter(|l| is(l, ":properties:"))?;
-    let n = src.lines[i + 1..]
-        .iter()
-        .take_while(|l| !is_headline(l))
-        .position(|l| is(l, ":end:"))?;
+    let n = src.lines[i + 1..].iter().take_while(|l| !is_headline(l)).position(|l| is(l, ":end:"))?;
     let property = |line: &&str| {
         // Keys may contain colons.
         let line = line[indent(line)..].strip_prefix(':')?;
         let (key, value) = line.split_at(line.find([' ', '\t'])?);
         let key = key.strip_suffix(':')?;
-        let valid =
-            !key.is_empty() && !is_blank(value);
+        let valid = !key.is_empty() && !is_blank(value);
         valid.then(|| (key.to_string(), trim(value).to_string()))
     };
-    let found = src.lines[i + 1..i + 1 + n]
-        .iter()
-        .map(property)
-        .collect::<Option<Vec<_>>>();
+    let found = src.lines[i + 1..i + 1 + n].iter().map(property).collect::<Option<Vec<_>>>();
     Some((found.unwrap_or_default(), i + n + 2))
 }

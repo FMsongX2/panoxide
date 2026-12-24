@@ -93,7 +93,8 @@ impl<'a> Tokenizer<'a> {
     fn end_of_line(&mut self) -> Result<(), Failure> {
         for _ in 1..MAX_IDLE_SWITCHES {
             let ctx = self.top().ctx;
-            let switch = if self.line.is_empty() && !ctx.line_empty.is_stay() { &ctx.line_empty } else { &ctx.line_end };
+            let switch =
+                if self.line.is_empty() && !ctx.line_empty.is_stay() { &ctx.line_empty } else { &ctx.line_end };
             if switch.is_stay() {
                 break;
             }
@@ -236,9 +237,7 @@ impl<'a> Tokenizer<'a> {
         let starts_word = |d: &Delimiters| prev.is_none_or(|c| d.contains(c));
         Ok(match &rule.kind {
             RuleKind::DetectChar(c) => rest.starts_with(*c).then(|| c.len_utf8()),
-            RuleKind::DetectCaptured(c) => {
-                self.captured_char(*c).filter(|c| rest.starts_with(*c)).map(char::len_utf8)
-            }
+            RuleKind::DetectCaptured(c) => self.captured_char(*c).filter(|c| rest.starts_with(*c)).map(char::len_utf8),
             RuleKind::Detect2Chars { chars: (a, b), dynamic } => {
                 let pair = if *dynamic { self.captured_char(*a).zip(self.captured_char(*b)) } else { Some((*a, *b)) };
                 pair.filter(|(a, b)| rest.strip_prefix(*a).is_some_and(|r| r.starts_with(*b)))
@@ -303,9 +302,7 @@ impl<'a> Tokenizer<'a> {
             RuleKind::LineContinue(c) => (rest.chars().eq([*c])).then_some(rest.len()),
             RuleKind::DetectSpaces => digits(bytes, |b| matches!(b, b' ' | b'\t'..=b'\r')),
             RuleKind::DetectIdentifier => match bytes[0] {
-                b if b.is_ascii_alphabetic() || b == b'_' => {
-                    digits(bytes, |b| b.is_ascii_alphanumeric() || *b == b'_')
-                }
+                b if b.is_ascii_alphabetic() || b == b'_' => digits(bytes, |b| b.is_ascii_alphanumeric() || *b == b'_'),
                 _ => None,
             },
             RuleKind::IncludeRules(_) | RuleKind::Never => None,

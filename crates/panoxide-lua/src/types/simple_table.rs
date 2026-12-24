@@ -55,10 +55,14 @@ impl UserData for SimpleTable {
                     l.push_str(&Args::new(l, "").req(1, "self", peek_ud::<SimpleTable>)?.show_string());
                     Ok(1)
                 })
-                .prop("caption", |l, t| one(l, &t.caption, |l, c| push_inlines(l, c)), |l, i, mut t| {
-                    t.caption = force(peek_inlines_fuzzy(l, i))?;
-                    Ok(t)
-                })
+                .prop(
+                    "caption",
+                    |l, t| one(l, &t.caption, |l, c| push_inlines(l, c)),
+                    |l, i, mut t| {
+                        t.caption = force(peek_inlines_fuzzy(l, i))?;
+                        Ok(t)
+                    },
+                )
                 .prop(
                     "aligns",
                     |l, t| push_list(l, &t.aligns, |l, a| push_enum(l, a).map(|_| ())).map(|_| 1),
@@ -81,14 +85,22 @@ impl UserData for SimpleTable {
                         Ok(t)
                     },
                 )
-                .prop("headers", |l, t| one(l, &t.headers, push_row), |l, i, mut t| {
-                    t.headers = force(peek_row(l, i))?;
-                    Ok(t)
-                })
-                .prop("rows", |l, t| push_list(l, &t.rows, push_row).map(|_| 1), |l, i, mut t| {
-                    t.rows = force(peek_list(l, i, peek_row))?;
-                    Ok(t)
-                })
+                .prop(
+                    "headers",
+                    |l, t| one(l, &t.headers, push_row),
+                    |l, i, mut t| {
+                        t.headers = force(peek_row(l, i))?;
+                        Ok(t)
+                    },
+                )
+                .prop(
+                    "rows",
+                    |l, t| push_list(l, &t.rows, push_row).map(|_| 1),
+                    |l, i, mut t| {
+                        t.rows = force(peek_list(l, i, peek_row))?;
+                        Ok(t)
+                    },
+                )
                 .readonly("t", |l, _| {
                     l.push_str("SimpleTable");
                     Ok(1)

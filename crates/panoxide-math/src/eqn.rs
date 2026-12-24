@@ -128,12 +128,7 @@ impl Writer {
         }
     }
 
-    fn attached(
-        &self,
-        base: &Exp,
-        low: (&str, Option<&Exp>),
-        high: (&str, Option<&Exp>),
-    ) -> String {
+    fn attached(&self, base: &Exp, low: (&str, Option<&Exp>), high: (&str, Option<&Exp>)) -> String {
         let mut out = self.braced(base);
         if let Some(e) = low.1 {
             let _ = write!(out, " {} {}", low.0, self.braced(e));
@@ -151,12 +146,7 @@ impl Writer {
 
     fn matrix(&self, aligns: &[Align], rows: &[Vec<Vec<Exp>>]) -> String {
         let mut out = String::from("matrix{\n");
-        let columns = rows
-            .iter()
-            .map(Vec::len)
-            .max()
-            .unwrap_or(0)
-            .min(aligns.len());
+        let columns = rows.iter().map(Vec::len).max().unwrap_or(0).min(aligns.len());
         for i in 0..columns {
             out.push_str(match aligns.get(i) {
                 Some(Align::Left) => "lcol{ ",
@@ -184,8 +174,9 @@ impl Writer {
             Exp::Ident(s) => symbol(s),
             Exp::Sym(c, s) => operator(*c, s),
             Exp::Func(s) => match s.as_str() {
-                "cos" | "cosh" | "exp" | "lim" | "ln" | "log" | "max" | "min" | "sin" | "sinh"
-                | "tan" | "tanh" => s.clone(),
+                "cos" | "cosh" | "exp" | "lim" | "ln" | "log" | "max" | "min" | "sin" | "sinh" | "tan" | "tanh" => {
+                    s.clone()
+                }
                 _ => string(s),
             },
             Exp::Space(w) => crate::space::eqn(*w),
@@ -210,37 +201,17 @@ impl Writer {
                         Fence::Middle(s) => format!("\"{s}\""),
                     })
                     .collect();
-                format!(
-                    "left {} {} right {}",
-                    delimiter(open),
-                    inner.join(" "),
-                    delimiter(close)
-                )
+                format!("left {} {} right {}", delimiter(open), inner.join(" "), delimiter(close))
             }
             Exp::Frac(kind, a, b) => {
-                let op = if *kind == FracKind::NoBar {
-                    "/"
-                } else {
-                    "over"
-                };
+                let op = if *kind == FracKind::NoBar { "/" } else { "over" };
                 format!("{} {op} {}", self.braced(a), self.braced(b))
             }
             Exp::Sqrt(a) => format!("sqrt {}", self.braced(a)),
             Exp::Root(i, a) => format!("\"\" sup {} sqrt {}", self.braced(i), self.braced(a)),
-            Exp::Scripts { base, sub, sup } => {
-                self.attached(base, ("sub", sub.as_deref()), ("sup", sup.as_deref()))
-            }
-            Exp::Limits {
-                movable,
-                base,
-                under,
-                over,
-            } => {
-                let (low, high) = if *movable && !self.display {
-                    ("sub", "sup")
-                } else {
-                    ("from", "to")
-                };
+            Exp::Scripts { base, sub, sup } => self.attached(base, ("sub", sub.as_deref()), ("sup", sup.as_deref())),
+            Exp::Limits { movable, base, under, over } => {
+                let (low, high) = if *movable && !self.display { ("sub", "sup") } else { ("from", "to") };
                 self.attached(base, (low, under.as_deref()), (high, over.as_deref()))
             }
             Exp::Phantom(a) => format!("hphantom {}", self.braced(a)),

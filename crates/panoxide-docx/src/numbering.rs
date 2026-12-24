@@ -84,8 +84,7 @@ impl Marker {
             Marker::None => (None, "bullet", " ".into(), None),
             Marker::Task { checked } => (None, "bullet", if checked { "\u{2612}" } else { "\u{2610}" }.into(), None),
             Marker::Bullet => {
-                let (text, font) =
-                    [("\u{F0B7}", "Symbol"), ("o", "Courier New"), ("\u{F0A7}", "Wingdings")][level % 3];
+                let (text, font) = [("\u{F0B7}", "Symbol"), ("o", "Courier New"), ("\u{F0A7}", "Wingdings")][level % 3];
                 (None, "bullet", text.into(), Some(font))
             }
             Marker::Number(style, delim, start) => {

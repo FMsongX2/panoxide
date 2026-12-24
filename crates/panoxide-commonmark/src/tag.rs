@@ -40,9 +40,7 @@ fn attribute_value(c: &mut Cur) -> Option<()> {
         Ty::Sym(q @ ('"' | '\'')) => quoted_value(c, q),
         _ => {
             let start = c.i;
-            c.skip_while(|t| {
-                !matches!(t.ty, Ty::Spaces | Ty::LineEnd | Ty::Sym('<' | '>' | '=' | '`' | '\'' | '"'))
-            });
+            c.skip_while(|t| !matches!(t.ty, Ty::Spaces | Ty::LineEnd | Ty::Sym('<' | '>' | '=' | '`' | '\'' | '"')));
             (c.i > start).then_some(())
         }
     }
@@ -100,9 +98,7 @@ impl Enders {
         if self.comment {
             return None;
         }
-        let end = c.toks[c.i..]
-            .windows(3)
-            .position(|w| w[0].is_sym('-') && w[1].is_sym('-') && w[2].is_sym('>'));
+        let end = c.toks[c.i..].windows(3).position(|w| w[0].is_sym('-') && w[1].is_sym('-') && w[2].is_sym('>'));
         self.comment = end.is_none();
         c.i += end? + 3;
         Some(())
@@ -144,9 +140,7 @@ impl Enders {
         if self.cdata.is_some_and(|p| c.i <= p) {
             return None;
         }
-        let end = c.toks[c.i..]
-            .windows(3)
-            .position(|w| w[0].is_sym(']') && w[1].is_sym(']') && w[2].is_sym('>'));
+        let end = c.toks[c.i..].windows(3).position(|w| w[0].is_sym(']') && w[1].is_sym(']') && w[2].is_sym('>'));
         self.cdata = Some(end.map_or(c.toks.len(), |e| c.i + e));
         c.i += end? + 3;
         Some(())

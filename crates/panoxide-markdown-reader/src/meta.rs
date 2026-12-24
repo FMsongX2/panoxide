@@ -3,9 +3,9 @@
 use crate::parser::{is_blank, Context, Parser};
 use crate::state::State;
 use panoxide_core::ast::*;
-use panoxide_core::util::{blocks_to_inlines, is_alnum};
 use panoxide_core::builder::{text, trim_inlines};
 use panoxide_core::ext::*;
+use panoxide_core::util::{blocks_to_inlines, is_alnum};
 use panoxide_core::yaml::{self, Yaml};
 use panoxide_core::Error;
 
@@ -167,7 +167,9 @@ pub fn yaml_error(at: &str, e: &yaml::YamlError) -> Error {
 }
 
 /// Converts YAML entries, skipping keys that end with an underscore.
-pub fn yaml_map(st: &mut State, entries: Vec<(String, Yaml)>) -> Meta {
+pub fn yaml_map(st: &mut State, mut entries: Vec<(String, Yaml)>) -> Meta {
+    // The order decides about the numbers of repeated identifiers.
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
     entries.into_iter().filter(|(k, _)| !k.ends_with('_')).map(|(k, v)| (k, yaml_value(st, v))).collect()
 }
 

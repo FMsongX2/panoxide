@@ -264,8 +264,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
                     .terms(&two)
                     .find(|(t, _)| n <= 99 || t.match_ != Some(TermMatch::WholeNumber))
                     .or_else(|| {
-                        self.terms(&one)
-                            .find(|(t, _)| n <= 10 || matches!(t.match_, None | Some(TermMatch::LastDigit)))
+                        self.terms(&one).find(|(t, _)| n <= 10 || matches!(t.match_, None | Some(TermMatch::LastDigit)))
                     })
                     .map(|(_, s)| s.clone())
                     .or_else(|| self.term_text(&Term::new("ordinal", TermForm::Long)));

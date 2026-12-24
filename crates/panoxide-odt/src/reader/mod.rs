@@ -28,8 +28,7 @@ const MATHML: &str = "http://www.w3.org/1998/Math/MathML";
 const MAX_DEPTH: usize = 2000;
 
 pub fn read_odt(input: &Input, _opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc> {
-    let archive =
-        Archive::open(input.bytes()).map_err(|e| Error::Parse(format!("Could not unzip ODT: {e}")))?;
+    let archive = Archive::open(input.bytes()).map_err(|e| Error::Parse(format!("Could not unzip ODT: {e}")))?;
     let part = |name: &str| -> Result<Element> {
         let src = archive.text(name).ok_or_else(|| Error::Parse(format!("Could not find {name}")))?;
         xml::parse_document(&src, &keep_tabs(), name)
@@ -77,11 +76,7 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    fn new(
-        styles: Styles,
-        archive: Option<&'a Archive<'a>>,
-        env: &'a mut Env,
-    ) -> Self {
+    fn new(styles: Styles, archive: Option<&'a Archive<'a>>, env: &'a mut Env) -> Self {
         Reader {
             styles,
             archive,
@@ -178,7 +173,8 @@ mod tests {
 
     #[test]
     fn repeated_rows_are_limited() {
-        let row = "<b:table-row b:number-rows-repeated='1048576'><b:table-cell b:number-columns-repeated='4'/></b:table-row>";
+        let row =
+            "<b:table-row b:number-rows-repeated='1048576'><b:table-cell b:number-columns-repeated='4'/></b:table-row>";
         let blocks = read("", &format!("<b:table>{row}</b:table>"));
         let [Block::Table(_, _, specs, _, bodies, _)] = &blocks[..] else { panic!("{blocks:?}") };
         assert_eq!((specs.len(), bodies[0].3.len()), (4, 2500));

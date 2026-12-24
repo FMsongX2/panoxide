@@ -150,7 +150,10 @@ impl Reader<'_> {
         let mut rows = Vec::new();
         loop {
             let mut cells = Vec::new();
-            while s[*pos..].starts_with('|') || s[skip_spaces(s, *pos)..].starts_with('!') || (!(cells.is_empty() && rows.is_empty()) && ends_cell(s, *pos)) {
+            while s[*pos..].starts_with('|')
+                || s[skip_spaces(s, *pos)..].starts_with('!')
+                || (!(cells.is_empty() && rows.is_empty()) && ends_cell(s, *pos))
+            {
                 let at = skip_spaces(s, *pos);
                 match cell_start(s, at + 1) {
                     Ok(_) if !s[at..].starts_with(['|', '!']) => break,
@@ -351,9 +354,8 @@ fn unexpected(s: &str, at: usize) -> String {
 }
 
 fn build(table_attributes: Attributes, mut caption: Vec<Block>, rows: Vec<Vec<RawCell>>) -> Block {
-    let span = |c: &RawCell, key: &str| {
-        c.attributes.iter().find(|(k, _)| k == key).and_then(|(_, v)| v.parse::<usize>().ok())
-    };
+    let span =
+        |c: &RawCell, key: &str| c.attributes.iter().find(|(k, _)| k == key).and_then(|(_, v)| v.parse::<usize>().ok());
     let align = |c: &RawCell| match c.attributes.iter().find(|(k, _)| k == "align").map(|(_, v)| v.as_str()) {
         Some("left") => Alignment::AlignLeft,
         Some("right") => Alignment::AlignRight,
@@ -383,10 +385,13 @@ fn build(table_attributes: Attributes, mut caption: Vec<Block>, rows: Vec<Vec<Ra
     let simple = |c: &RawCell| is_simple(&c.blocks);
     let shown = |cells: &Vec<RawCell>| {
         let mut used = 0;
-        cells.iter().take_while(|c| {
-            used += span(c, "colspan").unwrap_or(1);
-            used <= columns.len()
-        }).all(simple)
+        cells
+            .iter()
+            .take_while(|c| {
+                used += span(c, "colspan").unwrap_or(1);
+                used <= columns.len()
+            })
+            .all(simple)
     };
     let all_simple = is_simple(&caption) && rows.iter().all(shown);
     if all_simple {

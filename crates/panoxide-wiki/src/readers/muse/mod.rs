@@ -15,7 +15,8 @@ pub fn read_muse(input: &Input, opts: &ReaderOptions, env: &mut Env) -> Result<P
     let result = with_deep_stack(|| {
         // References to notes that do not exist are plain text, so the notes
         // have to be known in advance.
-        let mut known: Rc<HashSet<&str>> = Rc::new( text.lines().filter_map(|l| note_marker(l).map(|n| &l[..n])).collect());
+        let mut known: Rc<HashSet<&str>> =
+            Rc::new(text.lines().filter_map(|l| note_marker(l).map(|n| &l[..n])).collect());
         loop {
             let mut r = block::Reader::new(&text, opts, known.clone());
             let mut doc = r.document()?;

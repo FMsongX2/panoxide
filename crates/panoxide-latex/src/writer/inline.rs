@@ -22,8 +22,27 @@ pub enum Removed {
 
 /// Environments that contain a displayed formula and must not be put in `\[..\]`.
 const MATH_ENVIRONMENTS: &[&str] = &[
-    "align", "align*", "alignat", "alignat*", "displaymath", "eqnarray", "equation", "equation*", "flalign",
-    "flalign*", "gather", "gather*", "multline", "multline*", "dmath", "dmath*", "dgroup", "dgroup*", "darray", "darray*", "subequations",
+    "align",
+    "align*",
+    "alignat",
+    "alignat*",
+    "displaymath",
+    "eqnarray",
+    "equation",
+    "equation*",
+    "flalign",
+    "flalign*",
+    "gather",
+    "gather*",
+    "multline",
+    "multline*",
+    "dmath",
+    "dmath*",
+    "dgroup",
+    "dgroup*",
+    "darray",
+    "darray*",
+    "subequations",
 ];
 
 impl Writer<'_> {
@@ -69,7 +88,8 @@ impl Writer<'_> {
         if let [line] = lines[..] {
             return self.inlines(line);
         }
-        let lines: Doc = lines.into_iter().map(|l| literal("\\hbox") + braces(literal("\\strut ") + self.inlines(l))).collect();
+        let lines: Doc =
+            lines.into_iter().map(|l| literal("\\hbox") + braces(literal("\\strut ") + self.inlines(l))).collect();
         literal("\\vtop") + braces(lines)
     }
 
@@ -110,7 +130,9 @@ impl Writer<'_> {
         }
         match i {
             Inline::Str(s) => literal(&self.escaper.escape(Esc::Text, s)),
-            Inline::Emph(_) | Inline::Strong(_) | Inline::Underline(_) | Inline::Strikeout(_) if !self.beamer && has_block_note(i) => {
+            Inline::Emph(_) | Inline::Strong(_) | Inline::Underline(_) | Inline::Strikeout(_)
+                if !self.beamer && has_block_note(i) =>
+            {
                 self.inlines(&split_at_notes(i))
             }
             Inline::Emph(v) => self.command("\\emph", v),
@@ -162,9 +184,9 @@ impl Writer<'_> {
     }
 
     fn math(&mut self, kind: MathType, tex: &str) -> Doc {
-        self.features.cancel |= ["\\cancel", "\\bcancel", "\\xcancel"].iter().any(|command| {
-            tex.split(command).skip(1).any(|rest| !rest.starts_with(char::is_alphabetic))
-        });
+        self.features.cancel |= ["\\cancel", "\\bcancel", "\\xcancel"]
+            .iter()
+            .any(|command| tex.split(command).skip(1).any(|rest| !rest.starts_with(char::is_alphabetic)));
         if math_environment(tex).is_some_and(|env| MATH_ENVIRONMENTS.contains(&env)) {
             return literal(tex);
         }
@@ -207,15 +229,18 @@ impl Writer<'_> {
         }
         let mut commands: Vec<String> = Vec::new();
         for c in classes {
-            commands.push(match c.as_str() {
-                "csl-no-emph" => "\\textup",
-                "csl-no-strong" | "csl-no-smallcaps" => "\\textnormal",
-                "csl-block" => "\\CSLBlock",
-                "csl-left-margin" => "\\CSLLeftMargin",
-                "csl-right-inline" => "\\CSLRightInline",
-                "csl-indent" => "\\CSLIndent",
-                _ => continue,
-            }.into());
+            commands.push(
+                match c.as_str() {
+                    "csl-no-emph" => "\\textup",
+                    "csl-no-strong" | "csl-no-smallcaps" => "\\textnormal",
+                    "csl-block" => "\\CSLBlock",
+                    "csl-left-margin" => "\\CSLLeftMargin",
+                    "csl-right-inline" => "\\CSLRightInline",
+                    "csl-indent" => "\\CSLIndent",
+                    _ => continue,
+                }
+                .into(),
+            );
         }
         let get = |key: &str| kvs.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str());
         match get("dir") {
@@ -274,7 +299,11 @@ impl Writer<'_> {
                 if dest.strip_prefix("mailto:").is_some_and(|a| percent_decode(a) == percent_decode(s)) =>
             {
                 self.empty_line = false;
-                literal(&format!("\\href{{{}}}{{\\nolinkurl{{{}}}}}", self.url(dest), self.escaper.escape(Esc::Text, s)))
+                literal(&format!(
+                    "\\href{{{}}}{{\\nolinkurl{{{}}}}}",
+                    self.url(dest),
+                    self.escaper.escape(Esc::Text, s)
+                ))
             }
             _ => literal(&format!("\\href{{{}}}", self.url(dest))) + braces(self.inlines(v)),
         };
@@ -370,7 +399,9 @@ pub(super) fn decimal(n: f64) -> String {
 pub(super) fn has_block_note(i: &Inline) -> bool {
     match i {
         Inline::Note(bs) => !matches!(bs.as_slice(), [Block::Plain(_) | Block::Para(_)]),
-        Inline::Emph(v) | Inline::Strong(v) | Inline::Underline(v) | Inline::Strikeout(v) => v.iter().any(has_block_note),
+        Inline::Emph(v) | Inline::Strong(v) | Inline::Underline(v) | Inline::Strikeout(v) => {
+            v.iter().any(has_block_note)
+        }
         _ => false,
     }
 }

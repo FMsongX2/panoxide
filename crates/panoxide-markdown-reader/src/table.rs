@@ -1,7 +1,7 @@
 //! Simple, multiline, pipe and grid tables with captions.
 
 use crate::attr::parse_attributes;
-use crate::parser::{is_blank, line_at, Context, Parser};
+use crate::parser::{blank_at, is_blank, line_at, Context, Parser};
 use panoxide_core::ast::*;
 use panoxide_core::builder::{self, simple_cell, trim_inlines};
 use panoxide_core::ext::*;
@@ -76,26 +76,32 @@ impl<'s> Parser<'s, '_, '_> {
     /// A caption paragraph at the current position.
     fn caption(&mut self) -> Option<(Attr, Vec<Inline>)> {
         let first = caption_text(self.line())?;
-        let mut text = first.trim().to_string();
+        let start = self.pos;
+        let mut text = first.trim_start().to_string();
         self.next_line();
-        while !self.no_line() && !is_blank(self.line()) {
+        while !self.no_line() && !is_blank(self.line()) && !self.div_fence_interrupts(self.pos) {
             text.push('\n');
             text.push_str(self.line());
             self.next_line();
         }
+        let ctx = Context { inline_only: true, ..Context::default() };
+        let mut p = Parser::new(text.trim_end(), self.st, ctx);
+        let mut inlines = Vec::new();
         let mut attr = Attr::empty();
-        let mut body = text.trim_end();
-        if self.has(TABLE_ATTRIBUTES) && body.ends_with('}') {
-            let open = body.match_indices('{').find_map(|(i, _)| {
-                let (a, n) = parse_attributes(&body[i..])?;
-                (i + n == body.len()).then_some((i, a))
-            });
-            if let Some((i, a)) = open {
-                attr = a;
-                body = &body[..i];
+        // Attributes at the end of a line end the caption.
+        let ends = |p: &Parser| {
+            let (_, n) = parse_attributes(p.rest()).filter(|_| p.byte(0) == b'{')?;
+            blank_at(p.src, p.pos + n).then_some(())
+        };
+        let attributes = p.has(TABLE_ATTRIBUTES);
+        if p.inlines_until(&mut inlines, |p| attributes && ends(p).is_some()) {
+            attr = parse_attributes(p.rest())?.0;
+            let lines = 1 + p.src[..p.pos].matches('\n').count();
+            self.pos = start;
+            for _ in 0..lines {
+                self.next_line();
             }
         }
-        let mut inlines = self.sub_inlines(body);
         trim_inlines(&mut inlines);
         Some((attr, inlines))
     }
@@ -104,10 +110,10 @@ impl<'s> Parser<'s, '_, '_> {
     fn caption_before(&mut self) -> Option<(Attr, Vec<Inline>)> {
         // Check that a table follows before parsing the caption.
         let mut i = self.pos;
-        while i < self.src.len() && !is_blank(line_at(self.src, i)) {
+        while i < self.src.len() && !blank_at(self.src, i) {
             i += line_at(self.src, i).len() + 1;
         }
-        while i < self.src.len() && is_blank(line_at(self.src, i)) {
+        while i < self.src.len() && blank_at(self.src, i) {
             i += line_at(self.src, i).len() + 1;
         }
         if i >= self.src.len() || !self.may_start_table(i) {
@@ -169,8 +175,19 @@ impl<'s> Parser<'s, '_, '_> {
     }
 
     fn inline_cell(&mut self, text: &str) -> Blocks {
-        let mut v = self.sub_inlines(text.trim());
-        trim_inlines(&mut v);
+        let mut blocks = self.pipe_cell(text);
+        if let Some(Block::Plain(v)) = blocks.first_mut() {
+            trim_inlines(v);
+        }
+        blocks.retain(|b| !matches!(b, Block::Plain(v) if v.is_empty()));
+        blocks
+    }
+
+    /// Unlike in other tables, spaces before a block-level tag, which ends the
+    /// cell, are kept.
+    fn pipe_cell(&mut self, text: &str) -> Blocks {
+        let space = [' ', '\t', '\n'];
+        let v = self.sub_inlines(text.trim_start_matches(space).trim_end_matches([' ', '\t']));
         if v.is_empty() {
             Vec::new()
         } else {
@@ -205,14 +222,12 @@ impl<'s> Parser<'s, '_, '_> {
         if self.no_line() || is_blank(self.line()) || spans[0].0 > 3 {
             return None;
         }
-        let specs = alignments(&[widths_from], &spans)
-            .into_iter()
-            .map(|a| ColSpec(a, ColWidth::ColWidthDefault))
-            .collect();
+        let specs =
+            alignments(&[widths_from], &spans).into_iter().map(|a| ColSpec(a, ColWidth::ColWidthDefault)).collect();
         let start = self.pos;
         let mut closed = false;
         let mut lines = Vec::new();
-        while !self.no_line() && !is_blank(self.line()) {
+        while !self.no_line() && !is_blank(self.line()) && !self.div_fence_interrupts(self.pos) {
             let line = self.line();
             self.next_line();
             if dashes(line).is_some() {
@@ -284,7 +299,7 @@ impl<'s> Parser<'s, '_, '_> {
         if rows.last().is_some_and(Vec::is_empty) {
             rows.pop();
         }
-        if rows.is_empty() || !has_head && blanks == 0 {
+        if rows.is_empty() || !has_head && blanks == 0 && self.has(SIMPLE_TABLES) {
             return None;
         }
         let aligned = if has_head { alignments(&head_lines, &spans) } else { alignments(&rows[0][..1], &spans) };
@@ -304,7 +319,18 @@ impl<'s> Parser<'s, '_, '_> {
                 t.push('\n');
             }
         }
-        row(texts.iter().map(|t| self.inline_cell(t)).collect())
+        row(texts.iter().map(|t| self.lines_cell(t)).collect())
+    }
+
+    /// Like [`Self::inline_cell`] for text consisting of lines, where a final
+    /// backslash is a line break.
+    fn lines_cell(&mut self, text: &str) -> Blocks {
+        let trimmed = text.trim_matches([' ', '\t', '\n']);
+        if trimmed.ends_with('\\') {
+            self.inline_cell(&format!("{trimmed}\n"))
+        } else {
+            self.inline_cell(trimmed)
+        }
     }
 
     /// Only the first paragraph of each header cell counts.
@@ -328,7 +354,8 @@ impl<'s> Parser<'s, '_, '_> {
         // The space behind the border is not part of the text.
         let lines = || text.split('\n');
         let spaced = lines().all(|l| l.starts_with(' ') || is_blank(l));
-        let mut text = lines().map(|l| if spaced { l.get(1..).unwrap_or("") } else { l }).collect::<Vec<_>>().join("\n");
+        let mut text =
+            lines().map(|l| if spaced { l.get(1..).unwrap_or("") } else { l }).collect::<Vec<_>>().join("\n");
         text.push_str("\n\n");
         {
             let line = self.line_number(self.pos);
@@ -339,46 +366,101 @@ impl<'s> Parser<'s, '_, '_> {
     // ------------------------------------------------------------ pipe tables
 
     fn pipe_table(&mut self) -> Option<Table> {
-        let header = self.line();
         // The bar may not be escaped or inside code.
-        if !header.contains('|') || pipe_cells(self, header).is_none() {
+        if !self.line().contains('|') {
             return None;
         }
-        self.next_line();
+        let header = self.pipe_cells()?;
+        if self.no_line() {
+            return None;
+        }
         let columns = pipe_columns(self.line())?;
-        let mut widest = pipe_line_length(header).max(pipe_line_length(self.line().trim_end()));
         self.next_line();
         let n = columns.len();
+        let mut widest = columns.iter().map(|c| c.1).sum::<usize>().max(cells_width(&header, n));
         let head = self.pipe_row(header, n);
         let mut body = Vec::new();
         while !self.no_line() && !is_blank(self.line()) {
-            let line = self.line();
-            if !line.contains('|') || pipe_cells(self, line).is_none() {
-                break;
-            }
-            widest = widest.max(pipe_line_length(line));
-            self.next_line();
-            body.push(self.pipe_row(line, n));
+            let Some(cells) = self.attempt(|p| p.pipe_cells()) else { break };
+            widest = widest.max(cells_width(&cells, n));
+            body.push(self.pipe_row(cells, n));
         }
         let total: usize = columns.iter().map(|c| c.1).sum();
-        let relative = widest > self.st.opts.columns;
+        let relative = widest + n + 1 > self.st.opts.columns;
         let specs = columns
             .iter()
             .map(|(a, w)| {
-                ColSpec(*a, if relative { ColWidth::ColWidth(*w as f64 / total as f64) } else { ColWidth::ColWidthDefault })
+                ColSpec(
+                    *a,
+                    if relative { ColWidth::ColWidth(*w as f64 / total as f64) } else { ColWidth::ColWidthDefault },
+                )
             })
             .collect();
         let head = if empty_row(&head) { Vec::new() } else { vec![head] };
         Some(Table { specs, head, body, foot: Vec::new() })
     }
 
-    fn pipe_row(&mut self, line: &str, columns: usize) -> Row {
-        let mut cells: Cells = pipe_cells(self, line)
-            .unwrap_or_default()
-            .into_iter()
-            .take(columns)
-            .map(|c| self.inline_cell(c))
-            .collect();
+    /// Reads the cells of a pipe table's row. Bars inside code, math, comments and escapes do not count; code
+    /// and the like may extend the row over several lines.
+    fn pipe_cells(&mut self) -> Option<Vec<&'s str>> {
+        let src = self.src;
+        let b = src.as_bytes();
+        let mut i = self.pos + self.line().len() - self.line().trim_start_matches([' ', '\t']).len();
+        let mut found = b.get(i) == Some(&b'|');
+        if found {
+            i += 1;
+        }
+        let mut cells = Vec::new();
+        let mut start = i;
+        while i < b.len() && b[i] != b'\n' {
+            match b[i] {
+                b'|' => {
+                    cells.push(&src[start..i]);
+                    start = i + 1;
+                    found = true;
+                }
+                b'\\' => match self.escaped_char(i) {
+                    Some(c) => i += c.len_utf8(),
+                    None if self.has(RAW_TEX) => {
+                        if let Some(end) = self.tex_inline_end(i) {
+                            i = end;
+                            continue;
+                        }
+                    }
+                    None => {}
+                },
+                b'`' => {
+                    let n = b[i..].iter().take_while(|c| **c == b'`').count();
+                    i = self.code_end(i + n, n).unwrap_or(i + 1);
+                    continue;
+                }
+                b'$' if self.has(TEX_MATH_DOLLARS) => {
+                    if let Some((e, ..)) = self.dollar_math_at(i) {
+                        i = e;
+                        continue;
+                    }
+                }
+                b'<' if self.has(RAW_HTML) => {
+                    if let Some(t) = self.tag_at(i) {
+                        i += t.text.len();
+                        continue;
+                    }
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        let end = i.min(b.len());
+        let rest = &src[start.min(end)..end];
+        if !is_blank(rest) || cells.is_empty() {
+            cells.push(rest);
+        }
+        self.pos = (end + 1).min(src.len());
+        found.then_some(cells)
+    }
+
+    fn pipe_row(&mut self, cells: Vec<&str>, columns: usize) -> Row {
+        let mut cells: Cells = cells.into_iter().take(columns).map(|c| self.pipe_cell(c)).collect();
         cells.resize_with(columns, Vec::new);
         row(cells)
     }
@@ -420,9 +502,7 @@ impl<'s> Parser<'s, '_, '_> {
             let cells = cells
                 .into_iter()
                 .zip(spec)
-                .map(|(b, c)| {
-                    Cell(Attr::empty(), Alignment::AlignDefault, c.row_span as i64, c.col_span as i64, b)
-                })
+                .map(|(b, c)| Cell(Attr::empty(), Alignment::AlignDefault, c.row_span as i64, c.col_span as i64, b))
                 .collect();
             out.push(Row(Attr::empty(), cells));
         }
@@ -464,7 +544,13 @@ fn caption_text(line: &str) -> Option<&str> {
         return None;
     }
     if let Some(rest) = t.strip_prefix(':') {
-        return (!rest.starts_with(['-', ':'])).then_some(rest);
+        // Punctuation, but not symbols like `<`, rules out a caption.
+        let mark = |c: char| {
+            c.is_ascii_punctuation() && !"$+<=>^`|~".contains(c)
+                || matches!(c as u32, 0xA1 | 0xA7 | 0xAB | 0xB6 | 0xB7 | 0xBB | 0xBF | 0x2010..=0x2027 | 0x2030..=0x205E)
+                || matches!(c as u32, 0x3001..=0x3003 | 0x3008..=0x3011 | 0x3014..=0x301F | 0xFF01..=0xFF0F | 0xFF1A..=0xFF20)
+        };
+        return (!rest.starts_with(mark)).then_some(rest);
     }
     t.strip_prefix("Table:").or_else(|| t.strip_prefix("table:"))
 }
@@ -472,7 +558,10 @@ fn caption_text(line: &str) -> Option<&str> {
 /// Runs of dashes separated by spaces, or `None` for other lines.
 fn dashes(line: &str) -> Option<Vec<Span>> {
     let t = line.trim_end_matches([' ', '\t']);
-    if t.starts_with("    ") || !t.trim_start_matches(' ').starts_with('-') || !t.bytes().all(|b| matches!(b, b'-' | b' ')) {
+    if t.starts_with("    ")
+        || !t.trim_start_matches(' ').starts_with('-')
+        || !t.bytes().all(|b| matches!(b, b'-' | b' '))
+    {
         return None;
     }
     let mut out = Vec::new();
@@ -547,19 +636,18 @@ fn relative_widths(spans: &[Span], trailing: usize, columns: usize) -> Vec<f64> 
     widths.into_iter().map(|w| w as f64 / scale).collect()
 }
 
-/// Length of a line of a pipe table if it had both outer bars. White space
-/// outside of the bars does not count.
-fn pipe_line_length(line: &str) -> usize {
-    let line = line.trim_start_matches([' ', '\t']);
-    let line = line.strip_prefix('|').unwrap_or(line);
-    let inner = line.trim_end().strip_suffix('|').filter(|l| !l.ends_with('\\'));
-    real_length(inner.unwrap_or(line)) + 2
+/// Width of the first `n` cells of a row of a pipe table.
+fn cells_width(cells: &[&str], n: usize) -> usize {
+    cells.iter().take(n).flat_map(|c| c.split(['\n', '\t'])).map(real_length).sum()
 }
 
 /// Alignment and number of dashes of each column of a pipe table separator.
 fn pipe_columns(line: &str) -> Option<Vec<(Alignment, usize)>> {
     let t = line.trim_matches([' ', '\t']);
-    if line.starts_with("    ") || !t.bytes().all(|b| matches!(b, b'|' | b'-' | b':' | b'+' | b' ' | b'\t')) || !t.contains('-') {
+    if line.starts_with("    ")
+        || !t.bytes().all(|b| matches!(b, b'|' | b'-' | b':' | b'+' | b' ' | b'\t'))
+        || !t.contains('-')
+    {
         return None;
     }
     let bar = t.starts_with('|') || t.ends_with('|') || t.contains(['|', '+']);
@@ -587,53 +675,4 @@ fn pipe_columns(line: &str) -> Option<Vec<(Alignment, usize)>> {
             Some((align, c.len()))
         })
         .collect()
-}
-
-/// Splits a line of a pipe table into cells. Bars inside code, math, tags and
-/// escapes do not count.
-fn pipe_cells<'a>(p: &mut Parser<'a, '_, '_>, line: &str) -> Option<Vec<&'a str>> {
-    let base = line.as_ptr() as usize - p.src.as_ptr() as usize;
-    let src = p.src;
-    let end = base + line.trim_end_matches([' ', '\t']).len();
-    let mut i = base + line.len() - line.trim_start_matches([' ', '\t']).len();
-    let b = src.as_bytes();
-    if b.get(i) == Some(&b'|') {
-        i += 1;
-    }
-    let mut cells = Vec::new();
-    let mut start = i;
-    let mut found = i > base && b[i - 1] == b'|';
-    while i < end {
-        match b[i] {
-            b'|' => {
-                cells.push(&src[start..i]);
-                start = i + 1;
-                found = true;
-            }
-            b'\\' => i += p.escaped_char(i).map_or(0, char::len_utf8),
-            b'`' => {
-                let n = b[i..].iter().take_while(|c| **c == b'`').count();
-                i = p.code_end(i + n, n).filter(|e| *e <= end).unwrap_or(i + n);
-                continue;
-            }
-            b'$' if p.has(TEX_MATH_DOLLARS) => {
-                if let Some((e, ..)) = p.dollar_math_at(i).filter(|m| m.0 <= end) {
-                    i = e;
-                    continue;
-                }
-            }
-            b'<' if p.has(RAW_HTML) => {
-                if let Some(t) = p.tag_at(i).filter(|t| i + t.text.len() <= end) {
-                    i += t.text.len();
-                    continue;
-                }
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    if start < end || cells.is_empty() {
-        cells.push(&src[start.min(end)..end]);
-    }
-    found.then_some(cells)
 }

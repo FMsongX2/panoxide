@@ -8,9 +8,9 @@ use crate::options::*;
 use crate::peek::*;
 use crate::types::*;
 use crate::userdata::*;
+use panoxide_core::ast::{Block, Inline, Pandoc};
 use panoxide_core::ext::{format_info, Extension, FormatSpec};
 use panoxide_core::format_data::FORMATS;
-use panoxide_core::ast::{Block, Inline, Pandoc};
 use panoxide_core::{normal_path, Error, Highlighting, Input, Output, WriterOptions};
 use std::ffi::c_int;
 use std::path::PathBuf;
@@ -111,7 +111,8 @@ fn peek_format(l: Lua, i: c_int, reading: bool) -> Peek<FormatSpec> {
         let e = if reading { Error::UnknownReader(name.into()) } else { Error::UnknownWriter(name.into()) };
         PeekError::Raise(LuaError::Pandoc(e))
     };
-    let known = |name: &str| format_info(name).filter(|f| if reading { f.readable } else { f.writable && name != "pdf" });
+    let known =
+        |name: &str| format_info(name).filter(|f| if reading { f.readable } else { f.writable && name != "pdf" });
     let r = match l.ty(i) {
         LUA_TSTRING => {
             let spec = peek_text(l, i)?;
@@ -172,9 +173,8 @@ fn peek_extension_changes(l: Lua, i: c_int) -> Peek<ExtensionChanges> {
     // The names can also be listed under `enable` and `disable`.
     let mut changes = Vec::new();
     for (key, on) in [("enable", true), ("disable", false)] {
-        let names = peek_field(l, i, key, |l, i| {
-            if l.ty(i) == LUA_TTABLE { peek_list(l, i, peek_text) } else { Ok(vec![]) }
-        })?;
+        let names =
+            peek_field(l, i, key, |l, i| if l.ty(i) == LUA_TTABLE { peek_list(l, i, peek_text) } else { Ok(vec![]) })?;
         changes.extend(names.into_iter().map(|n| (n, on)));
     }
     let single = |l: Lua, i: c_int| if l.ty(i) == LUA_TTABLE { Ok(None) } else { status(l, i).map(Some) };
@@ -185,8 +185,24 @@ fn peek_extension_changes(l: Lua, i: c_int) -> Peek<ExtensionChanges> {
 /// Formats that end every ordinary block with a line ending.
 fn is_line_format(format: &str) -> bool {
     const FORMATS: &[&str] = &[
-        "asciidoc", "asciidoc_legacy", "asciidoctor", "context", "csljson", "djot", "fb2", "gfm", "haddock", "ipynb",
-        "markua", "mediawiki", "muse", "org", "plain", "rst", "typst", "vimdoc",
+        "asciidoc",
+        "asciidoc_legacy",
+        "asciidoctor",
+        "context",
+        "csljson",
+        "djot",
+        "fb2",
+        "gfm",
+        "haddock",
+        "ipynb",
+        "markua",
+        "mediawiki",
+        "muse",
+        "org",
+        "plain",
+        "rst",
+        "typst",
+        "vimdoc",
     ];
     FORMATS.contains(&format) || format.starts_with("markdown") || format.starts_with("commonmark")
 }
@@ -367,7 +383,9 @@ fn pipe(l: Lua) -> LuaResult<c_int> {
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .spawn()
-        .map_err(|e| LuaError::Pandoc(Error::Io(format!("{command}: createProcess: posix_spawnp: {}", describe_io(&e)))))?;
+        .map_err(|e| {
+            LuaError::Pandoc(Error::Io(format!("{command}: createProcess: posix_spawnp: {}", describe_io(&e))))
+        })?;
     let mut stdin = child.stdin.take();
     let writer = std::thread::spawn(move || {
         if let Some(s) = &mut stdin {

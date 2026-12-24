@@ -2,11 +2,11 @@
 
 use super::Variant;
 use crate::case::TextCase;
-use crate::unicode::{is_letter, is_lower, is_space};
 use crate::inlines::{children_mut, Inlines};
 use crate::lang::Lang;
 use crate::model::{Date, Name, Reference, Val};
 use crate::output::CiteprocOutput;
+use crate::unicode::{is_letter, is_lower, is_space};
 use panoxide_core::ast::{Attr, Block, Inline, Pandoc};
 use panoxide_core::{Env, Output, Result, WrapOption, WriterOptions};
 use panoxide_layout::{hang, hsep, literal};
@@ -209,7 +209,6 @@ impl Writer<'_> {
         protect_words(&mut t[start..]);
         t.text_case(Some(&Lang::new("en", None)), TextCase::TitleCase)
     }
-
 }
 
 fn protect_words(ils: &mut [Inline]) {

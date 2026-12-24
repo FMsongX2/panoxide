@@ -60,8 +60,12 @@ struct Definitions<'a> {
 
 impl<'a> Definitions<'a> {
     fn take(text: &'a str) -> Self {
-        let mut out =
-            Definitions { text: String::with_capacity(text.len()), notes: Vec::new(), links: HashMap::new(), starts_with_link: false };
+        let mut out = Definitions {
+            text: String::with_capacity(text.len()),
+            notes: Vec::new(),
+            links: HashMap::new(),
+            starts_with_link: false,
+        };
         let mut pos = 0;
         let mut at_start = true;
         while pos < text.len() {

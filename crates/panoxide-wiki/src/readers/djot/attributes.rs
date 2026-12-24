@@ -53,8 +53,35 @@ pub fn is_alnum(b: u8) -> bool {
 fn is_name_byte(b: u8) -> bool {
     let punct = matches!(
         b,
-        b'!' | b'"' | b'#' | b'%' | b'&' | b'\'' | b'(' | b')' | b'*' | b',' | b'-' | b'.' | b'/' | b':' | b';'
-        | b'?' | b'@' | b'[' | b'\\' | b']' | b'_' | b'{' | b'}' | 0xA1 | 0xA7 | 0xAB | 0xB6 | 0xB7 | 0xBB | 0xBF
+        b'!' | b'"'
+            | b'#'
+            | b'%'
+            | b'&'
+            | b'\''
+            | b'('
+            | b')'
+            | b'*'
+            | b','
+            | b'-'
+            | b'.'
+            | b'/'
+            | b':'
+            | b';'
+            | b'?'
+            | b'@'
+            | b'['
+            | b'\\'
+            | b']'
+            | b'_'
+            | b'{'
+            | b'}'
+            | 0xA1
+            | 0xA7
+            | 0xAB
+            | 0xB6
+            | 0xB7
+            | 0xBB
+            | 0xBF
     );
     !is_ws(b) && (!punct || matches!(b, b':' | b'_' | b'-'))
 }

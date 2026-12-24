@@ -11,11 +11,35 @@ use panoxide_core::xml::{Element, Node};
 /// Whether an element interrupts a paragraph.
 fn is_block_element(e: &Element) -> bool {
     match e.name.as_str() {
-        "ack" | "address" | "answer" | "answer-set" | "array" | "boxed-text" | "chem-struct-wrap" | "code"
-        | "def-list" | "disp-formula-group" | "disp-quote" | "explanation" | "fig" | "fig-group" | "graphic"
-        | "list" | "media" | "p" | "preformat" | "question" | "question-wrap" | "question-wrap-group"
-        | "related-article" | "speech" | "statement" | "supplementary-material" | "table-wrap"
-        | "table-wrap-group" | "verse-group" => true,
+        "ack"
+        | "address"
+        | "answer"
+        | "answer-set"
+        | "array"
+        | "boxed-text"
+        | "chem-struct-wrap"
+        | "code"
+        | "def-list"
+        | "disp-formula-group"
+        | "disp-quote"
+        | "explanation"
+        | "fig"
+        | "fig-group"
+        | "graphic"
+        | "list"
+        | "media"
+        | "p"
+        | "preformat"
+        | "question"
+        | "question-wrap"
+        | "question-wrap-group"
+        | "related-article"
+        | "speech"
+        | "statement"
+        | "supplementary-material"
+        | "table-wrap"
+        | "table-wrap-group"
+        | "verse-group" => true,
         "alternatives" => formula(e, MathType::DisplayMath).is_none(),
         // A formula without label or graphics stays in the text.
         "disp-formula" => {
@@ -33,11 +57,42 @@ fn is_block_element(e: &Element) -> bool {
 fn is_section(name: &str) -> bool {
     matches!(
         name,
-        "abstract" | "ack" | "answer" | "answer-set" | "app" | "app-group" | "author-comment" | "author-notes"
-            | "back" | "bio" | "dedication" | "explanation" | "foreword" | "glossary" | "index" | "index-div"
-            | "index-group" | "kwd-group" | "legend" | "list-item" | "notes" | "option" | "preface" | "question"
-            | "question-preamble" | "question-wrap-group" | "sec" | "statement" | "supplement"
-            | "table-wrap-foot" | "toc" | "toc-div" | "toc-entry" | "toc-group" | "trans-abstract" | "verse-group"
+        "abstract"
+            | "ack"
+            | "answer"
+            | "answer-set"
+            | "app"
+            | "app-group"
+            | "author-comment"
+            | "author-notes"
+            | "back"
+            | "bio"
+            | "dedication"
+            | "explanation"
+            | "foreword"
+            | "glossary"
+            | "index"
+            | "index-div"
+            | "index-group"
+            | "kwd-group"
+            | "legend"
+            | "list-item"
+            | "notes"
+            | "option"
+            | "preface"
+            | "question"
+            | "question-preamble"
+            | "question-wrap-group"
+            | "sec"
+            | "statement"
+            | "supplement"
+            | "table-wrap-foot"
+            | "toc"
+            | "toc-div"
+            | "toc-entry"
+            | "toc-group"
+            | "trans-abstract"
+            | "verse-group"
     )
 }
 
@@ -88,9 +143,7 @@ impl<'a> Reader<'a> {
                 self.in_book = true;
                 self.blocks_into(&e.nodes, out);
             }
-            "code" | "preformat" => {
-                out.push(Block::CodeBlock(code_attr(e), e.text().trim_matches('\n').to_string()))
-            }
+            "code" | "preformat" => out.push(Block::CodeBlock(code_attr(e), e.text().trim_matches('\n').to_string())),
             "disp-quote" => {
                 self.heading(e, None, self.level + 1, out);
                 let mut body = self.nested_blocks(e, self.level + 1);

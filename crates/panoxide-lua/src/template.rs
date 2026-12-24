@@ -77,8 +77,17 @@ impl UserData for Doc {
             for f in crate::modules::layout::FUNCTIONS {
                 let function_only = matches!(
                     f.name,
-                    "after_break" | "blanklines" | "concat" | "literal" | "real_length" | "bold" | "italic"
-                        | "underlined" | "strikeout" | "fg" | "bg"
+                    "after_break"
+                        | "blanklines"
+                        | "concat"
+                        | "literal"
+                        | "real_length"
+                        | "bold"
+                        | "italic"
+                        | "underlined"
+                        | "strikeout"
+                        | "fg"
+                        | "bg"
                 );
                 if !function_only {
                     t = t.method(f.name, f.call);

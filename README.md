@@ -21,9 +21,28 @@ to both programs and compares exit code and output byte for byte, over pandoc's
 own command and reader tests, the CommonMark specification, and eight documents
 written to every output format.
 
-<!-- scoreboard -->
+**4570 of 4573 cases are identical.** The other three are the shell completion
+scripts, which name the program. [SCOREBOARD.md](SCOREBOARD.md) has the result
+per format, and CI repeats the comparison on every push.
 
-[SCOREBOARD.md](SCOREBOARD.md) has the result per format.
+Test suites only cover what someone thought of, so panoxide is also compared on
+real documents that are in no test suite:
+
+| Input | Compared | Identical |
+|---|---:|---:|
+| Markdown files, each with a random variant and extensions | 8137 | 8122 |
+| Markdown files to random output formats and options | 3000 | 2997 |
+| LaTeX sources of arXiv papers | 300 | 298 |
+| Word documents | 1223 | 1219 |
+| ODT, PowerPoint, Excel and RTF files | 868 | 866 |
+| HTML pages, EPUB, FB2, JATS and DocBook files | 244 | 244 |
+| Org and reStructuredText files | 678 | 678 |
+| MediaWiki, DokuWiki and AsciiDoc pages | 208 | 208 |
+| Unix manual pages | 1200 | 1199 |
+| CSL citation styles, on a document with 25 citations | 825 | 825 |
+
+In several of the remaining cases pandoc runs out of memory or the input is
+damaged and only the error message differs.
 
 What works:
 
@@ -34,6 +53,7 @@ What works:
 - TeX math to MathML, OMML, Typst, eqn and StarMath, and back to TeX
 - syntax highlighting with KDE syntax definitions, pandoc's styles and theme files
 - PDF output through the same external engines
+- `panoxide server`, the HTTP API of `pandoc-server`
 
 ### Known differences
 
@@ -54,23 +74,55 @@ What works:
 - **Texts that name the program**, such as `--help`, `--version` and shell
   completion scripts.
 - **Messages.** Exit codes match; the wording of some parse errors is shorter.
+- **Nesting.** Documents nested thousands of levels deep are refused with exit
+  code 99 instead of running out of memory.
+- **Remote images.** They are downloaded where pandoc would, for example into
+  docx and EPUB files. Some builds of pandoc have no HTTP support and leave them
+  out.
 
 If the output differs from pandoc 3.12.1 in any other way, it is a bug. Please
 report it with the input and the command line.
 
 ## Installation
 
+Download a binary for Linux, macOS or Windows from the
+[releases](https://github.com/FMsongX2/panoxide/releases), or build it with a
+Rust toolchain and a C compiler (for the bundled Lua interpreter):
+
 ```bash
 cargo install --git https://github.com/FMsongX2/panoxide panoxide-cli
 ```
 
-A Rust toolchain and a C compiler (for the bundled Lua interpreter) are needed
-to build. The user data directory is the same as pandoc's, so existing
-templates, filters and defaults files are found.
+Then install the syntax definitions that cannot be bundled:
+
+```bash
+panoxide install-syntax
+```
+
+The user data directory is the same as pandoc's, so existing templates, filters
+and defaults files are found. To use panoxide where a script calls `pandoc`,
+link it under that name:
+
+```bash
+ln -s "$(command -v panoxide)" ~/.local/bin/pandoc
+```
 
 ## Speed
 
-<!-- benchmark -->
+Best of five runs on an Apple M5 Pro, process start included:
+
+| Conversion | pandoc | panoxide |
+|---|---:|---:|
+| one line of Markdown to HTML | 26 ms | 4 ms |
+| pandoc's manual (300 KB of Markdown) to HTML | 625 ms | 34 ms |
+| the manual to LaTeX | 683 ms | 41 ms |
+| the manual to docx | 710 ms | 47 ms |
+| the manual to EPUB | 749 ms | 41 ms |
+| a docx file with tables to Markdown | 41 ms | 5 ms |
+| pandoc's LaTeX test document to HTML | 45 ms | 6 ms |
+
+Converting the manual to HTML takes 56 MB of memory instead of 292 MB, and the
+binary is 36 MB instead of 270 MB.
 
 ## Using it as a library
 

@@ -35,7 +35,11 @@ pub fn run(program: &str, args: &[String], cgi: bool) -> Result<()> {
         }
     }
     let Some(settings) = parse(program, args)? else { return Ok(()) };
-    if cgi { answer_cgi(&settings) } else { listen(&settings) }
+    if cgi {
+        answer_cgi(&settings)
+    } else {
+        listen(&settings)
+    }
 }
 
 /// Reads the options; `None` if they only ask for information.

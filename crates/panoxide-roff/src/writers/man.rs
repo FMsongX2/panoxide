@@ -29,11 +29,9 @@ pub fn write_man(doc: &Pandoc, opts: &WriterOptions, env: &mut Env) -> Result<Ou
         let mut meta = doc.meta.clone();
         meta.remove("title");
         let cell = RefCell::new(&mut w);
-        panoxide_template::meta_context(
-            &meta,
-            &mut |b| Ok(cell.borrow_mut().blocks(b)),
-            &mut |i| Ok(cell.borrow_mut().inlines(i).chomp()),
-        )?
+        panoxide_template::meta_context(&meta, &mut |b| Ok(cell.borrow_mut().blocks(b)), &mut |i| {
+            Ok(cell.borrow_mut().inlines(i).chomp())
+        })?
     } else {
         Context::new()
     };
@@ -118,14 +116,20 @@ impl Man {
             Block::Header(level, _, x) => {
                 literal(if *level == 1 { ".SH " } else { ".SS " }) + nowrap(self.inlines(x)) + cr()
             }
-            Block::CodeBlock(attr, s) => literal(".IP") + cr() + ".EX" + cr() + self.code(attr, s) + cr() + ".EE" + cr(),
+            Block::CodeBlock(attr, s) => {
+                literal(".IP") + cr() + ".EX" + cr() + self.code(attr, s) + cr() + ".EE" + cr()
+            }
             Block::BlockQuote(x) => literal(".RS") + cr() + self.blocks(x) + cr() + ".RE" + cr(),
             Block::Table(..) => self.table(&block.as_table().unwrap()),
             Block::BulletList(items) => items.iter().map(|it| self.bullet_item(it)).collect(),
             Block::OrderedList(attrs, items) => {
                 let markers: Vec<String> = list_markers(attrs).take(items.len()).collect();
                 let width = markers.iter().map(String::len).max().unwrap_or(0);
-                items.iter().zip(&markers).map(|(it, m)| self.ordered_item(&format!("{m:>width$}"), width + 1, it)).collect()
+                items
+                    .iter()
+                    .zip(&markers)
+                    .map(|(it, m)| self.ordered_item(&format!("{m:>width$}"), width + 1, it))
+                    .collect()
             }
             Block::DefinitionList(items) => items.iter().map(|(t, d)| self.definition(t, d)).collect(),
         }

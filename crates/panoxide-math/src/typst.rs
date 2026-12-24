@@ -19,8 +19,7 @@ fn is_escape(s: &str) -> bool {
 
 fn starts_with_escape(s: &str) -> bool {
     let b = s.as_bytes();
-    s.starts_with('\'')
-        || b.len() >= 2 && b[0] == b'\\' && (b[1].is_ascii_punctuation() || b[1] == b'\n')
+    s.starts_with('\'') || b.len() >= 2 && b[0] == b'\\' && (b[1].is_ascii_punctuation() || b[1] == b'\n')
 }
 
 fn string(s: &str) -> String {
@@ -81,10 +80,9 @@ fn wrap(style: Style, s: String) -> String {
 
 fn function(s: &str) -> String {
     match s {
-        "arccos" | "arcsin" | "arctan" | "arg" | "cos" | "cosh" | "cot" | "coth" | "csc"
-        | "deg" | "det" | "dim" | "exp" | "gcd" | "hom" | "inf" | "ker" | "lg" | "lim"
-        | "liminf" | "limsup" | "ln" | "log" | "max" | "min" | "mod" | "Pr" | "sec" | "sin"
-        | "sinh" | "sup" | "tan" | "tanh" | "and" => s.to_string(),
+        "arccos" | "arcsin" | "arctan" | "arg" | "cos" | "cosh" | "cot" | "coth" | "csc" | "deg" | "det" | "dim"
+        | "exp" | "gcd" | "hom" | "inf" | "ker" | "lg" | "lim" | "liminf" | "limsup" | "ln" | "log" | "max" | "min"
+        | "mod" | "Pr" | "sec" | "sin" | "sinh" | "sup" | "tan" | "tanh" | "and" => s.to_string(),
         _ => string(s),
     }
 }
@@ -197,16 +195,7 @@ impl Writer {
 
     fn limits(&self, b: &Exp, under: Option<&Exp>, over: Option<&Exp>) -> String {
         // Braces take their label as second argument.
-        if let (
-            Exp::Limits {
-                base: inner,
-                under: u,
-                over: o,
-                ..
-            },
-            true,
-        ) = (b, under.is_some() != over.is_some())
-        {
+        if let (Exp::Limits { base: inner, under: u, over: o, .. }, true) = (b, under.is_some() != over.is_some()) {
             let mark = |e: &Option<Box<Exp>>| match e.as_deref() {
                 Some(Exp::Sym(_, s)) => s.clone(),
                 _ => String::new(),
@@ -280,19 +269,10 @@ impl Writer {
         out
     }
 
-    fn fenced_array(
-        &self,
-        open: &str,
-        close: &str,
-        aligns: &[Align],
-        r: &[Vec<Vec<Exp>>],
-    ) -> Option<String> {
+    fn fenced_array(&self, open: &str, close: &str, aligns: &[Align], r: &[Vec<Vec<Exp>>]) -> Option<String> {
         if close.is_empty() && !open.is_empty() && aligns == [Align::Left, Align::Left] {
             let delim = string(open);
-            return Some(format!(
-                "cases(delim: {delim}, {})",
-                self.rows(r, " & ", ", ", "")
-            ));
+            return Some(format!("cases(delim: {delim}, {})", self.rows(r, " & ", ", ", "")));
         }
         let delim = match (open, close) {
             ("(", ")") => "(",
@@ -305,10 +285,7 @@ impl Writer {
         if delim == "(" && r.iter().all(|r| r.len() == 1) {
             return Some(format!("vec({})", self.rows(r, "", ", ", "#none")));
         }
-        Some(format!(
-            "mat(delim: \"{delim}\", {})",
-            self.rows(r, ", ", "; ", "#none")
-        ))
+        Some(format!("mat(delim: \"{delim}\", {})", self.rows(r, ", ", "; ", "#none")))
     }
 
     fn fenced(&self, open: &str, close: &str, body: &[Fence]) -> String {
@@ -333,11 +310,7 @@ impl Writer {
                 Fence::Middle(s) => {
                     let s = match s.as_str() {
                         "" => String::new(),
-                        _ => s
-                            .chars()
-                            .next()
-                            .and_then(middle_name)
-                            .map_or_else(|| symbol(s), str::to_string),
+                        _ => s.chars().next().and_then(middle_name).map_or_else(|| symbol(s), str::to_string),
                     };
                     inner.push_str(&format!("mid({s})"));
                 }
@@ -347,21 +320,13 @@ impl Writer {
             return format!("{}{inner}{}", delimiter(open), delimiter(close));
         }
         let pair = matches!((open, close), ("(", ")") | ("[", "]") | ("{", "}"));
-        let nested = body
-            .iter()
-            .any(|f| matches!(f, Fence::Middle(s) if s == open || s == close));
+        let nested = body.iter().any(|f| matches!(f, Fence::Middle(s) if s == open || s == close));
         if pair && !nested {
             return format!("{open}{inner}{close}");
         }
         let name = |s| if s == "‖" { "bar.v.double" } else { s };
         let gap = |s| if s == "‖" { " " } else { "" };
-        format!(
-            "lr({}{}{inner}{}{})",
-            name(open),
-            gap(open),
-            gap(close),
-            name(close)
-        )
+        format!("lr({}{}{inner}{}{})", name(open), gap(open), gap(close), name(close))
     }
 
     fn exp(&self, e: &Exp) -> String {
@@ -387,15 +352,10 @@ impl Writer {
             Exp::Sqrt(a) => format!("sqrt({})", self.exp(a)),
             Exp::Root(i, a) => format!("root({}, {})", self.exp(i), self.exp(a)),
             Exp::Scripts { base, sub, sup } => self.scripts(base, sub.as_deref(), sup.as_deref()),
-            Exp::Limits {
-                movable: true,
-                base,
-                under,
-                over,
-            } if !self.display => self.scripts(base, under.as_deref(), over.as_deref()),
-            Exp::Limits {
-                base, under, over, ..
-            } => self.limits(base, under.as_deref(), over.as_deref()),
+            Exp::Limits { movable: true, base, under, over } if !self.display => {
+                self.scripts(base, under.as_deref(), over.as_deref())
+            }
+            Exp::Limits { base, under, over, .. } => self.limits(base, under.as_deref(), over.as_deref()),
             Exp::Phantom(a) => format!("#hide[{}]", self.exp(a)),
             Exp::Boxed(a) => format!("#box(stroke: black, inset: 3pt, [$ {} $])", self.exp(a)),
             Exp::Cancel(k, a) => {

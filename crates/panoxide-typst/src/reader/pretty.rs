@@ -113,10 +113,7 @@ impl Doc {
 /// Puts `sep` after every document but the last.
 pub fn punctuate(sep: &str, ds: Vec<Doc>) -> Vec<Doc> {
     let n = ds.len();
-    ds.into_iter()
-        .enumerate()
-        .map(|(i, d)| if i + 1 < n { Doc::hcat(vec![d, Doc::text(sep)]) } else { d })
-        .collect()
+    ds.into_iter().enumerate().map(|(i, d)| if i + 1 < n { Doc::hcat(vec![d, Doc::text(sep)]) } else { d }).collect()
 }
 
 fn text_beside(s: Rc<str>, rest: Rc<Thunk>) -> Reduced {
@@ -178,10 +175,7 @@ fn beside(p: Reduced, space: bool, q: Rc<Thunk>) -> Reduced {
         NoDoc => NoDoc,
         Union(a, b) => {
             let q2 = q.clone();
-            Union(
-                lazy(move || beside(force(&a), space, q)),
-                lazy(move || beside(force(&b), space, q2)),
-            )
+            Union(lazy(move || beside(force(&a), space, q)), lazy(move || beside(force(&b), space, q2)))
         }
         Empty => force(&q),
         Nest(k, p) => Nest(k, lazy(move || beside(force(&p), space, q))),
@@ -211,10 +205,7 @@ fn above_nest(p: Reduced, k: i64, q: Rc<Thunk>) -> Reduced {
         NoDoc => NoDoc,
         Union(a, b) => {
             let q2 = q.clone();
-            Union(
-                lazy(move || above_nest(force(&a), k, q)),
-                lazy(move || above_nest(force(&b), k, q2)),
-            )
+            Union(lazy(move || above_nest(force(&a), k, q)), lazy(move || above_nest(force(&b), k, q2)))
         }
         Empty => mk_nest(k, force(&q)),
         Nest(k1, p) => Nest(k1, lazy(move || above_nest(force(&p), k - k1, q))),

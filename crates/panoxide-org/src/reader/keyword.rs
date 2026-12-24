@@ -2,29 +2,15 @@
 
 use super::block::{key_values, raw_line, Context, Parsed};
 use super::headline::is_tag_char;
-use super::source::{trim, expand_tabs, is_blank, Source};
+use super::source::{expand_tabs, is_blank, trim, Source};
 use super::{Archived, Drawers, Reader, SubSuperscripts, Tex};
 use panoxide_core::ast::*;
 use panoxide_core::util::is_alnum;
 use panoxide_core::Error;
 
 /// Settings that have no effect on the document.
-const IGNORED_OPTIONS: &[&str] = &[
-    "-",
-    ":",
-    "<",
-    "c",
-    "date",
-    "inline",
-    "num",
-    "pri",
-    "prop",
-    "stat",
-    "tasks",
-    "timestamp",
-    "title",
-    "toc",
-];
+const IGNORED_OPTIONS: &[&str] =
+    &["-", ":", "<", "c", "date", "inline", "num", "pri", "prop", "stat", "tasks", "timestamp", "title", "toc"];
 
 impl Reader<'_> {
     pub(super) fn keyword(&mut self, src: &Source, i: usize, end: usize) -> Parsed {
@@ -37,8 +23,7 @@ impl Reader<'_> {
         let value = trim(value);
         let mut out = Vec::new();
         match key.as_str() {
-            "title" | "author" | "description" | "keywords" | "subtitle" | "institute"
-            | "nocite" => {
+            "title" | "author" | "description" | "keywords" | "subtitle" | "institute" | "nocite" => {
                 let content = self.inlines_of(value);
                 self.add_line(&key, content);
             }
@@ -51,8 +36,7 @@ impl Reader<'_> {
                             join_line(&mut joined, part);
                         }
                     }
-                    self.meta
-                        .insert(key.clone(), MetaValue::MetaInlines(joined));
+                    self.meta.insert(key.clone(), MetaValue::MetaInlines(joined));
                 }
                 self.add_line(&key, content);
             }
@@ -67,9 +51,7 @@ impl Reader<'_> {
             "bibliography" => self.add_item("bibliography", MetaValue::MetaString(value.into())),
             "latex_header" | "latex_header_extra" => self.add_header("latex", value),
             "html_head" | "html_head_extra" => self.add_header("html", value),
-            "print_bibliography" => {
-                out.push(Block::Div(Attr("refs".into(), vec![], vec![]), vec![]))
-            }
+            "print_bibliography" => out.push(Block::Div(Attr("refs".into(), vec![], vec![]), vec![])),
             "html" | "latex" | "beamer" | "texinfo" => out.push(Block::RawBlock(key, value.into())),
             "todo" | "seq_todo" | "typ_todo" if !value.is_empty() => self.define_states(value),
             "select_tags" | "exclude_tags" => {
@@ -87,22 +69,17 @@ impl Reader<'_> {
                     return raw();
                 }
                 let n = value.find([' ', '\t']).unwrap_or(value.len());
-                self.macros
-                    .insert(value[..n].into(), trim(&value[n..]).into());
+                self.macros.insert(value[..n].into(), trim(&value[n..]).into());
             }
             "link" => {
                 let (name, url) = value.split_once([' ', '\t']).unwrap_or((value, ""));
                 if !name.starts_with(char::is_alphabetic) {
                     return raw();
                 }
-                self.link_abbreviations
-                    .insert(name.into(), trim(url).into());
+                self.link_abbreviations.insert(name.into(), trim(url).into());
             }
             "options" => self.options(value),
-            "include" => match self.include(
-                i,
-                line[2..].split_once(':').map_or("", |l| l.1).trim_start(),
-            ) {
+            "include" => match self.include(i, line[2..].split_once(':').map_or("", |l| l.1).trim_start()) {
                 Some(blocks) => out = blocks,
                 None => return raw(),
             },
@@ -113,8 +90,7 @@ impl Reader<'_> {
     }
 
     fn set(&mut self, key: &str, value: &str) {
-        self.meta
-            .insert(key.into(), MetaValue::MetaString(value.into()));
+        self.meta.insert(key.into(), MetaValue::MetaString(value.into()));
     }
 
     /// Adds a line to inline metadata.
@@ -124,10 +100,7 @@ impl Reader<'_> {
                 old.push(Inline::SoftBreak);
                 old.extend(content);
             }
-            _ => drop(
-                self.meta
-                    .insert(key.into(), MetaValue::MetaInlines(content)),
-            ),
+            _ => drop(self.meta.insert(key.into(), MetaValue::MetaInlines(content))),
         }
     }
 
@@ -152,11 +125,7 @@ impl Reader<'_> {
     pub(super) fn take_meta(&mut self) -> Meta {
         let mut meta = std::mem::take(&mut self.meta);
         let s = &self.settings;
-        for (key, shown) in [
-            ("author", s.with_author),
-            ("creator", s.with_creator),
-            ("email", s.with_email),
-        ] {
+        for (key, shown) in [("author", s.with_author), ("creator", s.with_creator), ("email", s.with_email)] {
             if !shown {
                 meta.remove(key);
             }
@@ -193,11 +162,7 @@ impl Reader<'_> {
             let word = &rest[..rest.find([' ', '\t']).unwrap_or(rest.len())];
             let mut len = word.len();
             // The part after a leading colon belongs to the name.
-            let colon = word
-                .char_indices()
-                .skip(1)
-                .find(|c| c.1 == ':')
-                .map(|c| c.0);
+            let colon = word.char_indices().skip(1).find(|c| c.1 == ':').map(|c| c.0);
             let (name, value) = colon.map_or((word, None), |n| (&word[..n], Some(&word[n + 1..])));
             let known = match (name, value.filter(|v| !v.is_empty())) {
                 (name, Some(value)) => match name {
@@ -210,10 +175,7 @@ impl Reader<'_> {
                         digits > 0
                     }
                     "d" => {
-                        let list = rest[2..]
-                            .starts_with('(')
-                            .then(|| drawer_list(&rest[2..]))
-                            .flatten();
+                        let list = rest[2..].starts_with('(').then(|| drawer_list(&rest[2..])).flatten();
                         self.settings.drawers = match list {
                             Some((drawers, n)) => {
                                 len = 2 + n;
@@ -229,8 +191,7 @@ impl Reader<'_> {
                 _ => false,
             };
             if !known {
-                self.env
-                    .warn(format!("Ignoring unknown Org export option: {word}"));
+                self.env.warn(format!("Ignoring unknown Org export option: {word}"));
             }
             rest = rest[len..].trim_start();
         }
@@ -283,18 +244,12 @@ impl Reader<'_> {
     /// `#+INCLUDE: "file" src c :lines "1-3"`. `None` if it is malformed.
     fn include(&mut self, i: usize, value: &str) -> Option<Vec<Block>> {
         let (path, rest) = value.strip_prefix('"')?.split_once('"')?;
-        let at = if rest.starts_with(':') {
-            0
-        } else {
-            rest.find(" :").map_or(rest.len(), |n| n + 1)
-        };
+        let at = if rest.starts_with(':') { 0 } else { rest.find(" :").map_or(rest.len(), |n| n + 1) };
         if !rest.is_empty() && is_blank(rest) {
             return None;
         }
         let words: Vec<&str> = rest[..at].split_whitespace().collect();
-        let is_word = |w: &&str| {
-            w.starts_with(is_alnum) && w.chars().all(|c| is_alnum(c) || matches!(c, '-' | '_'))
-        };
+        let is_word = |w: &&str| w.starts_with(is_alnum) && w.chars().all(|c| is_alnum(c) || matches!(c, '-' | '_'));
         if !words.iter().all(is_word) {
             return None;
         }
@@ -309,9 +264,7 @@ impl Reader<'_> {
         let text = match self.env.read_file(path) {
             Ok(bytes) => String::from_utf8_lossy(&bytes).replace('\r', ""),
             Err(_) => {
-                self.env.warn(format!(
-                    "Could not load include file {path} at {source}line {line} column 1"
-                ));
+                self.env.warn(format!("Could not load include file {path} at {source}line {line} column 1"));
                 String::new()
             }
         };
@@ -380,14 +333,7 @@ fn drawer_list(s: &str) -> Option<(Drawers, usize)> {
         rest = after.trim_start();
     }
     let rest = rest.strip_prefix(')')?;
-    Some((
-        if except {
-            Drawers::Except(names)
-        } else {
-            Drawers::Only(names)
-        },
-        s.len() - rest.len(),
-    ))
+    Some((if except { Drawers::Except(names) } else { Drawers::Only(names) }, s.len() - rest.len()))
 }
 
 /// The lines given by `2-5`, where the end is not included.
@@ -402,11 +348,7 @@ fn select_lines(text: String, range: &str) -> String {
     }
     let count = to.map_or(usize::MAX, |to| to.saturating_sub(from.unwrap_or(1)));
     let mut out = String::new();
-    for line in text
-        .lines()
-        .skip(from.unwrap_or(1).saturating_sub(1))
-        .take(count)
-    {
+    for line in text.lines().skip(from.unwrap_or(1).saturating_sub(1)).take(count) {
         out.push_str(line);
         out.push('\n');
     }
@@ -415,13 +357,7 @@ fn select_lines(text: String, range: &str) -> String {
 
 /// Moves all headings so that the highest one gets `level`.
 fn shift_headings(blocks: &mut [Block], level: i64) {
-    let levels = blocks.iter().filter_map(|b| {
-        if let Block::Header(l, ..) = b {
-            Some(*l)
-        } else {
-            None
-        }
-    });
+    let levels = blocks.iter().filter_map(|b| if let Block::Header(l, ..) = b { Some(*l) } else { None });
     let Some(highest) = levels.min() else { return };
     for b in blocks {
         if let Block::Header(l, _, content) = b {

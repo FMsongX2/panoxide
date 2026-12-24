@@ -1,7 +1,7 @@
 //! Raw LaTeX in Markdown: which commands stand alone, how far their arguments
 //! reach, and macro expansion.
 
-use crate::parser::{is_blank, line_at, Parser};
+use crate::parser::{blank_at, is_blank, line_at, Parser};
 use crate::state::State;
 use panoxide_core::ast::*;
 use panoxide_core::builder::push_inline;
@@ -27,17 +27,17 @@ enum Class {
 /// `O` for up to two of them, `t` for a group or a single token, `v` and `w`
 /// for a group whose content must be valid inline or block text, `e` for an
 /// optional empty group, `l` for an optional `\label{..}`, `?` for "nothing instead of failing" on what follows,
-/// `r` for the rest of the paragraph, `R` for the rest of the document, `p`
+/// `T` for `t` without a check of the content, `W` for `t` with block content,
+/// which makes the command a block, `r` for the rest of the paragraph, `R` for the rest of the document, `p`
 /// for `(..)` groups.
 const COMMANDS: &[(Class, &str, &str)] = {
     use Class::*;
     &[
         (Inline, "e", "AA AE L LaTeX O OE P S TeX aa ae backslash bar bibname bshyp colonhyp contentsname copyright dothyp dots euro faCheck faClose figurename fshyp hyp hyphen i j l ldots newline o oe pagename pounds qed refname sim slash ss tablename textasciicircum textasciitilde textbackslash textbullet textcopyright textdagger textdegree textdollar textgreater textless textmu textparagraph textquotedblleft textquotedblright textquoteleft textquoteright textquotesingle textregistered textsection textsterling textyen today vdots"),
         (Inline, "t", "NoCaseChange autocap emph hl mkbibquote nhttfamily nohyphens pandocbounded passthrough sout st textbf textit textmd textnhtt textnormal textrm textsc textsf textsl textsubscript textsuperscript texttt textup ul uline underline"),
-        (Inline, "Ov", "Autocite Cite Parencite Smartcite Textcite ang autocite cite citealp citealt citeauthor citep citet citeyear citeyearpar footcite footnote nocite num numlist parencite smartcite supercite textcite thanks"),
+        (Inline, "Ov", "Autocite Cite Parencite Smartcite Textcite autocite cite citealp citealt citeauthor citep citet citeyear citeyearpar footcite nocite parencite smartcite supercite textcite"),
         (Inline, "{", "Ac Acf Acrfull Acrlong Acrshort Gls Glsdesc Glspl ac acf acl acp acrfull acrlong acrshort acs bibstring ensuremath gls glsdesc glspl nolinkurl url"),
         (Inline, "!", "RN Rn and begin citetext end hskip ifdim vskip ShowCommand"),
-        (Block, "Ov", "DeclareKeys SetKeys addbibresource author bibliography blockquote title"),
         (Block, "Ovl", "chapter framesubtitle frametitle minisec paragraph part section subparagraph subsection subsubsection"),
         (Either, "", "Huge LARGE Large footnotesize hfil hfill huge large normalsize scriptsize small tiny vfil vfill"),
         (Inline, "g", "Cref autoref cref eqref hbox index label lettrine mbox noindent ref vbox vref"),
@@ -50,17 +50,14 @@ const COMMANDS: &[(Class, &str, &str)] = {
         (Start, "g", "clearpage expandableinput hspace newpage pagebreak vspace"),
         (Block, "{", "DeclareTitlecaseExclusions fancybreak plainbreak theoremstyle"),
         (Inline, "pg", "autocites cites footcites parencites textcites"),
-        (Inline, "{t", "foreignlanguage foreignquote href hyperlink hyphenquote hypertarget"),
+        (Inline, "{t", "foreignlanguage foreignquote href hyperlink hyphenquote"),
         (Block, "O{w", "DeclareLowercaseMapping DeclareUppercaseMapping blockcquote parbox"),
-        (Inline, "O{t", "SI colorbox qty textcolor"),
         (Inline, "o{", "footnotetext includegraphics includesvg lstinline"),
         (Block, "O", "ProcessKeyOptions item par"),
         (Block, "O?{", "include subfile usepackage"),
         (Start, "{", "newtoggle togglefalse toggletrue"),
         (Block, "{{{", "PackageError plainfancybreak"),
-        (Inline, "o{t", "SIlist qtylist"),
-        (Inline, "O{{t", "SIrange qtyrange"),
-        (Inline, "Ot", "alert enquote si unit"),
+        (Inline, "Ot", "alert enquote"),
         (Block, "{{", "epigraph foreignblockquote"),
         (Block, "o{", "lstinputlisting setmainlanguage"),
         (Inline, "O{{", "mintinline numrange"),
@@ -69,21 +66,49 @@ const COMMANDS: &[(Class, &str, &str)] = {
         (Block, "O{R", "documentclass"),
         (Block, "R", "endinput"),
         (Inline, "o", "footnotemark"),
-        (Inline, "o{", "hyperref"),
         (Start, "O?{", "input"),
         (Block, "o{{", "inputminted"),
-        (Block, "{t", "newtheorem"),
+        (Block, "{o?to", "newtheorem"),
         (Block, "Ott", "rule"),
         (Inline, "tt", "texorpdfstring"),
         (Block, "{o{{{{", "titleformat"),
         (Inline, "{{{{", "ifstrequal"),
+        (Inline, "Ow", "footnote thanks"),
+        (Block, "Ow", "author blockquote title"),
+        (Block, "O{", "DeclareKeys SetKeys addbibresource bibliography"),
+        (Inline, "O{", "ang num numlist"),
+        (Inline, "O{T", "SI qty"),
+        (Inline, "o{T", "SIlist qtylist"),
+        (Inline, "O{{T", "SIrange qtyrange"),
+        (Inline, "OT", "si unit"),
+        (Inline, "O{W", "colorbox textcolor"),
+        (Inline, "{W", "hypertarget"),
+        (Inline, "ov", "hyperref"),
     ]
 };
 
 /// Environments that are part of a paragraph.
 const MATH_ENVIRONMENTS: &[&str] = &[
-    "align", "align*", "alignat", "alignat*", "darray", "dgroup", "displaymath", "dmath", "dmath*", "eqnarray",
-    "eqnarray*", "equation", "equation*", "flalign", "flalign*", "gather", "gather*", "math", "multline", "multline*",
+    "align",
+    "align*",
+    "alignat",
+    "alignat*",
+    "darray",
+    "dgroup",
+    "displaymath",
+    "dmath",
+    "dmath*",
+    "eqnarray",
+    "eqnarray*",
+    "equation",
+    "equation*",
+    "flalign",
+    "flalign*",
+    "gather",
+    "gather*",
+    "math",
+    "multline",
+    "multline*",
     "subequations",
 ];
 
@@ -257,7 +282,10 @@ impl<'s> Parser<'s, '_, '_> {
         }
         // An escaped newline belongs to the argument unless the text ends there.
         let escaped = control_name(&s[j..]).len();
-        Some(j + 1 + if s[j + 1..].starts_with('\n') && is_blank(line_at(s, (j + 2).min(s.len()))) { 0 } else { escaped })
+        Some(
+            j + 1
+                + if s[j + 1..].starts_with('\n') && is_blank(line_at(s, (j + 2).min(s.len()))) { 0 } else { escaped },
+        )
     }
 
     /// The command or environment starting with the backslash at `pos`.
@@ -304,7 +332,7 @@ impl<'s> Parser<'s, '_, '_> {
                 return Some(Command { end: i + n + stop.len(), class: Class::Block, spaces: 0 });
             }
         }
-        let (class, spec) = match TABLE.get(name) {
+        let (mut class, spec) = match TABLE.get(name) {
             Some(t) if !self.st.macros.0.contains_key(name) => *t,
             _ => (Class::Either, "n"),
         };
@@ -336,11 +364,14 @@ impl<'s> Parser<'s, '_, '_> {
                         groups = true;
                     }
                 }
-                b't' => {
+                b't' | b'T' | b'W' => {
                     let e = self.argument_end(i)?;
                     let j = skip_blanks(s, i);
-                    if s.as_bytes()[j] == b'{' && !self.valid_content(j + 1..e - 1, true) {
-                        return None;
+                    if c != b'T' && s.as_bytes()[j] == b'{' && !self.valid_content(j + 1..e - 1, true) {
+                        if c == b't' || !self.valid_content(j + 1..e - 1, false) {
+                            return None;
+                        }
+                        class = Class::Block;
                     }
                     i = e;
                     groups = true;
@@ -362,8 +393,13 @@ impl<'s> Parser<'s, '_, '_> {
                     for _ in 0..if c == b'O' { 2 } else { 1 } {
                         let j = skip_spaces(s, i);
                         if s.as_bytes().get(j) == Some(&b'[') {
-                            if let Some(e) = group(s, j, b']') {
-                                i = e;
+                            match group(s, j, b']') {
+                                Some(e) => {
+                                    i = e;
+                                    groups = true;
+                                }
+                                None if class == Class::Inline => return None,
+                                None => {}
                             }
                         }
                     }
@@ -458,7 +494,7 @@ impl<'s> Parser<'s, '_, '_> {
                     i += line_at(self.src, i).len();
                     false
                 }
-                b'\n' => inline && is_blank(line_at(self.src, i + 1)),
+                b'\n' => inline && blank_at(self.src, i + 1),
                 b'$' if inline => {
                     i += self.src[i + 1..range.end].find('$')? + 1;
                     false
@@ -523,7 +559,8 @@ impl<'s> Parser<'s, '_, '_> {
                         continue;
                     }
                     let j = skip_spaces(s, i + 1 + cmd.len());
-                    let same = s[j..].strip_prefix('{').and_then(|r| r.strip_prefix(name)).is_some_and(|r| r.starts_with('}'));
+                    let same =
+                        s[j..].strip_prefix('{').and_then(|r| r.strip_prefix(name)).is_some_and(|r| r.starts_with('}'));
                     i = j;
                     if same {
                         i += name.len() + 2;
@@ -576,9 +613,34 @@ impl<'s> Parser<'s, '_, '_> {
         } else {
             text.push_str(&self.src[cmd.end - cmd.spaces..cmd.end]);
         }
-        self.pos = end;
+        let resume = self.tex_resume(self.pos, end);
+        if resume < end && !self.has(LATEX_MACROS) {
+            text = self.src[self.pos..resume].trim_end_matches('\n').to_string();
+        }
+        self.pos = resume;
         push_inline(out, Inline::RawInline("tex".into(), text));
         Some(true)
+    }
+
+    /// Where the text goes on after raw TeX. Every backslash at the end of a
+    /// line in it hides one line, which is read again as Markdown.
+    fn tex_resume(&self, start: usize, end: usize) -> usize {
+        let raw = &self.src[start..end];
+        let mut resume = end;
+        let mut escaped = false;
+        let mut hidden = 0;
+        for (i, c) in raw.bytes().enumerate() {
+            if escaped && c == b'\n' && raw.as_bytes().get(i + 1).is_some_and(|c| *c != b'\n') {
+                hidden += 1;
+            }
+            escaped = c == b'\\' && !escaped;
+        }
+        for k in 0..hidden {
+            let line = self.src[start..resume - usize::from(k > 0)].rfind('\n');
+            let Some(line) = line else { break };
+            resume = start + line + 1;
+        }
+        resume
     }
 
     /// Commands and environments that form a block of their own.
@@ -616,11 +678,23 @@ impl<'s> Parser<'s, '_, '_> {
             }
             end = stop;
             pending = false;
+            if self.tex_resume(next, end) < end {
+                break;
+            }
             next = if alone && after < self.src.len() { skip_spaces(self.src, after + 1) } else { after };
         }
         self.st.at_letter = outer;
         if end == start {
             return None;
+        }
+        let resume = self.tex_resume(start, end);
+        if resume < end {
+            self.pos = resume;
+            if !self.has(LATEX_MACROS) {
+                end = resume;
+            }
+            let text = self.st.expand_macros(self.src[start..end].trim_end_matches('\n'), true);
+            return Some(Block::RawBlock("tex".into(), text));
         }
         self.pos = skip_spaces(self.src, end);
         if self.byte(0) == b'\n' {
@@ -851,11 +925,9 @@ fn alias(s: &str, i: usize, at_letter: bool) -> Option<(Definition, usize)> {
         b'\\' => k + 1 + name_with(&s[k..], at_letter).len(),
         _ => k + s[k..].chars().next()?.len_utf8(),
     };
-    let mut body = s[k..end].to_string();
-    if body.len() > 1 && body.ends_with(is_alpha) {
-        body.push(' ');
-    }
-    Some((Definition::Alias(name, body), end))
+    // Spaces after a command belong to it.
+    let body = if s[..end].ends_with(is_alpha) && end > k + 1 { skip_spaces(s, end) } else { end };
+    Some((Definition::Alias(name, s[k..body].to_string()), end))
 }
 
 /// Text produced by macro expansion may not exceed this size.
@@ -866,7 +938,7 @@ impl State<'_> {
         let (name, m, replace) = match d {
             Definition::Macro(name, m, replace) => (name, m, replace),
             Definition::Alias(name, target) => {
-                let old = target.strip_prefix('\\').and_then(|t| self.macros.0.get(t)).cloned();
+                let old = target.trim_end().strip_prefix('\\').and_then(|t| self.macros.0.get(t)).cloned();
                 (name, old.unwrap_or(Macro { params: Vec::new(), body: target, end: None }), true)
             }
         };
@@ -957,6 +1029,10 @@ impl State<'_> {
             if let Some((env, e)) = braced(s, end) {
                 if self.macros.0.contains_key(&format!("begin{{{env}}}")) {
                     key = format!("begin{{{env}}}");
+                    end = e;
+                } else if name == "begin" && self.macros.0.contains_key(&env) {
+                    // As in TeX, `\begin{x}` runs `\x`.
+                    key = env;
                     end = e;
                 }
             }

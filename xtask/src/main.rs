@@ -180,9 +180,7 @@ fn test(args: &[String]) {
         cases.extend(writer_cases());
     }
     cases.retain(|c| {
-        filter.is_none_or(|f| c.id.contains(f))
-            && from.is_none_or(|f| c.from == f)
-            && to.is_none_or(|t| c.to == t)
+        filter.is_none_or(|f| c.id.contains(f)) && from.is_none_or(|f| c.from == f) && to.is_none_or(|t| c.to == t)
     });
     let jobs = flag(args, "--jobs").map_or(DEFAULT_JOBS, |j| j.parse().unwrap());
     let outcomes = run_all(&cases, jobs);
@@ -305,7 +303,9 @@ fn formats_of(args: &[String]) -> (String, String) {
             "-f" | "-r" | "--from" | "--read" => from = Some(base(&take(next, &mut i))),
             "-t" | "-w" | "--to" | "--write" => to = Some(base(&take(next, &mut i))),
             "-o" | "--output" => output = Some(take(next, &mut i)),
-            s if s.starts_with("--from=") || s.starts_with("--read=") => from = Some(base(s.split_once('=').unwrap().1)),
+            s if s.starts_with("--from=") || s.starts_with("--read=") => {
+                from = Some(base(s.split_once('=').unwrap().1))
+            }
             s if s.starts_with("--to=") || s.starts_with("--write=") => to = Some(base(s.split_once('=').unwrap().1)),
             s if s.starts_with("-f") && s.len() > 2 && !s.starts_with("--") => from = Some(base(&s[2..])),
             s if s.starts_with("-t") && s.len() > 2 && !s.starts_with("--") => to = Some(base(&s[2..])),
@@ -316,27 +316,29 @@ fn formats_of(args: &[String]) -> (String, String) {
     }
     let ext = |p: &str| -> Option<String> {
         let e = Path::new(p).extension()?.to_str()?.to_string();
-        Some(match e.as_str() {
-            "md" | "markdown" | "txt" => "markdown",
-            "html" | "htm" => "html",
-            "tex" | "latex" => "latex",
-            "native" => "native",
-            "json" => "json",
-            "docx" => "docx",
-            "odt" => "odt",
-            "epub" => "epub",
-            "rst" => "rst",
-            "org" => "org",
-            "typ" => "typst",
-            "pptx" => "pptx",
-            "xlsx" => "xlsx",
-            "ipynb" => "ipynb",
-            "csv" => "csv",
-            "bib" => "biblatex",
-            "pdf" => "pdf",
-            other => other,
-        }
-        .to_string())
+        Some(
+            match e.as_str() {
+                "md" | "markdown" | "txt" => "markdown",
+                "html" | "htm" => "html",
+                "tex" | "latex" => "latex",
+                "native" => "native",
+                "json" => "json",
+                "docx" => "docx",
+                "odt" => "odt",
+                "epub" => "epub",
+                "rst" => "rst",
+                "org" => "org",
+                "typ" => "typst",
+                "pptx" => "pptx",
+                "xlsx" => "xlsx",
+                "ipynb" => "ipynb",
+                "csv" => "csv",
+                "bib" => "biblatex",
+                "pdf" => "pdf",
+                other => other,
+            }
+            .to_string(),
+        )
     };
     let from = from.or_else(|| inputs.iter().find_map(|i| ext(i))).unwrap_or_else(|| "markdown".into());
     let to = to.or_else(|| output.as_deref().and_then(ext)).unwrap_or_else(|| "html".into());
@@ -357,7 +359,11 @@ fn command_cases() -> Vec<Case> {
         let mut n = 0;
         while i < lines.len() {
             let l = lines[i];
-            if l.starts_with("```") && lines.get(i + 1).is_some_and(|n| n.trim_start_matches('%').trim_start().starts_with("pandoc") && n.starts_with('%')) {
+            if l.starts_with("```")
+                && lines
+                    .get(i + 1)
+                    .is_some_and(|n| n.trim_start_matches('%').trim_start().starts_with("pandoc") && n.starts_with('%'))
+            {
                 let fence = l.chars().take_while(|&c| c == '`').count();
                 let cmd = lines[i + 1].trim_start_matches('%').trim();
                 let mut j = i + 2;
@@ -368,7 +374,9 @@ fn command_cases() -> Vec<Case> {
                     j += 1;
                 }
                 // Skip the expected output; the reference binary is the judge.
-                while j < lines.len() && !(lines[j].starts_with(&"`".repeat(fence)) && lines[j].trim_matches('`').is_empty()) {
+                while j < lines.len()
+                    && !(lines[j].starts_with(&"`".repeat(fence)) && lines[j].trim_matches('`').is_empty())
+                {
                     j += 1;
                 }
                 i = j + 1;
@@ -399,8 +407,27 @@ fn command_cases() -> Vec<Case> {
 fn reader_format_for(file: &str) -> Option<&'static str> {
     let stem = file.split("-reader").next()?;
     const KNOWN: &[&str] = &[
-        "asciidoc", "creole", "djot", "docbook", "dokuwiki", "endnotexml", "haddock", "html", "jats", "jira",
-        "latex", "man", "mediawiki", "opml", "pod", "rst", "textile", "tikiwiki", "twiki", "typst", "vimwiki",
+        "asciidoc",
+        "creole",
+        "djot",
+        "docbook",
+        "dokuwiki",
+        "endnotexml",
+        "haddock",
+        "html",
+        "jats",
+        "jira",
+        "latex",
+        "man",
+        "mediawiki",
+        "opml",
+        "pod",
+        "rst",
+        "textile",
+        "tikiwiki",
+        "twiki",
+        "typst",
+        "vimwiki",
     ];
     if file.contains("-reader.") {
         return KNOWN.iter().find(|k| **k == stem).copied();
@@ -739,7 +766,8 @@ fn report(outcomes: &[Outcome], show: usize, scoreboard: bool) {
         total.total(),
         total.pct()
     ));
-    let intended = outcomes.iter().filter(|o| o.status == Status::Fail && INTENDED.contains(&o.case.id.as_str())).count();
+    let intended =
+        outcomes.iter().filter(|o| o.status == Status::Fail && INTENDED.contains(&o.case.id.as_str())).count();
     if intended > 0 {
         md.push_str(&format!(
             "{intended} of the {} failures are intended: shell completion scripts name the program.\n\n",
@@ -751,11 +779,20 @@ fn report(outcomes: &[Outcome], show: usize, scoreboard: bool) {
         md.push_str(&format!("| {s} | {} | {} | {} | {} | {:.1} |\n", t.pass, t.fail, t.missing, t.total(), t.pct()));
     }
     for (title, map) in [("Readers", &readers), ("Writers", &writers)] {
-        md.push_str(&format!("\n## {title}\n\n| Format | Pass | Fail | Missing | Total | % |\n|---|---:|---:|---:|---:|---:|\n"));
+        md.push_str(&format!(
+            "\n## {title}\n\n| Format | Pass | Fail | Missing | Total | % |\n|---|---:|---:|---:|---:|---:|\n"
+        ));
         let mut rows: Vec<_> = map.iter().collect();
         rows.sort_by(|a, b| b.1.total().cmp(&a.1.total()).then(a.0.cmp(b.0)));
         for (f, t) in rows {
-            md.push_str(&format!("| {f} | {} | {} | {} | {} | {:.1} |\n", t.pass, t.fail, t.missing, t.total(), t.pct()));
+            md.push_str(&format!(
+                "| {f} | {} | {} | {} | {} | {:.1} |\n",
+                t.pass,
+                t.fail,
+                t.missing,
+                t.total(),
+                t.pct()
+            ));
         }
     }
     let dir = root().join("target/difftest");

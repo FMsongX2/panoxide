@@ -58,9 +58,7 @@ pub fn walk_block<V: Visitor + ?Sized>(v: &mut V, b: &mut Block) {
         Block::LineBlock(ls) => ls.iter_mut().for_each(|l| v.inlines(l)),
         Block::CodeBlock(..) | Block::RawBlock(..) | Block::HorizontalRule => {}
         Block::BlockQuote(bs) | Block::Div(_, bs) => v.blocks(bs),
-        Block::OrderedList(_, items) | Block::BulletList(items) => {
-            items.iter_mut().for_each(|it| v.blocks(it))
-        }
+        Block::OrderedList(_, items) | Block::BulletList(items) => items.iter_mut().for_each(|it| v.blocks(it)),
         Block::DefinitionList(items) => {
             for (t, ds) in items {
                 v.inlines(t);

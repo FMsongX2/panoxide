@@ -28,7 +28,11 @@ fn trim_empty(mut s: &str) -> &str {
 pub fn parse_names(latex: &mut Latex, opts: NameOptions, s: &str) -> Result<Vec<Name>> {
     let s = without_comments(s);
     // `and` is a name where there is nothing before or after it.
-    split_and(trim_empty(&s)).into_iter().map(|n| parse_name(latex, opts, n)).filter(|n| !matches!(n, Ok(n) if *n == Name::default())).collect()
+    split_and(trim_empty(&s))
+        .into_iter()
+        .map(|n| parse_name(latex, opts, n))
+        .filter(|n| !matches!(n, Ok(n) if *n == Name::default()))
+        .collect()
 }
 
 /// Characters outside of braces for which a predicate holds, or that close a group.
@@ -67,13 +71,15 @@ pub fn split_and(s: &str) -> Vec<&str> {
 
 fn split_at_commas(s: &str) -> Vec<&str> {
     let mut start = 0;
-    let mut out: Vec<&str> = find_outside(s, |c| c == ',').map(|(i, _)| s[std::mem::replace(&mut start, i + 1)..i].trim_ascii()).collect();
+    let mut out: Vec<&str> =
+        find_outside(s, |c| c == ',').map(|(i, _)| s[std::mem::replace(&mut start, i + 1)..i].trim_ascii()).collect();
     out.push(s[start..].trim_ascii());
     out
 }
 
-/// Words separated by white space or ties. `J.R.` counts as two.
-fn words(s: &str) -> Vec<&str> {
+/// Words separated by white space or ties. `J.R.` counts as two, and so does
+/// `J.R` before white space or at the end of the whole name (`last`).
+fn words(s: &str, last: bool) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
     for (i, c) in find_outside(s, |c| c.is_ascii_whitespace() || matches!(c, '~' | '\u{a0}' | '.')) {
@@ -85,7 +91,11 @@ fn words(s: &str) -> Vec<&str> {
         let mut before = s[start..i].chars();
         let mut after = s[i + 1..].chars();
         let initial = |c: Option<char>| c.is_some_and(char::is_uppercase);
-        if initial(before.next()) && before.next().is_none() && initial(after.next()) && after.next() == Some('.') {
+        if initial(before.next())
+            && before.next().is_none()
+            && initial(after.next())
+            && after.next().map_or(last, |c| c == '.' || c.is_whitespace())
+        {
             out.push(&s[start..=i]);
             start = i + 1;
         }
@@ -108,8 +118,10 @@ fn is_particle(w: &str) -> bool {
     match w.strip_prefix('\\') {
         // A command, or an accent on the letter that follows.
         Some(r) if r.starts_with(|c: char| c.is_ascii_alphabetic()) => false,
-        Some(r) => !r[r.chars().next().map_or(0, char::len_utf8)..].trim_start_matches('{').starts_with(char::is_uppercase),
-        None => !w.starts_with(char::is_uppercase),
+        Some(r) => {
+            !r[r.chars().next().map_or(0, char::len_utf8)..].trim_start_matches('{').starts_with(char::is_uppercase)
+        }
+        None => w.trim_start_matches(|c: char| c.is_ascii_digit()).starts_with(|c: char| !c.is_uppercase()),
     }
 }
 
@@ -119,7 +131,8 @@ fn parse_name(latex: &mut Latex, opts: NameOptions, s: &str) -> Result<Name> {
     if let Some(n) = parse_keys(&mut to_text, opts, &parts)? {
         return Ok(n);
     }
-    let parts: Vec<_> = parts.into_iter().map(words).collect();
+    let n = parts.len();
+    let parts: Vec<_> = parts.into_iter().enumerate().map(|(i, p)| words(p, i + 1 == n)).collect();
     if let [part] = &parts[..] {
         if let [w] = part[..] {
             if group(w).is_some() || w == "others" {
@@ -146,7 +159,11 @@ pub fn parse_plain_name(s: &str) -> Name {
 type ToText<'a> = dyn FnMut(&[&str]) -> Result<String> + 'a;
 
 fn unless_empty(to_text: &mut ToText, words: &[&str]) -> Result<Option<String>> {
-    if words.is_empty() { Ok(None) } else { to_text(words).map(Some) }
+    if words.is_empty() {
+        Ok(None)
+    } else {
+        to_text(words).map(Some)
+    }
 }
 
 /// A name from the words between commas.
@@ -179,8 +196,8 @@ fn from_words(to_text: &mut ToText, opts: NameOptions, parts: &[Vec<&str>]) -> R
 fn parse_keys(to_text: &mut ToText, opts: NameOptions, parts: &[&str]) -> Result<Option<Name>> {
     let mut n = Name::default();
     for p in parts {
-        let Some((k, v)) = p.split_once('=') else { return Ok(None) };
-        let v = words(v);
+        let Some((k, v)) = p.split_once('=').filter(|(k, _)| !k.contains(['{', '\\'])) else { return Ok(None) };
+        let v: Vec<&str> = v.split_ascii_whitespace().collect();
         match k.trim_ascii() {
             "family" => n.family = unless_empty(to_text, &v)?,
             "given" => n.given = unless_empty(to_text, &v)?,

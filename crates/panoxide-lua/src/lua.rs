@@ -435,13 +435,7 @@ impl Lua {
     pub fn load(self, code: &[u8], chunk: &str) -> LuaResult<()> {
         let name = cstring(chunk);
         let st = unsafe {
-            ffi::luaL_loadbufferx(
-                self.0,
-                code.as_ptr() as *const c_char,
-                code.len(),
-                name.as_ptr(),
-                std::ptr::null(),
-            )
+            ffi::luaL_loadbufferx(self.0, code.as_ptr() as *const c_char, code.len(), name.as_ptr(), std::ptr::null())
         };
         if st == LUA_OK {
             Ok(())

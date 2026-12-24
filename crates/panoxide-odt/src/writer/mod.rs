@@ -25,9 +25,8 @@ fn formula(kind: MathType, tex: &str) -> Option<String> {
     let starmath = panoxide_math::tex_to_starmath(kind, tex).ok()?;
     let mut math = panoxide_math::tex_to_mathml_element(kind, tex).ok()?;
     let source = tex.lines().collect::<Vec<_>>().join("\n%% ");
-    let annotation = Element::new("annotation")
-        .attr("encoding", "StarMath 5.0")
-        .text(format!("{starmath}\n%% TeX: {source}"));
+    let annotation =
+        Element::new("annotation").attr("encoding", "StarMath 5.0").text(format!("{starmath}\n%% TeX: {source}"));
     let mut semantics = Element::new("semantics");
     semantics.children = std::mem::take(&mut math.children);
     Some(math.child(semantics.child(annotation)).to_html())

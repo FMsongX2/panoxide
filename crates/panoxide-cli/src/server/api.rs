@@ -42,7 +42,11 @@ impl Reply {
 
     /// The reply to a request whose handling crashed.
     pub fn crash() -> Reply {
-        Reply { status: 500, content_type: Some("text/plain; charset=utf-8".into()), body: b"Something went wrong".into() }
+        Reply {
+            status: 500,
+            content_type: Some("text/plain; charset=utf-8".into()),
+            body: b"Something went wrong".into(),
+        }
     }
 
     /// The form in which a worker process hands a reply to the server.
@@ -285,7 +289,10 @@ mod tests {
             Action::Convert(..) => 0,
         };
         assert_eq!(route(&request("POST", "/", None)), Action::Convert("octets", None));
-        assert_eq!(route(&request("POST", "/", Some("text/plain;q=0.1, application/json"))), Action::Convert("text", None));
+        assert_eq!(
+            route(&request("POST", "/", Some("text/plain;q=0.1, application/json"))),
+            Action::Convert("text", None)
+        );
         assert_eq!(status(&request("GET", "/foo", Some("x"))), 404);
         assert_eq!(status(&request("GET", "/", Some("x"))), 405);
         for accept in ["text/html", "foo, application/json", "application/json;q=0", "text/plain;charset=latin1"] {

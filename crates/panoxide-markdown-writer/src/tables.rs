@@ -17,7 +17,8 @@ impl Writer<'_> {
         let s = SimpleTable::new(&t);
         let flat = !has_spans(&t) && t.foot.1.is_empty();
         let cells = || s.header.iter().chain(s.rows.iter().flatten());
-        let one_line = cells().all(|c| matches!(c.as_slice(), [] | [Block::Plain(_) | Block::Para(_)]) && !cell_breaks(c));
+        let one_line =
+            cells().all(|c| matches!(c.as_slice(), [] | [Block::Plain(_) | Block::Para(_)]) && !cell_breaks(c));
         let plain_cells = cells().all(|c| matches!(c.as_slice(), [] | [Block::Plain(_)]));
         let widths = s.widths.iter().any(|&w| w > 0.0);
         let pipes = self.has(PIPE_TABLES) || self.variant == Variant::Markua;
@@ -33,7 +34,10 @@ impl Writer<'_> {
             self.pipe_table(&s)?
         } else if plain_syntax && self.has(MULTILINE_TABLES) && flat && plain_cells && !s.rows.is_empty() {
             self.simple_table(&s, true)?
-        } else if plain_syntax && self.has(GRID_TABLES) && (has_spans(&t) || !t.foot.1.is_empty() || 8 * s.alignments.len() <= self.opts.columns) {
+        } else if plain_syntax
+            && self.has(GRID_TABLES)
+            && (has_spans(&t) || !t.foot.1.is_empty() || 8 * s.alignments.len() <= self.opts.columns)
+        {
             indented = false;
             let opts = self.opts;
             let doc = grid_table(opts, &t, true, &mut |bs| self.table_cell(bs))?;

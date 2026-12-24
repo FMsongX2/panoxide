@@ -3,7 +3,17 @@
 use panoxide_core::time::civil;
 
 const MONTHS: [&str; 12] = [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
     "December",
 ];
 const DAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -45,7 +55,11 @@ fn field(t: i64, c: char, pad: Option<char>) -> String {
         let week = (yday - monday_based + 10) / 7;
         let weeks_in = |y: i64| {
             let p = |y: i64| (y + y.div_euclid(4) - y.div_euclid(100) + y.div_euclid(400)).rem_euclid(7);
-            if p(y) == 4 || p(y - 1) == 3 { 53 } else { 52 }
+            if p(y) == 4 || p(y - 1) == 3 {
+                53
+            } else {
+                52
+            }
         };
         match week {
             0 => (year - 1, weeks_in(year - 1)),

@@ -112,11 +112,8 @@ impl Metadata {
                 "date" => m.dates.push(Date { text, event: opf(e, "event") }),
                 "language" if m.language.is_empty() => m.language = text,
                 "creator" | "contributor" => {
-                    let c = Creator {
-                        text,
-                        role: opf(e, "role").and_then(|r| relator(&r)),
-                        file_as: opf(e, "file-as"),
-                    };
+                    let c =
+                        Creator { text, role: opf(e, "role").and_then(|r| relator(&r)), file_as: opf(e, "file-as") };
                     if e.name == "creator" { &mut m.creators } else { &mut m.contributors }.push(c);
                 }
                 "subject" => {

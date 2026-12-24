@@ -68,9 +68,7 @@ fn key_value(c: &mut Cur) -> Option<(String, String)> {
     if c.attempt(|c| quoted_value(c, '"')).is_some() {
         return Some((name, un_entity(&c.toks[start + 1..c.i - 1])));
     }
-    c.skip_while(|t| {
-        !matches!(t.ty, Ty::Spaces | Ty::LineEnd | Ty::Sym('<' | '>' | '=' | '`' | '\'' | '"' | '}'))
-    });
+    c.skip_while(|t| !matches!(t.ty, Ty::Spaces | Ty::LineEnd | Ty::Sym('<' | '>' | '=' | '`' | '\'' | '"' | '}')));
     (c.i > start).then(|| (name, un_entity(&c.toks[start..c.i])))
 }
 
@@ -125,9 +123,7 @@ fn wrapper_attr(new: &[(String, String)]) -> Attr {
 pub fn add_to_inlines(new: &[(String, String)], inlines: &mut [Inline]) {
     for i in inlines {
         match i {
-            Inline::Link(a, ..) | Inline::Image(a, ..) | Inline::Span(a, _) | Inline::Code(a, _) => {
-                add_to_attr(new, a)
-            }
+            Inline::Link(a, ..) | Inline::Image(a, ..) | Inline::Span(a, _) | Inline::Code(a, _) => add_to_attr(new, a),
             _ => {
                 let inner = std::mem::replace(i, Inline::Space);
                 *i = Inline::Span(wrapper_attr(new), vec![inner]);

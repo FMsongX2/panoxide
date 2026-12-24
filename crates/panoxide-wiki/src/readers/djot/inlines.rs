@@ -70,11 +70,7 @@ pub fn parse_inlines(chunks: &[Chunk], sourcepos: bool) -> Inlines {
     let mut text = String::new();
     let mut starts = Vec::new();
     for (i, c) in chunks.iter().enumerate() {
-        let t = if i + 1 == chunks.len() {
-            c.text.trim_end_matches([' ', '\t', '\r', '\n'])
-        } else {
-            c.text.as_str()
-        };
+        let t = if i + 1 == chunks.len() { c.text.trim_end_matches([' ', '\t', '\r', '\n']) } else { c.text.as_str() };
         if !t.is_empty() {
             starts.push((text.len(), c.line, c.column));
             text.push_str(t);
@@ -672,10 +668,8 @@ impl<'a> Parser<'a> {
     }
 
     fn single_quote(&mut self) -> Inlines {
-        let open_context = matches!(
-            self.prev().unwrap_or(b'\n'),
-            b'\t' | b'\r' | b'\n' | b' ' | b'"' | b'\'' | b'(' | b'[' | 0
-        );
+        let open_context =
+            matches!(self.prev().unwrap_or(b'\n'), b'\t' | b'\r' | b'\n' | b' ' | b'"' | b'\'' | b'(' | b'[' | 0);
         if let Some((n, left, right)) = self.quote_mark(b'\'') {
             if left || (open_context && !right) {
                 self.pos += n;

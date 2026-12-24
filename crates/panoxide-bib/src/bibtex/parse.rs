@@ -24,8 +24,7 @@ pub fn month_number(s: &str) -> Option<i64> {
 
 pub fn parse(source: Source, localized: &Strings) -> Result<Vec<Entry>> {
     // The key of the localization string for May is the same as its abbreviation.
-    let months = MONTHS.iter().enumerate().filter(|(_, m)| localized.get(m).is_none());
-    let strings = months.map(|(i, m)| (m.to_string(), (i + 1).to_string())).collect();
+    let strings = HashMap::new();
     let mut p = Parser { source, src: source.text, pos: 0, strings, localized };
     let mut entries = Vec::new();
     while let Some(i) = p.rest().find(['@', '%']) {
@@ -142,7 +141,6 @@ impl<'a> Parser<'a> {
 
     /// What follows an at sign.
     fn item(&mut self) -> Result<Option<Entry>> {
-        self.space();
         let kind = self.name(char::is_alphabetic)?.to_lowercase();
         self.space();
         match kind.as_str() {
@@ -153,7 +151,7 @@ impl<'a> Parser<'a> {
             "string" => {
                 self.expect('{')?;
                 self.space();
-                let (name, value) = self.field()?;
+                let (name, value) = self.field(|c| matches!(c, '-' | '_' | ':' | '+'))?;
                 self.space();
                 self.expect('}')?;
                 self.strings.insert(name, value);
@@ -166,14 +164,16 @@ impl<'a> Parser<'a> {
     fn entry(&mut self, kind: String) -> Result<Entry> {
         self.expect('{')?;
         self.space();
-        let is_key = |c: char| !c.is_whitespace() && !matches!(c, '{' | '}' | '"' | '#' | '%' | ',' | '=' | '(' | ')' | '\\');
+        let is_key =
+            |c: char| !c.is_whitespace() && !matches!(c, '{' | '}' | '"' | '#' | '%' | ',' | '=' | '(' | ')' | '\\');
         let key = self.name(is_key)?.to_string();
         self.space();
         self.expect(',')?;
         self.space();
         let mut fields = BTreeMap::new();
         while self.peek() != Some('}') {
-            let (name, value) = self.field()?;
+            let marks = |c| matches!(c, '-' | '_' | ':' | '+' | '.' | '/' | '*' | '\'');
+            let (name, value) = self.field(marks)?;
             fields.insert(name, value);
             self.space();
             if self.peek() != Some(',') {
@@ -186,12 +186,15 @@ impl<'a> Parser<'a> {
         Ok(Entry { key, kind, fields })
     }
 
-    fn field(&mut self) -> Result<(String, String)> {
-        let is_name = |c: char| c.is_alphanumeric() || matches!(c, '-' | '_' | ':' | '+' | '.' | '/' | '*' | '\'');
-        let name = self.name(is_name)?.to_lowercase();
+    /// A name of letters, digits and `marks`, and its value.
+    fn field(&mut self, marks: impl Fn(char) -> bool) -> Result<(String, String)> {
+        let name = self.name(|c| c.is_alphanumeric() || marks(c))?.to_lowercase();
         self.space();
         self.expect('=')?;
         self.space();
+        if matches!(self.peek(), Some(',' | '}')) {
+            return Ok((name, String::new()));
+        }
         let mut value = self.piece()?;
         loop {
             self.space();
@@ -209,8 +212,9 @@ impl<'a> Parser<'a> {
             Some('{') => self.braced().map(str::to_string),
             Some('"') => self.quoted().map(str::to_string),
             _ => {
-                let is_word =
-                    |c: char| !c.is_whitespace() && !matches!(c, '{' | '}' | '"' | '#' | '%' | ',' | '=' | '(' | ')' | '\\');
+                let is_word = |c: char| {
+                    !c.is_whitespace() && !matches!(c, '{' | '}' | '"' | '#' | '%' | ',' | '=' | '(' | ')' | '\\')
+                };
                 let word = self.name(is_word)?.to_lowercase();
                 // Localization strings can be used like strings that the file defines.
                 let defined = self.strings.get(&word).map(String::as_str);

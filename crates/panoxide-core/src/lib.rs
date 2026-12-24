@@ -16,8 +16,8 @@ pub mod ext;
 pub mod format_data;
 pub mod gridtable;
 pub mod identifiers;
-pub mod lang;
 pub mod image;
+pub mod lang;
 pub mod media;
 mod mime_data;
 pub mod options;
@@ -131,7 +131,11 @@ pub fn normal_path(path: &str) -> String {
         }
     }
     let joined = parts.join("/");
-    if absolute { format!("/{joined}") } else { joined }
+    if absolute {
+        format!("/{joined}")
+    } else {
+        joined
+    }
 }
 
 impl Env {

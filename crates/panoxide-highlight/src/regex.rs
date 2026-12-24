@@ -15,10 +15,10 @@ mod class;
 mod exec;
 mod parse;
 
-use class::Set;
-use std::cell::Cell;
 use class::is_word;
+use class::Set;
 pub(crate) use class::{is_alnum, is_space};
+use std::cell::Cell;
 
 #[derive(Debug, Clone)]
 pub(super) enum Node {
@@ -64,10 +64,21 @@ enum Inst {
     Eol,
     WordBoundary(bool),
     /// The body follows and ends with `Accept`; matching resumes at `next`.
-    Look { behind: bool, negative: bool, next: usize },
-    Atomic { next: usize },
+    Look {
+        behind: bool,
+        negative: bool,
+        next: usize,
+    },
+    Atomic {
+        next: usize,
+    },
     /// Repetition of a single-character matcher.
-    Repeat { one: One, min: u32, max: u32, kind: Kind },
+    Repeat {
+        one: One,
+        min: u32,
+        max: u32,
+        kind: Kind,
+    },
     Backref(usize, bool),
     Captured(usize),
     Call(usize),
@@ -77,7 +88,11 @@ enum Inst {
     LoopInit(usize),
     /// Goes on at `head` if the iteration, whose start is in `slot`, consumed
     /// something; `slot + 1` tells whether an earlier one did.
-    LoopEnd { slot: usize, head: usize, capturing: bool },
+    LoopEnd {
+        slot: usize,
+        head: usize,
+        capturing: bool,
+    },
     Accept,
     Fail,
 }

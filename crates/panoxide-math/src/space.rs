@@ -57,13 +57,7 @@ pub fn em(width: f64) -> String {
 
 pub fn typst(width: f64) -> String {
     let near = |w: f64| width >= w - EPS && width <= w + 0.05 + EPS;
-    for (w, name) in [
-        (0.0, "zws"),
-        (3.0 / 18.0, "thin"),
-        (4.0 / 18.0, "med"),
-        (5.0 / 18.0, "thick"),
-        (1.0, "quad"),
-    ] {
+    for (w, name) in [(0.0, "zws"), (3.0 / 18.0, "thin"), (4.0 / 18.0, "med"), (5.0 / 18.0, "thick"), (1.0, "quad")] {
         if near(w) {
             return name.to_string();
         }

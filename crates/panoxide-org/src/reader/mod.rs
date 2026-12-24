@@ -232,8 +232,7 @@ impl<'e> Reader<'e> {
     /// Identifier for a heading, unique within the document.
     fn heading_id(&mut self, content: &[Inline]) -> String {
         self.claim_title_id();
-        util::heading_identifier(content, self.extensions)
-            .map_or(String::new(), |id| self.ids.unique(&id))
+        util::heading_identifier(content, self.extensions).map_or(String::new(), |id| self.ids.unique(&id))
     }
 }
 

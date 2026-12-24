@@ -73,8 +73,8 @@ fn meta_value(value: Yaml, parse: &mut dyn FnMut(&str) -> Result<Vec<Block>>) ->
         Yaml::Seq(items) => {
             MetaValue::MetaList(items.into_iter().map(|v| meta_value(v, parse)).collect::<Result<_>>()?)
         }
-        Yaml::Map(map) => MetaValue::MetaMap(
-            map.into_iter().map(|(k, v)| Ok((k, meta_value(v, parse)?))).collect::<Result<_>>()?,
-        ),
+        Yaml::Map(map) => {
+            MetaValue::MetaMap(map.into_iter().map(|(k, v)| Ok((k, meta_value(v, parse)?))).collect::<Result<_>>()?)
+        }
     })
 }

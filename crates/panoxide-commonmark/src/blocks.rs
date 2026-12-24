@@ -100,9 +100,8 @@ impl<'t, 'a> Blocks<'t, 'a> {
             }
         }
         let blank = self.cur.at_blank_line();
-        let maybe_lazy = !closed
-            && matched < self.stack.len()
-            && self.stack.last().is_some_and(|n| n.kind.is_paragraph());
+        let maybe_lazy =
+            !closed && matched < self.stack.len() && self.stack.last().is_some_and(|n| n.kind.is_paragraph());
         self.pending = Some(matched);
         if blank || !maybe_lazy {
             self.settle();
@@ -424,9 +423,7 @@ impl<'t, 'a> Blocks<'t, 'a> {
                                 c.skip_while(|t| {
                                     !matches!(
                                         t.ty,
-                                        Ty::Spaces
-                                            | Ty::LineEnd
-                                            | Ty::Sym('<' | '>' | '=' | '`' | '\'' | '"' | '}')
+                                        Ty::Spaces | Ty::LineEnd | Ty::Sym('<' | '>' | '=' | '`' | '\'' | '"' | '}')
                                     )
                                 });
                             }
@@ -457,11 +454,7 @@ impl<'t, 'a> Blocks<'t, 'a> {
             Ty::Word => "WordChars".into(),
             other => format!("{other:?}"),
         };
-        let tok = format!(
-            "Tok {{tokType = {ty}, tokPos = {}, tokContents = {:?}}}",
-            self.show_pos(t.pos),
-            t.text
-        );
+        let tok = format!("Tok {{tokType = {ty}, tokPos = {}, tokContents = {:?}}}", self.show_pos(t.pos), t.text);
         self.parse_error(t.pos, &format!("unexpected {tok}\nexpecting end of input"))
     }
 

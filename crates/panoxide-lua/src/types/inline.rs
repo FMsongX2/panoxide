@@ -134,8 +134,17 @@ fn text_ref(x: &mut Inline) -> Option<&mut String> {
 fn get_content(l: Lua, x: &Inline) -> LuaResult<c_int> {
     use Inline::*;
     match x {
-        Cite(_, i) | Emph(i) | Link(_, i, _) | Quoted(_, i) | SmallCaps(i) | Span(_, i) | Strikeout(i) | Strong(i)
-        | Subscript(i) | Superscript(i) | Underline(i) => one(l, i, |l, i| push_inlines(l, i)),
+        Cite(_, i)
+        | Emph(i)
+        | Link(_, i, _)
+        | Quoted(_, i)
+        | SmallCaps(i)
+        | Span(_, i)
+        | Strikeout(i)
+        | Strong(i)
+        | Subscript(i)
+        | Superscript(i)
+        | Underline(i) => one(l, i, |l, i| push_inlines(l, i)),
         Note(b) => one(l, b, |l, b| push_blocks(l, b)),
         _ => Ok(0),
     }
@@ -145,8 +154,17 @@ fn set_content(l: Lua, at: c_int, mut x: Inline) -> LuaResult<Inline> {
     use Inline::*;
     let c = force(peek_content(l, at))?;
     match &mut x {
-        Cite(_, i) | Emph(i) | Link(_, i, _) | Quoted(_, i) | SmallCaps(i) | Span(_, i) | Strikeout(i) | Strong(i)
-        | Subscript(i) | Superscript(i) | Underline(i) => *i = c.inlines()?,
+        Cite(_, i)
+        | Emph(i)
+        | Link(_, i, _)
+        | Quoted(_, i)
+        | SmallCaps(i)
+        | Span(_, i)
+        | Strikeout(i)
+        | Strong(i)
+        | Subscript(i)
+        | Superscript(i)
+        | Underline(i) => *i = c.inlines()?,
         Note(b) => {
             *b = match c {
                 Content::Blocks(b) => b,
@@ -226,7 +244,8 @@ impl UserData for Inline {
                         Ok(x)
                     },
                 );
-            let t = field_prop!(t, "caption", Inline::Image(_, c, _) => c, |l, c| push_inlines(l, c), peek_inlines_fuzzy);
+            let t =
+                field_prop!(t, "caption", Inline::Image(_, c, _) => c, |l, c| push_inlines(l, c), peek_inlines_fuzzy);
             let t = field_prop!(t, "citations", Inline::Cite(c, _) => c,
                 |l, c| push_list(l, c, push_citation), |l, i| peek_list(l, i, peek_citation));
             let t = field_prop!(t, "format", Inline::RawInline(f, _) => f, push_text, peek_text);

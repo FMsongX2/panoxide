@@ -62,10 +62,14 @@ impl UserData for Entry {
     fn ty() -> &'static UdType<Entry> {
         static T: LazyLock<UdType<Entry>> = LazyLock::new(|| {
             UdType::<Entry>::new(c"zip.Entry")
-                .prop("path", |l, e| push_text(l, &e.path).map(|_| 1), |l, i, mut e| {
-                    e.path = force(peek_text(l, i))?;
-                    Ok(e)
-                })
+                .prop(
+                    "path",
+                    |l, e| push_text(l, &e.path).map(|_| 1),
+                    |l, i, mut e| {
+                        e.path = force(peek_text(l, i))?;
+                        Ok(e)
+                    },
+                )
                 .prop(
                     "modtime",
                     |l, e| {
@@ -225,7 +229,8 @@ pub static FUNCTIONS: &[Func] = &[
         let a = Args::new(l, "Entry");
         let path = a.req(1, "path", peek_text)?;
         let contents = a.req(2, "contents", peek_bytes)?;
-        let now = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+        let now =
+            || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
         let modtime = a.opt(3, "modtime", peek_int)?.unwrap_or_else(now);
         push_ud(l, Entry::new(&path, modtime, contents)).map(|_| 1)
     }),

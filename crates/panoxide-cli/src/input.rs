@@ -79,7 +79,11 @@ pub fn read_source(name: &str, env: &mut Env) -> Result<Vec<u8>> {
 
 /// The name of an input as it appears in messages: empty for standard input.
 fn source_name(f: &str) -> String {
-    if f == "-" { String::new() } else { f.to_string() }
+    if f == "-" {
+        String::new()
+    } else {
+        f.to_string()
+    }
 }
 
 /// Reads all inputs for a text reader; returns the text and the name and start offset of each.

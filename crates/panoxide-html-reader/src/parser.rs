@@ -377,16 +377,10 @@ impl<'a> Parser<'a> {
             self.in_notes = true;
             let content = self.blocks_in(name);
             self.in_notes = false;
-            return Some(content.map(|b| {
-                if b.is_empty() {
-                    b
-                } else {
-                    vec![Block::Div(to_attr(attrs, &[]), b)]
-                }
-            }));
+            return Some(content.map(|b| if b.is_empty() { b } else { vec![Block::Div(to_attr(attrs, &[]), b)] }));
         }
-        let title_page = is_grouping(name)
-            && kind.split_whitespace().any(|t| matches!(t, "titlepage" | "halftitlepage"));
+        let title_page =
+            is_grouping(name) && kind.split_whitespace().any(|t| matches!(t, "titlepage" | "halftitlepage"));
         if title_page || (epub && kind == "toc") {
             return Some(self.blocks_in(name).map(|_| Vec::new()));
         }
@@ -436,9 +430,7 @@ impl<'a> Parser<'a> {
             Tag::Close(name) => name,
             _ => return Ok(Vec::new()),
         };
-        if !self.has(ext::RAW_HTML)
-            || matches!(name.as_str(), "html" | "body" | "head" | "!DOCTYPE" | "?xml")
-        {
+        if !self.has(ext::RAW_HTML) || matches!(name.as_str(), "html" | "body" | "head" | "!DOCTYPE" | "?xml") {
             return Ok(Vec::new());
         }
         let html = self.render_since(start);
@@ -489,9 +481,9 @@ impl<'a> Parser<'a> {
     /// Location of a token in pandoc's wording.
     fn place(&self, token: usize) -> String {
         let offset = self.toks.get(token).map_or(self.src.len(), |t| t.offset);
-        let starts = self.line_starts.get_or_init(|| {
-            std::iter::once(0).chain(self.src.match_indices('\n').map(|(i, _)| i + 1)).collect()
-        });
+        let starts = self
+            .line_starts
+            .get_or_init(|| std::iter::once(0).chain(self.src.match_indices('\n').map(|(i, _)| i + 1)).collect());
         let line = starts.partition_point(|&s| s <= offset);
         let column = self.src[starts[line - 1]..offset].chars().count() + 1;
         format!("input line {line} column {column}")
@@ -1211,9 +1203,9 @@ fn plain_text(toks: &[Token]) -> String {
 
 /// TeX source given along with MathML.
 fn tex_annotation(toks: &[Token]) -> Option<String> {
-    let start = toks.iter().position(|t| {
-        matches!(&t.tag, Tag::Open(n, a) if n == "annotation" && get(a, "encoding") == Some("application/x-tex"))
-    })?;
+    let start = toks.iter().position(
+        |t| matches!(&t.tag, Tag::Open(n, a) if n == "annotation" && get(a, "encoding") == Some("application/x-tex")),
+    )?;
     let len = toks[start..].iter().position(|t| matches!(&t.tag, Tag::Close(n) if n == "annotation"))?;
     Some(plain_text(&toks[start..start + len]))
 }

@@ -5,10 +5,10 @@ use super::names::{parse_names, split_and, NameOptions};
 use super::parse::{month_number, Entry};
 use super::tables::{csl_type, language_tag};
 use super::Variant;
+use crate::case::TextCase;
 use crate::inlines::Inlines;
 use crate::lang::Lang;
 use crate::model::{raw_date_edtf, Date, Reference, Val};
-use crate::case::TextCase;
 use crate::output::CiteprocOutput;
 use crate::unicode::{is_lower, is_punctuation};
 use panoxide_core::ast::Inline;
@@ -40,7 +40,8 @@ pub fn reference(latex: &mut Latex, entry: &Entry, variant: Variant, english: bo
         }
     };
     let mut out = Reference { id: entry.key.clone(), ..Reference::default() };
-    let is_talk = entry.kind == "unpublished" && ["eventtitle", "eventdate", "venue"].iter().any(|k| field(k).is_some());
+    let is_talk =
+        entry.kind == "unpublished" && ["eventtitle", "eventdate", "venue"].iter().any(|k| field(k).is_some());
     out.type_ = if is_talk { "speech" } else { csl_type(&entry.kind, field("entrysubtype")) }.to_string();
     let english = english && language.as_ref().is_none_or(|l| l == "en" || l.starts_with("en-"));
     if let Some(l) = language {
@@ -57,10 +58,13 @@ pub fn reference(latex: &mut Latex, entry: &Entry, variant: Variant, english: bo
 }
 
 fn concat(parts: impl IntoIterator<Item = Inlines>) -> Inlines {
-    parts.into_iter().reduce(|mut a, b| {
-        append_inlines(&mut a, b);
-        a
-    }).unwrap_or_default()
+    parts
+        .into_iter()
+        .reduce(|mut a, b| {
+            append_inlines(&mut a, b);
+            a
+        })
+        .unwrap_or_default()
 }
 
 /// Joins two parts with a mark, unless the first already ends with one.
@@ -186,7 +190,8 @@ impl Converter<'_, '_> {
         let mut parts = Vec::new();
         for unit in ["year", "month", "day"] {
             let text = self.inlines(&format!("{prefix}{end}{unit}"))?.map(|x| stringify(&x));
-            let number = text.and_then(|t| if unit == "month" { month_number(t.trim()) } else { t.trim().parse().ok() });
+            let number =
+                text.and_then(|t| if unit == "month" { month_number(t.trim()) } else { t.trim().parse().ok() });
             match number {
                 Some(n) => parts.push(n),
                 None => break,
@@ -304,16 +309,20 @@ impl Converter<'_, '_> {
         self.insert("volume", volume);
         let number = match self.entry.kind.as_str() {
             "article" | "periodical" | "suppperiodical" | "review" => "issue",
-            "book" | "mvbook" | "inbook" | "bookinbook" | "suppbook" | "collection" | "mvcollection" | "incollection"
-            | "suppcollection" | "proceedings" | "mvproceedings" | "inproceedings" | "reference" | "mvreference"
-            | "inreference" => "collection-number",
+            "book" | "mvbook" | "inbook" | "bookinbook" | "suppbook" | "collection" | "mvcollection"
+            | "incollection" | "suppcollection" | "proceedings" | "mvproceedings" | "inproceedings" | "reference"
+            | "mvreference" | "inreference" => "collection-number",
             _ => "number",
         };
         let mut value = self.inlines("number")?;
         if let ("issue", Some(n)) = (number, &mut value) {
             if let Some(issue) = self.inlines("issue")? {
                 let n = std::mem::take(n);
-                value = Some(if n.is_empty() { issue } else { concat([n, vec![Inline::Str(",".into()), Inline::Space], issue]) });
+                value = Some(if n.is_empty() {
+                    issue
+                } else {
+                    concat([n, vec![Inline::Str(",".into()), Inline::Space], issue])
+                });
             }
         }
         self.insert(number, value);
@@ -402,7 +411,9 @@ impl Converter<'_, '_> {
         }
 
         let status = match self.localized("pubstate")? {
-            None if matches!(self.out.get("issued"), Some(Val::Date(d)) if d.literal.as_deref() == Some("forthcoming")) => Some(vec![Inline::Str("forthcoming".into())]),
+            None if matches!(self.out.get("issued"), Some(Val::Date(d)) if d.literal.as_deref() == Some("forthcoming")) => {
+                Some(vec![Inline::Str("forthcoming".into())])
+            }
             s => s,
         };
         self.insert("status", status);

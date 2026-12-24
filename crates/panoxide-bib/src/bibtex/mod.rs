@@ -26,7 +26,12 @@ pub enum Variant {
 }
 
 /// `lang` is the language of the document. Titles only get sentence case in English documents.
-pub fn read(source: parse::Source, variant: Variant, lang: Option<&Lang>, env: &mut Env) -> Result<Vec<Reference<Inlines>>> {
+pub fn read(
+    source: parse::Source,
+    variant: Variant,
+    lang: Option<&Lang>,
+    env: &mut Env,
+) -> Result<Vec<Reference<Inlines>>> {
     let strings = tables::Strings::new(lang);
     let mut entries = parse::parse(source, &strings)?;
     inherit::resolve(&mut entries, variant == Variant::Biblatex);

@@ -222,18 +222,27 @@ mod tests {
     fn data_uris() {
         let env = &mut Env::default();
         assert_eq!(fetch("data:image/png;base64,aGk=", env), Ok((b"hi".to_vec(), Some("image/png".into()))));
-        assert_eq!(fetch("data:text/plain;charset=x,a%20b", env), Ok((b"a b".to_vec(), Some("text/plain;charset=x".into()))));
+        assert_eq!(
+            fetch("data:text/plain;charset=x,a%20b", env),
+            Ok((b"a b".to_vec(), Some("text/plain;charset=x".into())))
+        );
     }
 
     #[test]
     fn base64_padding() {
-        assert_eq!(["", "f", "fo", "foo", "foob"].map(|s| base64_encode(s.as_bytes())), ["", "Zg==", "Zm8=", "Zm9v", "Zm9vYg=="]);
+        assert_eq!(
+            ["", "f", "fo", "foo", "foob"].map(|s| base64_encode(s.as_bytes())),
+            ["", "Zg==", "Zm8=", "Zm9v", "Zm9vYg=="]
+        );
     }
 
     #[test]
     fn missing_file() {
         let e = fetch("no/such.png", &mut Env::default()).unwrap_err();
-        assert_eq!(e.image_warning(&Env::default()), "Could not fetch resource no/such.png: replacing image with description");
+        assert_eq!(
+            e.image_warning(&Env::default()),
+            "Could not fetch resource no/such.png: replacing image with description"
+        );
         assert_eq!(Error::from(e).exit_code(), 99);
     }
 }

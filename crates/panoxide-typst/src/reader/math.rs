@@ -1,7 +1,7 @@
 //! Conversion of math elements to TeX.
 
-use super::mathclass::math_class;
 use super::convert::width_in_em;
+use super::mathclass::math_class;
 use super::value::*;
 use panoxide_core::ast::MathType;
 use panoxide_math::{exprs_to_tex, Align, Class, Exp, Fence, FracKind, Style};

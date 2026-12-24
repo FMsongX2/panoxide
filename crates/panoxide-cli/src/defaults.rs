@@ -130,7 +130,11 @@ fn text_of(v: &Yaml) -> Field<String> {
 }
 
 fn optional_text(v: &Yaml) -> Field<Option<String>> {
-    if *v == Yaml::Null { Ok(None) } else { text_of(v).map(Some) }
+    if *v == Yaml::Null {
+        Ok(None)
+    } else {
+        text_of(v).map(Some)
+    }
 }
 
 fn bool_of(v: &Yaml) -> Field<bool> {
@@ -151,9 +155,7 @@ fn int_of(v: &Yaml) -> Field<i64> {
 
 fn list_of<T>(v: &Yaml, item: impl Fn(&Yaml) -> Field<T>) -> Field<Vec<T>> {
     match v {
-        Yaml::Seq(l) => {
-            l.iter().enumerate().map(|(i, x)| item(x).map_err(|(p, m)| (format!("[{i}]{p}"), m))).collect()
-        }
+        Yaml::Seq(l) => l.iter().enumerate().map(|(i, x)| item(x).map_err(|(p, m)| (format!("[{i}]{p}"), m))).collect(),
         v => fail(format!("parsing [] failed, expected Array, but encountered {}", kind(v))),
     }
 }
@@ -204,11 +206,10 @@ fn choice<T: Copy>(table: &[(&str, &str, T)], v: &Yaml, what: &str) -> Field<T> 
 
 /// Values given by the name of a constructor.
 fn tagged<T: Copy>(table: &[(&str, T)], v: &Yaml, what: &str) -> Field<T> {
-    let expected = format!("When parsing Text.Pandoc.App.Opt.{what} expected a String with the tag of a constructor but got");
+    let expected =
+        format!("When parsing Text.Pandoc.App.Opt.{what} expected a String with the tag of a constructor but got");
     match v {
-        Yaml::Str(s) => {
-            table.iter().find(|t| t.0 == s).map_or_else(|| fail(format!("{expected} {s}.")), |t| Ok(t.1))
-        }
+        Yaml::Str(s) => table.iter().find(|t| t.0 == s).map_or_else(|| fail(format!("{expected} {s}.")), |t| Ok(t.1)),
         v => fail(format!("{expected} {}.", kind(v))),
     }
 }

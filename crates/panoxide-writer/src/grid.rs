@@ -177,9 +177,12 @@ impl Grid {
         let (mut fixed, mut natural, mut minimal) = (vec![0; n], vec![1; n], vec![usize::from(unwrapped); n]);
         for c in &self.cells {
             let cols = c.col..c.col + c.width;
-            let relative: f64 =
-                table.colspecs[cols.clone()].iter().map(|s| if let ColWidth::ColWidth(w) = s.1 { w } else { 0.0 }).sum();
-            let set = |v: &mut [usize], w: usize| v[cols.clone()].iter_mut().for_each(|x| *x = share(w, c.width).max(*x));
+            let relative: f64 = table.colspecs[cols.clone()]
+                .iter()
+                .map(|s| if let ColWidth::ColWidth(w) = s.1 { w } else { 0.0 })
+                .sum();
+            let set =
+                |v: &mut [usize], w: usize| v[cols.clone()].iter_mut().for_each(|x| *x = share(w, c.width).max(*x));
             // Borders and padding count as part of the relative width.
             set(&mut fixed, ((relative * opts.columns as f64).floor() as usize).saturating_sub(3));
             let full = c.doc.offset();

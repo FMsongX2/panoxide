@@ -130,16 +130,9 @@ fn line_block_text(s: &str) -> Option<&str> {
 fn dedent(s: &str) -> String {
     let first = first_line(s);
     let on_tag_line = !first.trim().is_empty();
-    let s = if on_tag_line {
-        s.trim_start_matches(' ')
-    } else {
-        s.strip_prefix('\n').unwrap_or(s)
-    };
-    let min = if on_tag_line {
-        0
-    } else {
-        s.split('\n').filter(|l| !l.trim().is_empty()).map(indent).min().unwrap_or(0)
-    };
+    let s = if on_tag_line { s.trim_start_matches(' ') } else { s.strip_prefix('\n').unwrap_or(s) };
+    let min =
+        if on_tag_line { 0 } else { s.split('\n').filter(|l| !l.trim().is_empty()).map(indent).min().unwrap_or(0) };
     let lines: Vec<&str> = s.split('\n').map(|l| &l[min.min(indent(l))..]).collect();
     let out = lines.join("\n");
     out.strip_suffix('\n').map(str::to_string).unwrap_or(out)
@@ -251,7 +244,8 @@ impl<'a> Reader<'a> {
     fn closes_outer(&self, pos: usize, context: &Context) -> bool {
         let mut c = context.parent;
         while let Some(p) = c {
-            if matches!(p.kind, Kind::Tag(close) if indent(&self.text[pos..]) == p.column && self.closes(pos, close, 0)) {
+            if matches!(p.kind, Kind::Tag(close) if indent(&self.text[pos..]) == p.column && self.closes(pos, close, 0))
+            {
                 return true;
             }
             c = p.parent;
@@ -598,9 +592,7 @@ impl<'a> Reader<'a> {
         }
         Ok(match marker {
             Marker::Bullet => Block::BulletList(items),
-            Marker::Ordered(style) => {
-                Block::OrderedList(ListAttributes(number, style, ListNumberDelim::Period), items)
-            }
+            Marker::Ordered(style) => Block::OrderedList(ListAttributes(number, style, ListNumberDelim::Period), items),
         })
     }
 
@@ -765,7 +757,11 @@ impl<'a> Reader<'a> {
             for text in cells {
                 let min = text.lines().filter(|l| !l.is_empty()).map(indent).min().unwrap_or(0);
                 let text: String = text.lines().flat_map(|l| [&l[min.min(l.len())..], "\n"]).collect();
-                let mut r = Reader { text: &text, ids: std::mem::take(&mut self.ids), ..Reader::new(&text, self.opts, self.known.clone()) };
+                let mut r = Reader {
+                    text: &text,
+                    ids: std::mem::take(&mut self.ids),
+                    ..Reader::new(&text, self.opts, self.known.clone())
+                };
                 let context = Context { column: 0, kind: Kind::Item, parent: None };
                 let blocks = r.blocks(&mut 0, &context);
                 self.ids = std::mem::take(&mut r.ids);

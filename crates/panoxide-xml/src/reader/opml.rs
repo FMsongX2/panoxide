@@ -1,9 +1,9 @@
 //! Reader for OPML outlines: item texts are HTML, notes are Markdown.
 
 use super::common::blocks_to_inlines;
-use panoxide_core::xml::{parse_nodes, Element, Node};
 use panoxide_core::ast::*;
 use panoxide_core::builder::text;
+use panoxide_core::xml::{parse_nodes, Element, Node};
 use panoxide_core::{Env, Input, ReaderOptions, Result};
 
 /// Reads `opml`.

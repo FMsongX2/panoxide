@@ -17,7 +17,15 @@ use std::collections::HashSet;
 pub fn read_dokuwiki(input: &Input, opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc> {
     let text = source(input, opts);
     let result = with_deep_stack(|| {
-        let mut r = Reader { text: &text, opts, ids: HeadingIds::default(), unclosed: RefCell::default(), dead: RefCell::default(), no_table: Shared::default(), last: RefCell::default() };
+        let mut r = Reader {
+            text: &text,
+            opts,
+            ids: HeadingIds::default(),
+            unclosed: RefCell::default(),
+            dead: RefCell::default(),
+            no_table: Shared::default(),
+            last: RefCell::default(),
+        };
         Ok(Pandoc::new(Meta::new(), r.blocks()?))
     });
     in_file(result, env)

@@ -2,7 +2,7 @@
 
 mod table;
 
-use crate::attributes::{is_html4_heading_attribute, is_html4_attribute, is_html5_attribute};
+use crate::attributes::{is_html4_attribute, is_html4_heading_attribute, is_html5_attribute};
 use crate::buf::Buf;
 use crate::Flavor;
 use panoxide_ast::{Attr, Block, Caption, Inline, ListAttributes, ListNumberStyle, MathType, QuoteType, Target};
@@ -1335,7 +1335,11 @@ impl<'a> Writer<'a> {
                 // The class only has an effect on lists; what is left may be nothing.
                 let rest = classes.iter().filter(|c| *c != "incremental" && *c != "nonincremental").cloned();
                 let attr = Attr(id.clone(), rest.collect(), kvs.clone());
-                if attr.is_empty() { self.blocks(bs) } else { self.div(&attr, bs) }
+                if attr.is_empty() {
+                    self.blocks(bs)
+                } else {
+                    self.div(&attr, bs)
+                }
             } else {
                 self.container(attr, bs)
             };
@@ -1389,7 +1393,9 @@ impl<'a> Writer<'a> {
                 for i in v {
                     let out = self.capture(|w| w.inline(i));
                     match i {
-                        Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::RawInline(..) => self.out.append(&out),
+                        Inline::Str(_) | Inline::Space | Inline::SoftBreak | Inline::RawInline(..) => {
+                            self.out.append(&out)
+                        }
                         _ => self.with_attrs(out, attr),
                     }
                 }
@@ -1620,9 +1626,34 @@ impl<'a> Writer<'a> {
 
 /// LaTeX environments that are math by themselves.
 const MATH_ENVIRONMENTS: &[&str] = &[
-    "equation", "equation*", "align", "align*", "alignat", "alignat*", "aligned", "alignedat", "gather", "gather*",
-    "gathered", "eqnarray", "eqnarray*", "multline", "multline*", "pmatrix", "bmatrix", "Bmatrix", "vmatrix",
-    "Vmatrix", "smallmatrix", "matrix", "prooftree", "subarray", "cases", "split", "array", "CD",
+    "equation",
+    "equation*",
+    "align",
+    "align*",
+    "alignat",
+    "alignat*",
+    "aligned",
+    "alignedat",
+    "gather",
+    "gather*",
+    "gathered",
+    "eqnarray",
+    "eqnarray*",
+    "multline",
+    "multline*",
+    "pmatrix",
+    "bmatrix",
+    "Bmatrix",
+    "vmatrix",
+    "Vmatrix",
+    "smallmatrix",
+    "matrix",
+    "prooftree",
+    "subarray",
+    "cases",
+    "split",
+    "array",
+    "CD",
 ];
 
 /// Whether a block is a section or a `Div` around one.

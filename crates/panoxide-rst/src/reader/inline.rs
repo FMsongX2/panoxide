@@ -40,7 +40,16 @@ struct Cursor<'t> {
 
 impl<'t> Cursor<'t> {
     fn new(text: &'t str, plain: bool) -> Self {
-        Cursor { text, at: 0, after_text: false, unclosed: [false; 4], no_interpreted: false, no_name: 0, no_email: 0, plain }
+        Cursor {
+            text,
+            at: 0,
+            after_text: false,
+            unclosed: [false; 4],
+            no_interpreted: false,
+            no_name: 0,
+            no_email: 0,
+            plain,
+        }
     }
 }
 
@@ -477,8 +486,26 @@ impl Reader<'_> {
 
 fn is_builtin_role(name: &str) -> bool {
     const NAMES: &[&str] = &[
-        "sup", "superscript", "sub", "subscript", "mark", "emphasis", "strong", "rfc-reference", "RFC",
-        "pep-reference", "PEP", "literal", "code", "math", "title-reference", "title", "t", "span", "raw", "cite",
+        "sup",
+        "superscript",
+        "sub",
+        "subscript",
+        "mark",
+        "emphasis",
+        "strong",
+        "rfc-reference",
+        "RFC",
+        "pep-reference",
+        "PEP",
+        "literal",
+        "code",
+        "math",
+        "title-reference",
+        "title",
+        "t",
+        "span",
+        "raw",
+        "cite",
     ];
     NAMES.contains(&name) || name.starts_with("cite:")
 }
@@ -600,7 +627,8 @@ fn note_reference(rest: &str, after_text: bool) -> Option<(usize, Inline)> {
         return None;
     }
     let label = &after[..end];
-    let is_note = label == "*" || label.starts_with('#') || !label.is_empty() && label.bytes().all(|b| b.is_ascii_digit());
+    let is_note =
+        label == "*" || label.starts_with('#') || !label.is_empty() && label.bytes().all(|b| b.is_ascii_digit());
     let name = label.strip_prefix('#').unwrap_or(label);
     if label != "*" && !(is_note && name.is_empty()) && (name.is_empty() || simple_name(name) != name.len()) {
         return None;

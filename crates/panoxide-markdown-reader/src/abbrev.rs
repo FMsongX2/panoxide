@@ -2,9 +2,8 @@
 
 /// Default list, determined by running pandoc on every candidate word.
 const DEFAULT: &[&str] = &[
-    "Capt.", "Dr.", "Gen.", "Gov.", "Hon.", "M.A.", "M.D.", "Mr.", "Mrs.", "Ms.", "Ph.D.", "Pres.", "Prof.",
-    "Rep.", "Rev.", "Sen.", "Sgt.", "St.", "cf.", "ch.", "cp.", "e.g.", "i.e.", "p.", "pp.", "sec.", "vol.",
-    "vs.",
+    "Capt.", "Dr.", "Gen.", "Gov.", "Hon.", "M.A.", "M.D.", "Mr.", "Mrs.", "Ms.", "Ph.D.", "Pres.", "Prof.", "Rep.",
+    "Rev.", "Sen.", "Sgt.", "St.", "cf.", "ch.", "cp.", "e.g.", "i.e.", "p.", "pp.", "sec.", "vol.", "vs.",
 ];
 
 /// Whether `word` is in the user's list, or in the default one when that is empty.

@@ -128,14 +128,22 @@ impl UserData for Pandoc {
                     Ok(1)
                 })
                 .op("__tojson", |l| push_json(l, &Args::new(l, "").req(1, "self", peek_ud::<Pandoc>)?))
-                .prop("blocks", |l, d| one(l, &d.blocks, |l, b| push_blocks(l, b)), |l, i, mut d| {
-                    d.blocks = force(peek_blocks_fuzzy(l, i))?;
-                    Ok(d)
-                })
-                .prop("meta", |l, d| one(l, &d.meta, push_meta), |l, i, mut d| {
-                    d.meta = force(peek_meta(l, i))?;
-                    Ok(d)
-                })
+                .prop(
+                    "blocks",
+                    |l, d| one(l, &d.blocks, |l, b| push_blocks(l, b)),
+                    |l, i, mut d| {
+                        d.blocks = force(peek_blocks_fuzzy(l, i))?;
+                        Ok(d)
+                    },
+                )
+                .prop(
+                    "meta",
+                    |l, d| one(l, &d.meta, push_meta),
+                    |l, i, mut d| {
+                        d.meta = force(peek_meta(l, i))?;
+                        Ok(d)
+                    },
+                )
                 .method("clone", |l| push_ud(l, Args::new(l, "clone").req(1, "doc", peek_pandoc)?).map(|_| 1))
                 .method("normalize", |l| {
                     let mut d = Args::new(l, "normalize").req(1, "self", peek_ud::<Pandoc>)?;

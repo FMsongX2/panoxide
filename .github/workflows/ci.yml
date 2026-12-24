@@ -4,6 +4,10 @@ on:
     branches: [master]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CARGO_TERM_COLOR: always
   PANDOC_VERSION: "3.12.1"
@@ -22,7 +26,7 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --release --workspace --all-targets --keep-going -- -D warnings
-      - run: cargo test --release --workspace
+      - run: cargo test --release --workspace --no-fail-fast
         if: always()
 
   licenses:

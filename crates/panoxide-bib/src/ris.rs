@@ -1,7 +1,7 @@
 //! RIS files: records of lines with a two-letter tag, from `TY` to `ER`.
 
 use crate::bibtex::names::parse_plain_name;
-use crate::bibtex::parse::syntax_error;
+use crate::bibtex::parse::Source;
 use crate::inlines::Inlines;
 use crate::model::{raw_date_edtf, Date, Name, Reference, Val};
 use panoxide_core::ast::Inline;
@@ -65,11 +65,11 @@ fn csl_type(t: &str) -> &'static str {
 
 type Record<'a> = Vec<(&'a str, &'a str)>;
 
-pub fn read(src: &str) -> Result<Vec<Reference<Inlines>>> {
+pub fn read(source: Source) -> Result<Vec<Reference<Inlines>>> {
     // How often an identifier was used.
     let mut used: HashMap<String, u32> = HashMap::new();
     let mut refs = Vec::new();
-    for record in records(src)? {
+    for record in records(source)? {
         let mut r = reference(&record);
         let n = used.entry(r.id.clone()).or_insert(0);
         if *n > 0 {
@@ -81,7 +81,8 @@ pub fn read(src: &str) -> Result<Vec<Reference<Inlines>>> {
     Ok(refs)
 }
 
-fn records(src: &str) -> Result<Vec<Record<'_>>> {
+fn records(source: Source<'_>) -> Result<Vec<Record<'_>>> {
+    let src = source.text;
     let mut records = Vec::new();
     let mut record = Record::new();
     let mut in_record = false;
@@ -90,7 +91,7 @@ fn records(src: &str) -> Result<Vec<Record<'_>>> {
     }
     let start = src.len() - src.trim_start().len();
     if start > 0 {
-        return Err(syntax_error(src, start, "expecting end of input\n"));
+        return Err(source.error(start, "expecting end of input\n"));
     }
     let mut pos = 0;
     while pos < src.len() {
@@ -103,9 +104,9 @@ fn records(src: &str) -> Result<Vec<Record<'_>>> {
         let (tag, value) = match tagged(line) {
             Ok(l) => l,
             Err(0) if !in_record => {
-                return Err(syntax_error(src, pos, "expecting white space or end of input\n"));
+                return Err(source.error(pos, "expecting white space or end of input\n"));
             }
-            Err(i) => return Err(syntax_error(src, pos + i, "")),
+            Err(i) => return Err(source.error(pos + i, "")),
         };
         pos = end;
         in_record = tag != "ER";
@@ -116,7 +117,7 @@ fn records(src: &str) -> Result<Vec<Record<'_>>> {
         }
     }
     if in_record {
-        return Err(syntax_error(src, src.len(), ""));
+        return Err(source.error(src.len(), ""));
     }
     Ok(records)
 }

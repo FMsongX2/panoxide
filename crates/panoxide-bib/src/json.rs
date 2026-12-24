@@ -10,24 +10,24 @@ use panoxide_core::{Error, Result};
 use serde_json::{json, Map, Value};
 
 /// References in a CSL JSON array, or in the `items` of an object.
-pub fn read(text: &str) -> Result<Vec<MetaValue>> {
+pub fn read(text: &str) -> Result<Vec<Reference<Inlines>>> {
     let fail = |e: String| Error::Parse(format!("Error in {e}"));
     let v: Value = serde_json::from_str(text).map_err(|e| Error::Parse(e.to_string()))?;
     let items = match &v {
         Value::Array(a) => a,
         Value::Object(o) => match o.get("items") {
             Some(Value::Array(a)) => a,
-            Some(_) => return Err(fail("$.items: parsing [] failed, expected Array".into())),
+            Some(v) => return mismatch(LIST, v).map_err(|e| fail(format!("$.items: {}", e.message))),
             None => return Err(fail("$: key \"items\" not found".into())),
         },
-        _ => return Err(fail("$: expected Array or Object".into())),
+        _ => return Err(Error::Parse("expecting Object or Array".into())),
     };
     items
         .iter()
         .enumerate()
         .map(|(i, v)| {
-            let r = reference_from_json(v).map_err(|e| fail(format!("$[{i}]: {e}")))?;
-            Ok(reference_to_meta(r.map(csl_json_to_inlines)))
+            let r = reference_from_json(v).map_err(|e| fail(format!("$[{i}]{}: {}", e.path, e.message)))?;
+            Ok(r.map(csl_json_to_inlines))
         })
         .collect()
 }

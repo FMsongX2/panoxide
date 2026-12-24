@@ -75,7 +75,7 @@ fn is_plain_class(a: &Attr, class: &str) -> bool {
 }
 
 /// Removes empty `Str`s at every level.
-fn remove_empty_strs(ils: &mut Inlines) {
+pub fn remove_empty_strs(ils: &mut Inlines) {
     struct V;
     impl Visitor for V {
         fn inlines(&mut self, v: &mut Vec<Inline>) {

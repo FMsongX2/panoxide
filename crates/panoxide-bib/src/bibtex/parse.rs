@@ -1,5 +1,6 @@
 //! Syntax of `.bib` files: entries, `@string` definitions and comments.
 
+use super::tables::Strings;
 use panoxide_core::{Error, Result};
 use std::collections::{BTreeMap, HashMap};
 
@@ -21,9 +22,11 @@ pub fn month_number(s: &str) -> Option<i64> {
     }
 }
 
-pub fn parse(src: &str) -> Result<Vec<Entry>> {
-    let strings = MONTHS.iter().enumerate().map(|(i, m)| (m.to_string(), (i + 1).to_string())).collect();
-    let mut p = Parser { src, pos: 0, strings };
+pub fn parse(source: Source, localized: &Strings) -> Result<Vec<Entry>> {
+    // The key of the localization string for May is the same as its abbreviation.
+    let months = MONTHS.iter().enumerate().filter(|(_, m)| localized.get(m).is_none());
+    let strings = months.map(|(i, m)| (m.to_string(), (i + 1).to_string())).collect();
+    let mut p = Parser { source, src: source.text, pos: 0, strings, localized };
     let mut entries = Vec::new();
     while let Some(i) = p.rest().find(['@', '%']) {
         p.pos += i;
@@ -37,28 +40,55 @@ pub fn parse(src: &str) -> Result<Vec<Entry>> {
     Ok(entries)
 }
 
-/// An error at a position, in the wording of pandoc.
-pub fn syntax_error(src: &str, pos: usize, expected: &str) -> Error {
-    let before = &src[..pos];
-    let start = before.rfind('\n').map_or(0, |i| i + 1);
-    let line = src[start..].lines().next().unwrap_or("");
-    let column = before[start..].chars().count() + 1;
-    let what = match src[pos..].chars().next() {
-        Some(c) if c.is_ascii() => format!("{c:?}"),
-        Some(c) => format!("'\\{}'", c as u32),
-        None => "end of input".to_string(),
-    };
-    Error::Parse(format!(
-        "Error at (line {}, column {column}):\nunexpected {what}\n{expected}{line}\n{}^",
-        before.matches('\n').count() + 1,
-        " ".repeat(column - 1),
-    ))
+/// Input text and the names of the files it comes from, with the offsets where they start.
+#[derive(Clone, Copy)]
+pub struct Source<'a> {
+    pub text: &'a str,
+    pub files: &'a [(String, usize)],
+}
+
+impl Source<'_> {
+    /// An error at a position, in the wording of pandoc.
+    pub fn error(&self, pos: usize, expected: &str) -> Error {
+        let file = self.files.iter().rev().find(|f| f.1 <= pos);
+        let name = file.filter(|f| !f.0.is_empty()).map_or(String::new(), |f| format!("\"{}\" ", f.0));
+        let text = &self.text[file.map_or(0, |f| f.1)..];
+        let pos = pos - (self.text.len() - text.len());
+        let before = &text[..pos];
+        let start = before.rfind('\n').map_or(0, |i| i + 1);
+        let line = expand_tabs(text[start..].lines().next().unwrap_or(""));
+        let column = expand_tabs(&before[start..]).chars().count() + 1;
+        let what = match text[pos..].chars().next() {
+            Some(c) if c.is_ascii() => format!("{c:?}"),
+            Some(c) => format!("'\\{}'", c as u32),
+            None => "end of input".to_string(),
+        };
+        Error::Parse(format!(
+            "Error at {name}(line {}, column {column}):\nunexpected {what}\n{expected}{line}\n{}^",
+            before.matches('\n').count() + 1,
+            " ".repeat(column - 1),
+        ))
+    }
+}
+
+/// The text of a line as pandoc reads it, with tab stops at every fourth column.
+fn expand_tabs(line: &str) -> String {
+    let mut out = String::new();
+    let mut column = 0;
+    for c in line.chars() {
+        let n = if c == '\t' { 4 - column % 4 } else { 1 };
+        out.extend(std::iter::repeat_n(if c == '\t' { ' ' } else { c }, n));
+        column += n;
+    }
+    out
 }
 
 struct Parser<'a> {
+    source: Source<'a>,
     src: &'a str,
     pos: usize,
     strings: HashMap<String, String>,
+    localized: &'a Strings,
 }
 
 impl<'a> Parser<'a> {
@@ -84,7 +114,7 @@ impl<'a> Parser<'a> {
     }
 
     fn error(&self) -> Error {
-        syntax_error(self.src, self.pos, "")
+        self.source.error(self.pos, "")
     }
 
     fn expect(&mut self, c: char) -> Result<()> {
@@ -113,7 +143,7 @@ impl<'a> Parser<'a> {
     /// What follows an at sign.
     fn item(&mut self) -> Result<Option<Entry>> {
         self.space();
-        let kind = self.name(char::is_alphanumeric)?.to_lowercase();
+        let kind = self.name(char::is_alphabetic)?.to_lowercase();
         self.space();
         match kind.as_str() {
             "comment" | "preamble" => {
@@ -182,7 +212,9 @@ impl<'a> Parser<'a> {
                 let is_word =
                     |c: char| !c.is_whitespace() && !matches!(c, '{' | '}' | '"' | '#' | '%' | ',' | '=' | '(' | ')' | '\\');
                 let word = self.name(is_word)?.to_lowercase();
-                Ok(self.strings.get(&word).cloned().unwrap_or(word))
+                // Localization strings can be used like strings that the file defines.
+                let defined = self.strings.get(&word).map(String::as_str);
+                Ok(defined.or(self.localized.get(&word)).map(str::to_string).unwrap_or(word))
             }
         }
     }

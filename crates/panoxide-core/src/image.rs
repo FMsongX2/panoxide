@@ -204,7 +204,7 @@ fn tiff(b: &[u8]) -> Option<Tiff> {
     let rational = |at: usize| {
         let at = r.u32(at)? as usize;
         let (n, d) = (r.u32(at)?, r.u32(at + 4)?);
-        (n > 0 && d > 0).then(|| n as f64 / d as f64)
+        (n > 0 && d > 0).then_some(n as f64 / d as f64)
     };
     for i in 0..r.u16(dir)? as usize {
         let e = dir + 2 + 12 * i;

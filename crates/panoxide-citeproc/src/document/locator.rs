@@ -136,10 +136,10 @@ pub fn split_locator(terms: &LocatorTerms, suffix: &[Inline]) -> (Option<Locator
     }
 }
 
-/// Longest term at a position: its type and where it ends.
-fn label(terms: &LocatorTerms, toks: &[Token], pos: usize) -> Option<(&'static str, usize)> {
+/// Terms at a position from the shortest to the longest: their types and where they end.
+fn labels(terms: &LocatorTerms, toks: &[Token], pos: usize) -> Vec<(&'static str, usize)> {
     let mut text = String::new();
-    let mut best = None;
+    let mut found = Vec::new();
     for (i, t) in toks.iter().enumerate().skip(pos) {
         if matches!(t, Token::Opaque(_)) || text.len() > 60 {
             break;
@@ -147,11 +147,11 @@ fn label(terms: &LocatorTerms, toks: &[Token], pos: usize) -> Option<(&'static s
         t.push_text(&mut text);
         if let Some(l) = terms.0.get(&fold_case(text.trim())) {
             if !t.is_space() {
-                best = Some((*l, i + 1));
+                found.push((*l, i + 1));
             }
         }
     }
-    best
+    found
 }
 
 /// Everything up to the matching brace. Empty braces prevent the search for a locator.
@@ -167,7 +167,7 @@ fn braced(terms: &LocatorTerms, toks: &[Token], pos: usize) -> Option<(Option<Lo
     if inner.is_empty() {
         return Some((None, end + 1));
     }
-    let (label, start) = label(terms, inner, 0).unwrap_or(match &inner[0] {
+    let (label, start) = labels(terms, inner, 0).pop().unwrap_or(match &inner[0] {
         Token::Word(w) if w.len() == 1 && w.as_bytes()[0].is_ascii_digit() => ("page", 0),
         _ => ("", 0),
     });
@@ -212,10 +212,15 @@ fn render_nocase(quotes: &Quotes, ils: &[Inline]) -> String {
 
 /// A label followed by numbers, or numbers alone.
 fn integrated(terms: &LocatorTerms, toks: &[Token], pos: usize) -> Option<(Option<Locator>, usize)> {
-    let (label, start, labeled) = match label(terms, toks, pos) {
-        Some((l, i)) => (l, i, true),
-        None => ("page", pos, false),
-    };
+    let labels = labels(terms, toks, pos);
+    if labels.is_empty() {
+        return numbers(toks, "page", pos, false);
+    }
+    // In Czech, `s.v. 3` has the label `s.v.`, but `s.v.` alone is page v.
+    labels.into_iter().rev().find_map(|(label, start)| numbers(toks, label, start, true))
+}
+
+fn numbers(toks: &[Token], label: &str, start: usize, labeled: bool) -> Option<(Option<Locator>, usize)> {
     let start = start + toks[start..].iter().take_while(|t| t.is_space()).count();
     let mut end = word(toks, start, labeled)?;
     loop {

@@ -1,5 +1,8 @@
 //! Tables for BibTeX and BibLaTeX data.
 
+use crate::lang::Lang;
+use std::collections::HashMap;
+
 /// CSL type of an entry type.
 pub fn csl_type(kind: &str, subtype: Option<&str>) -> &'static str {
     match kind {
@@ -98,203 +101,38 @@ const LANGUAGES: &[(&str, &str)] = &[
     ("vietnamese", "vi-VN"),
 ];
 
-/// Localization strings of biblatex by their keys, sorted.
-const STRINGS: &[(&str, &str)] = &[
-    ("am", "AM"),
-    ("andmore", "et al."),
-    ("andothers", "et al."),
-    ("annodomini", "Anno Domini"),
-    ("annotation", "annotations"),
-    ("april", "April"),
-    ("astitle", "as"),
-    ("audiocd", "audio CD"),
-    ("august", "August"),
-    ("autumn", "Autumn"),
-    ("backrefpage", "cited on page"),
-    ("backrefpages", "cited on pages"),
-    ("bathesis", "Bachelor’s thesis"),
-    ("beforechrist", "Before Christ"),
-    ("beforecommonera", "Before Common Era"),
-    ("bibliography", "Bibliography"),
-    ("byannotator", "annotated by"),
-    ("byauthor", "by"),
-    ("bycollaborator", "in collaboration with"),
-    ("bycommentator", "commented by"),
-    ("bycompiler", "compiled by"),
-    ("bycontinuator", "continued by"),
-    ("byeditor", "edited by"),
-    ("byfounder", "founded by"),
-    ("byorganizer", "organized by"),
-    ("bypublisher", "by"),
-    ("byredactor", "redacted by"),
-    ("byreviewer", "reviewed by"),
-    ("byreviser", "revised by"),
-    ("bytranslator", "translated @lfromlang\u{a0}by"),
-    ("candthesis", "Candidate thesis"),
-    ("citedas", "henceforth cited as"),
-    ("columntotal", "column"),
-    ("columntotals", "columns"),
-    ("commonera", "Common Era"),
-    ("confer", "cf."),
-    ("continuator", "continued"),
-    ("continuators", "continued"),
-    ("countryde", "Germany"),
-    ("countryep", "European Union"),
-    ("countryeu", "European Union"),
-    ("countryfr", "France"),
-    ("countryuk", "United Kingdom"),
-    ("countryus", "United States of America"),
-    ("datacd", "CD-ROM"),
-    ("december", "December"),
-    ("february", "February"),
-    ("fromamerican", "from the American"),
-    ("frombrazilian", "from the Brazilian"),
-    ("frombulgarian", "from the Bulgarian"),
-    ("fromcatalan", "from the Catalan"),
-    ("fromcroatian", "from the Croatian"),
-    ("fromczech", "from the Czech"),
-    ("fromdanish", "from the Danish"),
-    ("fromdutch", "from the Dutch"),
-    ("fromenglish", "from the English"),
-    ("fromestonian", "from the Estonian"),
-    ("fromfinnish", "from the Finnish"),
-    ("fromfrench", "from the French"),
-    ("fromgalician", "from the Galician"),
-    ("fromgerman", "from the German"),
-    ("fromgreek", "from the Greek"),
-    ("fromhungarian", "from the Hungarian"),
-    ("fromitalian", "from the Italian"),
-    ("fromjapanese", "from the Japanese"),
-    ("fromlatin", "from the Latin"),
-    ("fromlatvian", "from the Latvian"),
-    ("fromlithuanian", "from the Lithuanian"),
-    ("fromnorwegian", "from the Norwegian"),
-    ("frompolish", "from the Polish"),
-    ("fromportuguese", "from the Portuguese"),
-    ("fromrussian", "from the Russian"),
-    ("fromserbian", "from the Serbian"),
-    ("fromslovak", "from the Slovak"),
-    ("fromslovene", "from the Slovene"),
-    ("fromspanish", "from the Spanish"),
-    ("fromswedish", "from the Swedish"),
-    ("fromturkish", "from the Turkish"),
-    ("fromukrainian", "from the Ukrainian"),
-    ("idempf", "eaedem"),
-    ("idempm", "eidem"),
-    ("idempn", "eadem"),
-    ("idempp", "eidem"),
-    ("idemsf", "eadem"),
-    ("idemsm", "idem"),
-    ("idemsn", "idem"),
-    ("inpreparation", "in preparation"),
-    ("inpress", "in press"),
-    ("inseries", "in"),
-    ("involumes", "in"),
-    ("january", "January"),
-    ("jourser", "series"),
-    ("jourvol", "volume"),
-    ("july", "July"),
-    ("june", "June"),
-    ("langamerican", "American"),
-    ("langbrazilian", "Brazilian"),
-    ("langbulgarian", "Bulgarian"),
-    ("langcatalan", "Catalan"),
-    ("langcroatian", "Croatian"),
-    ("langczech", "Czech"),
-    ("langdanish", "Danish"),
-    ("langdutch", "Dutch"),
-    ("langenglish", "English"),
-    ("langestonian", "Estonian"),
-    ("langfinnish", "Finnish"),
-    ("langfrench", "French"),
-    ("langgalician", "Galician"),
-    ("langgerman", "German"),
-    ("langgreek", "Greek"),
-    ("langhungarian", "Hungarian"),
-    ("langitalian", "Italian"),
-    ("langjapanese", "Japanese"),
-    ("langlatin", "Latin"),
-    ("langlatvian", "Latvian"),
-    ("langlithuanian", "Lithuanian"),
-    ("langnorwegian", "Norwegian"),
-    ("langpolish", "Polish"),
-    ("langportuguese", "Portuguese"),
-    ("langrussian", "Russian"),
-    ("langserbian", "Serbian"),
-    ("langslovak", "Slovak"),
-    ("langslovene", "Slovene"),
-    ("langspanish", "Spanish"),
-    ("langswedish", "Swedish"),
-    ("langturkish", "Turkish"),
-    ("langukrainian", "Ukrainian"),
-    ("linetotal", "line"),
-    ("linetotals", "lines"),
-    ("loccit", "loc. cit."),
-    ("march", "March"),
-    ("mathesis", "Master’s thesis"),
-    ("may", "May"),
-    ("newseries", "new series"),
-    ("nodate", "no date"),
-    ("november", "November"),
-    ("october", "October"),
-    ("ofseries", "of"),
-    ("oldseries", "old series"),
-    ("opcit", "op. cit."),
-    ("origpubas", "originally published as"),
-    ("origpubin", "originally published in"),
-    ("pagetotal", "page"),
-    ("pagetotals", "pages"),
-    ("paragraphtotal", "paragraph"),
-    ("paragraphtotals", "paragraphs"),
-    ("patentde", "German patent"),
-    ("patenteu", "European patent"),
-    ("patentfr", "French patent"),
-    ("patentuk", "British patent"),
-    ("patentus", "U.S. patent"),
-    ("patreq", "patent request"),
-    ("patreqde", "German patent request"),
-    ("patreqeu", "European patent request"),
-    ("patreqfr", "French patent request"),
-    ("patrequk", "British patent request"),
-    ("patrequs", "U.S. patent request"),
-    ("phdthesis", "PhD thesis"),
-    ("pm", "PM"),
-    ("prepublished", "pre-published"),
-    ("quotedin", "quoted in"),
-    ("references", "References"),
-    ("reprintas", "reprinted as"),
-    ("reprintfrom", "reprinted from"),
-    ("reprintof", "reprint of"),
-    ("resreport", "research report"),
-    ("reviewof", "review of"),
-    ("sectiontotal", "section"),
-    ("sectiontotals", "sections"),
-    ("seealso", "see also"),
-    ("seenote", "see note"),
-    ("september", "September"),
-    ("sequens", "sq."),
-    ("sequentes", "sqq."),
-    ("shorthands", "List of Abbreviations"),
-    ("software", "computer software"),
-    ("spring", "Spring"),
-    ("summer", "Summer"),
-    ("techreport", "technical report"),
-    ("thiscite", "especially"),
-    ("translationas", "translated as"),
-    ("translationfrom", "translated from"),
-    ("translationof", "translation of"),
-    ("url", "address"),
-    ("urlfrom", "available from"),
-    ("urlseen", "visited on"),
-    ("versetotal", "verse"),
-    ("versetotals", "verses"),
-    ("winter", "Winter"),
-    ("withafterword", "with an afterword by"),
-    ("withannotator", "with annotations by"),
-    ("withcommentator", "with a commentary by"),
-    ("withforeword", "with a foreword by"),
-    ("withintroduction", "with an introduction by"),
-];
+static STRINGS: &str = include_str!("../../data/strings.txt");
+
+/// Localization strings of a language by their keys.
+pub struct Strings(HashMap<&'static str, &'static str>);
+
+impl Strings {
+    /// Strings for the language of a CSL locale, English ones by default.
+    pub fn new(lang: Option<&Lang>) -> Strings {
+        let language = lang.map_or("en", |l| l.language.as_str());
+        Strings::section(language).unwrap_or_else(|| Strings(HashMap::new()))
+    }
+
+    fn section(language: &str) -> Option<Strings> {
+        let mut lines = STRINGS.lines().skip_while(|l| l.strip_prefix('[').and_then(|l| l.strip_suffix(']')) != Some(language));
+        lines.next()?;
+        Some(Strings(lines.take_while(|l| !l.starts_with('[')).filter_map(|l| l.split_once('\t')).collect()))
+    }
+
+    /// The string of a key, or the key itself.
+    pub fn resolve<'k>(&self, key: &'k str) -> &'k str {
+        self.get(key).unwrap_or(key)
+    }
+
+    pub fn get(&self, key: &str) -> Option<&'static str> {
+        self.0.get(key).copied()
+    }
+
+    pub fn ordinal(&self, number: &str) -> String {
+        let ending = self.get(&format!("ordinal-{}", number.trim_start_matches('0'))).or(self.get("ordinal")).unwrap_or("");
+        format!("{number}{ending}")
+    }
+}
 
 fn lookup(table: &[(&str, &'static str)], key: &str) -> Option<&'static str> {
     table.binary_search_by(|(k, _)| (*k).cmp(key)).ok().map(|i| table[i].1)
@@ -304,16 +142,10 @@ pub fn language_tag(name: &str) -> Option<&'static str> {
     lookup(LANGUAGES, name)
 }
 
-pub fn localized(key: &str) -> Option<&'static str> {
-    lookup(STRINGS, key)
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
-    fn tables_are_sorted() {
-        for table in [super::LANGUAGES, super::STRINGS] {
-            assert!(table.windows(2).all(|w| w[0].0 < w[1].0));
-        }
+    fn languages_are_sorted() {
+        assert!(super::LANGUAGES.windows(2).all(|w| w[0].0 < w[1].0));
     }
 }

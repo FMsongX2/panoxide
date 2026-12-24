@@ -2,20 +2,21 @@
 
 use crate::inlines::Inlines;
 use panoxide_core::ext::{self, default_extensions};
-use super::tables::localized;
+use super::tables::Strings;
 use panoxide_core::ast::{Block, Inline};
 use panoxide_core::walk::{walk_inline, Visitor};
 use panoxide_core::{Env, Error, Input, ReaderOptions, Result};
 
 pub struct Latex<'a> {
     env: &'a mut Env,
+    pub strings: Strings,
     opts: ReaderOptions,
 }
 
 impl<'a> Latex<'a> {
-    pub fn new(env: &'a mut Env) -> Self {
+    pub fn new(strings: Strings, env: &'a mut Env) -> Self {
         let extensions = default_extensions("latex").with(ext::RAW_TEX);
-        Latex { env, opts: ReaderOptions { format: "latex".into(), extensions, ..ReaderOptions::default() } }
+        Latex { env, strings, opts: ReaderOptions { format: "latex".into(), extensions, ..ReaderOptions::default() } }
     }
 
     /// Contents of a field, or `None` if they are not correct LaTeX.
@@ -44,7 +45,7 @@ impl<'a> Latex<'a> {
             Ok([b]) => all_inlines(vec![b]),
             Err(blocks) => all_inlines(blocks),
         };
-        Clean.inlines(&mut x);
+        Clean(&self.strings).inlines(&mut x);
         Ok(x)
     }
 }
@@ -72,16 +73,16 @@ fn all_inlines(mut blocks: Vec<Block>) -> Inlines {
 }
 
 /// Makes line ends spaces and looks up localization strings.
-struct Clean;
+struct Clean<'a>(&'a Strings);
 
-impl Visitor for Clean {
+impl Visitor for Clean<'_> {
     fn inline(&mut self, i: &mut Inline) {
         match i {
             Inline::SoftBreak => *i = Inline::Space,
             Inline::Span(a, _) => {
                 let key = a.2.iter().find(|(k, _)| k == "bibstring");
-                if let Some(s) = key.and_then(|(_, v)| localized(v)) {
-                    *i = Inline::Str(s.to_string());
+                if let Some((_, key)) = key {
+                    *i = Inline::Str(self.0.resolve(key).to_string());
                 }
             }
             _ => {}

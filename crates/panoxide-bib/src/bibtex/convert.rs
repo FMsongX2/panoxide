@@ -3,7 +3,7 @@
 use super::latex::{without_comments, Latex};
 use super::names::{parse_names, split_and, NameOptions};
 use super::parse::{month_number, Entry};
-use super::tables::{csl_type, language_tag, localized};
+use super::tables::{csl_type, language_tag};
 use super::Variant;
 use crate::inlines::Inlines;
 use crate::lang::Lang;
@@ -25,16 +25,24 @@ struct Converter<'a, 'e> {
     out: Reference<Inlines>,
 }
 
+/// Options of polyglossia for varieties of English other than American.
+const BRITISH: &[&str] = &["variant=british", "variant=uk", "variant=australian", "variant=newzealand"];
+
 pub fn reference(latex: &mut Latex, entry: &Entry, variant: Variant, english: bool) -> Result<Reference<Inlines>> {
     let field = |k: &str| entry.fields.get(k).map(String::as_str);
-    let language = ["langid", "hyphenation"].iter().find_map(|k| field(k)).map(|l| {
-        let l = l.trim().to_lowercase();
-        language_tag(&l).map_or(l, str::to_string)
-    });
+    let langid = field("langid").map(|l| l.trim().to_lowercase());
+    let is_british = || field("langidopts").is_some_and(|o| BRITISH.contains(&o.trim().to_lowercase().as_str()));
+    let language = match langid {
+        Some(l) if l == "english" && is_british() => Some("en-GB".to_string()),
+        l => {
+            let l = l.or_else(|| field("hyphenation").map(|l| l.trim().to_lowercase()));
+            l.map(|l| language_tag(&l).map_or(l, str::to_string))
+        }
+    };
     let mut out = Reference { id: entry.key.clone(), ..Reference::default() };
     let is_talk = entry.kind == "unpublished" && ["eventtitle", "eventdate", "venue"].iter().any(|k| field(k).is_some());
     out.type_ = if is_talk { "speech" } else { csl_type(&entry.kind, field("entrysubtype")) }.to_string();
-    let english = language.as_ref().map_or(english, |l| l == "en" || l.starts_with("en-"));
+    let english = english && language.as_ref().is_none_or(|l| l == "en" || l.starts_with("en-"));
     if let Some(l) = language {
         out.insert("language", Val::Text(l));
     }
@@ -93,12 +101,17 @@ impl Converter<'_, '_> {
         }
     }
 
-    /// A key of a localization string or LaTeX.
+    /// Text in which words that are keys of localization strings are replaced by those.
     fn localized(&mut self, name: &str) -> Result<Option<Inlines>> {
-        match self.field(name).and_then(|s| localized(s.trim())) {
-            Some(s) => Ok(Some(vec![Inline::Str(s.into())])),
-            None => self.inlines(name),
+        let mut x = self.inlines(name)?;
+        for i in x.iter_mut().flatten() {
+            if let Inline::Str(s) = i {
+                if let Some(string) = self.latex.strings.get(s) {
+                    *s = string.to_string();
+                }
+            }
         }
+        Ok(x)
     }
 
     // ------------------------------------------------------------ names
@@ -186,7 +199,8 @@ impl Converter<'_, '_> {
 
     /// Text whose words in braces are protected from case changes.
     fn title_text(&mut self, name: &str, sentence_case: bool) -> Result<Option<Inlines>> {
-        let Some(mut x) = self.inlines(name)? else { return Ok(None) };
+        let text = if name == "series" { self.localized(name)? } else { self.inlines(name)? };
+        let Some(mut x) = text else { return Ok(None) };
         if self.english || !sentence_case {
             Protect.inlines(&mut x);
             if sentence_case {
@@ -270,25 +284,11 @@ impl Converter<'_, '_> {
         self.insert("original-title", original);
         let series = match self.field("series").map(str::trim) {
             Some(s) if s.parse::<i64>().is_ok() => {
-                let ordinal = match s {
-                    "1" => "1st".to_string(),
-                    "2" => "2nd".to_string(),
-                    "3" => "3rd".to_string(),
-                    n => format!("{n}th"),
-                };
-                Some(vec![Inline::Str(ordinal), Inline::Space, Inline::Str("series".into())])
+                let series = self.latex.strings.resolve("jourser");
+                let ordinal = self.latex.strings.ordinal(s);
+                Some(vec![Inline::Str(ordinal), Inline::Space, Inline::Str(series.into())])
             }
-            Some(s) => match localized(s) {
-                Some(s) => {
-                    let mut x = vec![Inline::Str(s.to_string())];
-                    if self.english {
-                        x = x.text_case(Some(&Lang::new("en", Some("US"))), TextCase::SentenceCase);
-                    }
-                    Some(x)
-                }
-                None => self.title_text("series", true)?,
-            },
-            None => None,
+            _ => self.title_text("series", true)?,
         };
         self.insert("collection-title", series);
         Ok(())
@@ -368,7 +368,7 @@ impl Converter<'_, '_> {
         if let (true, Some(places)) = (patent, self.entry.fields.get("location")) {
             let mut out = Vec::new();
             for p in split_and(&without_comments(places)) {
-                out.push(match localized(p) {
+                out.push(match self.latex.strings.get(p) {
                     Some(s) => vec![Inline::Str(s.into())],
                     None => self.latex.field(p)?.unwrap_or_default(),
                 });
@@ -407,10 +407,10 @@ impl Converter<'_, '_> {
         };
         self.insert("status", status);
         let genre = match self.field("type") {
-            Some(t) => Some(localized(t).unwrap_or(t).to_string()),
+            Some(t) => Some(self.latex.strings.resolve(t).to_string()),
             None => match self.entry.kind.as_str() {
-                "mastersthesis" => localized("mathesis").map(str::to_string),
-                "phdthesis" => localized("phdthesis").map(str::to_string),
+                "mastersthesis" => Some(self.latex.strings.resolve("mathesis").to_string()),
+                "phdthesis" => Some(self.latex.strings.resolve("phdthesis").to_string()),
                 _ => None,
             },
         };

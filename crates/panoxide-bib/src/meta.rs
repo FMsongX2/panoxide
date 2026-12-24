@@ -61,7 +61,10 @@ pub fn reference_from_meta(m: &MetaValue) -> Option<Reference<Inlines>> {
         let val = match field_type(&k) {
             VariableType::Name => Val::Names(names_from_meta(v)),
             VariableType::Date => Val::Date(date_from_meta(v)),
-            _ => Val::Fancy(meta_inlines(v)),
+            _ => match v {
+                MetaValue::MetaString(s) => Val::Text(s.clone()),
+                v => Val::Fancy(meta_inlines(v)),
+            },
         };
         r.set(k, val);
     }
@@ -180,7 +183,7 @@ fn string(s: &str) -> MetaValue {
 }
 
 /// The metadata of a document made of references, all of them cited by `nocite`.
-pub fn bibliography_document(refs: Vec<MetaValue>) -> Pandoc {
+pub fn references_document(refs: Vec<Reference<Inlines>>) -> Pandoc {
     let all = Citation {
         id: "*".into(),
         prefix: vec![],
@@ -192,7 +195,7 @@ pub fn bibliography_document(refs: Vec<MetaValue>) -> Pandoc {
     let cite = Inline::Cite(vec![all], vec![Inline::Str("[@*]".into())]);
     let meta = [
         ("nocite".to_string(), MetaValue::MetaInlines(vec![cite])),
-        ("references".to_string(), MetaValue::MetaList(refs)),
+        ("references".to_string(), MetaValue::MetaList(refs.into_iter().map(reference_to_meta).collect())),
     ];
     Pandoc::new(meta.into(), Vec::new())
 }

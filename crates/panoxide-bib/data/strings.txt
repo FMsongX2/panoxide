@@ -1,0 +1,2917 @@
+# Localization strings of bibliography data by language. After the name of a language come the endings
+# of its ordinal numbers (from the CSL locales: the usual one, then exceptions), then strings by their keys.
+# The strings are those of the localization files of biblatex, https://ctan.org/pkg/biblatex, in the
+# selection that pandoc knows, collected from its output.
+[af]
+ordinal	ste
+ordinal-2	de
+ordinal-3	de
+ordinal-4	de
+ordinal-5	de
+ordinal-6	de
+ordinal-7	de
+ordinal-9	de
+ordinal-10	de
+ordinal-11	de
+ordinal-12	de
+ordinal-13	de
+ordinal-14	de
+ordinal-15	de
+ordinal-16	de
+ordinal-17	de
+ordinal-18	de
+ordinal-19	de
+[ar]
+ordinal	
+[bal]
+ordinal	می
+[bg]
+ordinal	та
+ordinal-1	ва
+ordinal-2	ра
+ordinal-21	ва
+ordinal-22	ра
+afterword	послеслов
+annotations	бележки
+annotator	бележки
+annotators	бележки
+bibliography	Библиография
+collaborator	участник
+collaborators	участници
+commentary	комментар
+commentator	коментатор
+commentators	коментатори
+compiler	съставител
+compilers	съставители
+continuator	продължител
+continuators	продължител
+editor	редактор
+editors	редактори
+foreword	предговор
+founder	основател
+founders	основатели
+introduction	уводна статия
+redactor	редактор
+redactors	редактори
+references	Литература
+reviser	коректор
+revisers	коректор
+shorthands	Списък на съкращенията
+translator	преводач
+translators	преводачи
+[brh]
+ordinal	میکو
+ordinal-1	لیکو
+[ca]
+ordinal	è
+ordinal-1	r
+ordinal-2	n
+ordinal-3	r
+ordinal-4	t
+and	i
+andmore	i més
+andothers	et al.
+annotations	notes
+annotator	anotador
+annotators	anotadors
+april	abril
+astitle	com
+audiocd	CD d’àudio
+august	agost
+backrefpage	vegeu la pàgina
+backrefpages	vegeu les pàgines
+bathesis	treball final de grau
+bibliography	Bibliografia
+book	llibre
+byannotator	notes a cura 
+byauthor	per
+bycollaborator	amb la coł.laboració 
+bycommentator	comentari a cura 
+bycompiler	compilació a cura 
+bycontinuator	continuat per
+byeditor	edició a cura 
+byfounder	fundat per
+byorganizer	organitzat per
+bypublisher	per
+byredactor	redacció a cura 
+byreviewer	ressenya a cura 
+byreviser	revisió a cura 
+bytranslator	traducció @fromlang a cura 
+candthesis	tesi de candidatura
+citedas	d’ara endavant citat com
+collaborator	coł.laborador
+collaborators	coł.laboradors
+column	columna
+columns	columnes
+columntotal	columna
+columntotals	columnes
+commentary	comentari
+commentator	comentarista
+commentators	comentaristes
+compiler	compilador
+compilers	compiladors
+confer	cf.
+continuator	continuador
+continuators	continuadors
+datacd	CD de dades
+december	desembre
+edition	edició
+editoran	editor i anotador
+editorco	editor i comentarista
+editorsan	editors i anotadors
+editorsco	editors i comentaristes
+editorstr	editors i traductors
+editortr	editor i traductor
+february	febrer
+foreword	pròleg
+forthcoming	properament
+founder	fundador
+founders	fundadors
+in	a
+inpreparation	en preparació
+inpress	a impremta
+inseries	a
+introduction	introducció
+involumes	en
+issue	número
+january	gener
+jourser	sèrie
+jourvol	volum
+july	juliol
+june	juny
+langamerican	anglès americà
+langbrazilian	portuguès brasiler
+langbulgarian	búlgar
+langcatalan	català
+langcroatian	croat
+langczech	txec
+langdanish	danès
+langdutch	neerlandès
+langenglish	anglès
+langestonian	estonià
+langfinnish	finès
+langfrench	francès
+langgalician	gallec
+langgerman	alemany
+langgreek	grec
+loccit	loc. cit.
+mathesis	treball final de màster
+may	maig
+newseries	sèrie nova
+nodate	sine data
+november	novembre
+number	número
+october	octubre
+ofseries	None
+oldseries	sèrie antiga
+opcit	òp. cit.
+organizer	organitzador
+organizers	organitzadors
+origpubas	publicat originàriament com
+origpubin	publicat originàriament el
+page	pàgina
+pages	pàgines
+pagetotal	pàgina
+pagetotals	pàgines
+paragraph	paràgraf
+paragraphs	paràgrafs
+paragraphtotal	paràgrafs
+paragraphtotals	paràgrafs
+passim	pàssim
+phdthesis	tesi doctoral
+prepublished	pre-publicat
+quotedin	citat a
+references	Referències
+reprint	reimpressió
+reprintas	reimprès com
+reprintfrom	reimprès 
+reprintof	reimpressió 
+resreport	informe de recerca
+reviewof	ressenya 
+reviser	revisor
+revisers	revisors
+section	apartat
+sections	apartats
+sectiontotal	secció
+sectiontotals	seccions
+see	vegeu
+seealso	vegeu també
+seenote	vegeu la nota
+september	setembre
+sequens	seq.
+sequentes	et seq.
+shorthands	Llista d’abreviatures
+software	programari
+submitted	enviat a publicar
+techreport	informe tècnic
+thiscite	concretament
+translationof	traducció 
+translator	traductor
+translators	traductors
+urlfrom	disponible a
+urlseen	consultat
+verse	vers
+verses	versos
+versetotal	vers
+versetotals	versos
+version	versió
+volume	volum
+volumes	volums
+withannotator	amb notes a cura 
+withcommentator	amb un comentari a cura 
+withforeword	amb un pròleg a cura 
+withintroduction	amb una introducció a cura 
+[cs]
+ordinal	.
+abstract	abstrakt
+afterword	doslov
+am	AM
+and	a
+andmore	et al.
+andothers	et al.
+annodomini	po Kristu
+annotation	anotace
+annotations	anotace
+april	duben
+astitle	jako
+audiocd	audio CD
+august	srpen
+autumn	podzim
+bibliography	Bibliografie
+book	kniha
+byauthor	None
+bycompiler	sestaveno
+bypublisher	None
+chapter	kapitola
+circa	cirka
+column	sloupec
+columns	sloupce
+columntotal	sloupec
+columntotals	sloupce
+compiler	sestavil
+compilers	sestavili
+confer	cf.
+countryfr	Francie
+datacd	CD-ROM
+december	prosinec
+file	soubor
+founder	zakladatel
+fromlatin	zlatiny
+idempf	eaedem
+idempm	eidem
+idempn	eadem
+idempp	eidem
+idemsf	eadem
+idemsm	idem
+idemsn	idem
+inpress	vtisku
+inseries	in
+involumes	in
+january	leden
+langlatin	latina
+library	knihovna
+loccit	loc. cit.
+november	listopad
+ofseries	z
+opcit	op. cit.
+page	strana
+pages	strany
+pagetotal	strana
+pagetotals	strany
+paragraph	odstavec
+paragraphs	odstavce
+paragraphtotal	odstavec
+paragraphtotals	odstavce
+patentus	US patent
+pm	PM
+redactor	redaktor
+references	Odkazy
+reprint	dotisk
+reprintas	dotisknuto jako
+reprintfrom	dotisknuto z
+reprintof	dotisk
+reviewof	recenze
+reviser	korektor
+section	sekce
+sections	sekce
+sectiontotal	sekce
+sectiontotals	sekce
+see	viz
+sequens	sq.
+sequentes	sqq.
+shorthands	Seznam zkratek
+spring	jaro
+url	URL
+version	verze
+volume	svazek
+volumes	svazky
+winter	zima
+withafterword	sdoslovem od
+withannotator	sanotacemi od
+[cy]
+ordinal	th
+ordinal-1	af
+ordinal-2	il
+ordinal-3	ydd
+ordinal-11	ed
+ordinal-12	ed
+ordinal-13	ed
+[da]
+ordinal	.
+afterword	efterord
+and	og
+andmore	med mere
+andothers	med flere
+annotations	annoteringer
+annotator	kommentator
+annotators	kommentatorer
+astitle	under titlen
+bibliography	Bibliografi
+book	bog
+byannotator	annoteret af
+byauthor	af
+bycollaborator	i samarbejde med
+bycommentator	kommenteret af
+bycompiler	kompileret af
+bycontinuator	videreført af
+byeditor	redigeret af
+byfounder	stiftet af
+byorganizer	organiseret af
+bypublisher	af
+byredactor	bearbejdet af
+byreviewer	bedømt af
+byreviser	revideret af
+collaborator	medarbejder
+collaborators	medarbejdere
+column	spalte
+columns	spalter
+columntotal	spalte
+columntotals	spalter
+commentary	kommentar
+commentator	kommentator
+commentators	kommentatorer
+compiler	kompilator
+compilers	kompilatorer
+continuator	viderefører
+continuators	videreførere
+edition	udgave
+editor	redaktør
+editors	redaktører
+foreword	forord
+founder	stifter
+founders	stiftere
+in	i
+inseries	i rækken
+introduction	indledning
+involumes	i
+issue	nummer
+jourser	række
+jourvol	årgang
+line	linje
+lines	linjer
+linetotal	linje
+linetotals	linje
+newseries	ny række
+nodate	uden årstal
+number	nummer
+ofseries	fra rækken
+oldseries	gammel række
+organizer	organisator
+organizers	organisatorer
+origpubas	oprindeligt udgivet som
+origpubin	oprindeligt udgivet i
+page	side
+pages	sider
+pagetotal	side
+pagetotals	sider
+paragraph	afsnit
+paragraphs	afsnit
+paragraphtotal	afsnit
+paragraphtotals	afsnit
+part	del
+redactor	medredaktør
+redactors	medredaktører
+references	Litteraturhenvisninger
+reprint	genoptryk
+reprintas	genoptryk under titlen
+reprintfrom	genoptryk fra
+reprintof	genoptryk af
+reviewof	bedømmelse af
+reviser	revision
+revisers	revision
+section	paragraf
+sections	paragraffer
+sectiontotal	paragraf
+sectiontotals	paragraffer
+shorthands	Forkortelser
+translationas	oversat under titlen
+translationfrom	oversat fra
+translationof	oversættelse af
+translator	oversætter
+translators	oversættere
+verse	vers
+verses	vers
+versetotal	vers
+versetotals	vers
+volume	bind
+volumes	bind
+withafterword	med efterord af
+withannotator	med annoteringer af
+withcommentator	med kommentarer af
+withforeword	med forord af
+withintroduction	med indledning af
+[de]
+ordinal	.
+afterword	Nachwort
+annotations	Erläuterungen
+annotator	Kommentator
+annotators	Kommentatoren
+bibliography	Literaturverzeichnis
+collaborator	Mitarbeiter
+collaborators	Mitarbeiter
+commentary	Kommentar
+commentator	Kommentator
+commentators	Kommentatoren
+compiler	Kompilator
+compilers	Kompilatoren
+continuator	Fortführer
+continuators	Fortführer
+editor	Herausgeber
+editors	Herausgeber
+foreword	Vorwort
+founder	Begründer
+founders	Begründer
+introduction	Einleitung
+redactor	Bearbeiter
+redactors	Bearbeiter
+references	Literaturverzeichnis
+reviser	Überarbeiter
+revisers	Überarbeiter
+shorthands	Sigelverzeichnis
+translator	Übersetzer
+translators	Übersetzer
+[el]
+ordinal	ο
+ordinal-1	ος
+bibliography	Βιβλιογραφία
+compiler	συντάκτης
+compilers	συντάκτες
+editor	επιμελητής
+editors	επιμελητές
+redactor	συντάκτης
+redactors	συντάκτες
+references	Αναφορές
+shorthands	Κατάλογος συντμήσεων
+[en]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+am	AM
+andmore	et al.
+andothers	et al.
+annodomini	Anno Domini
+annotation	annotations
+april	April
+astitle	as
+audiocd	audio CD
+august	August
+autumn	Autumn
+backrefpage	cited on page
+backrefpages	cited on pages
+bathesis	Bachelor’s thesis
+beforechrist	Before Christ
+beforecommonera	Before Common Era
+bibliography	Bibliography
+byannotator	annotated by
+byauthor	by
+bycollaborator	in collaboration with
+bycommentator	commented by
+bycompiler	compiled by
+bycontinuator	continued by
+byeditor	edited by
+byfounder	founded by
+byorganizer	organized by
+bypublisher	by
+byredactor	redacted by
+byreviewer	reviewed by
+byreviser	revised by
+bytranslator	translated @lfromlang by
+candthesis	Candidate thesis
+citedas	henceforth cited as
+columntotal	column
+columntotals	columns
+commonera	Common Era
+confer	cf.
+continuator	continued
+continuators	continued
+countryde	Germany
+countryep	European Union
+countryeu	European Union
+countryfr	France
+countryuk	United Kingdom
+countryus	United States of America
+datacd	CD-ROM
+december	December
+february	February
+fromamerican	from the American
+frombrazilian	from the Brazilian
+frombulgarian	from the Bulgarian
+fromcatalan	from the Catalan
+fromcroatian	from the Croatian
+fromczech	from the Czech
+fromdanish	from the Danish
+fromdutch	from the Dutch
+fromenglish	from the English
+fromestonian	from the Estonian
+fromfinnish	from the Finnish
+fromfrench	from the French
+fromgalician	from the Galician
+fromgerman	from the German
+fromgreek	from the Greek
+fromhungarian	from the Hungarian
+fromitalian	from the Italian
+fromjapanese	from the Japanese
+fromlatin	from the Latin
+fromlatvian	from the Latvian
+fromlithuanian	from the Lithuanian
+fromnorwegian	from the Norwegian
+frompolish	from the Polish
+fromportuguese	from the Portuguese
+fromrussian	from the Russian
+fromserbian	from the Serbian
+fromslovak	from the Slovak
+fromslovene	from the Slovene
+fromspanish	from the Spanish
+fromswedish	from the Swedish
+fromturkish	from the Turkish
+fromukrainian	from the Ukrainian
+idempf	eaedem
+idempm	eidem
+idempn	eadem
+idempp	eidem
+idemsf	eadem
+idemsm	idem
+idemsn	idem
+inpreparation	in preparation
+inpress	in press
+inseries	in
+involumes	in
+january	January
+jourser	series
+jourvol	volume
+july	July
+june	June
+langamerican	American
+langbrazilian	Brazilian
+langbulgarian	Bulgarian
+langcatalan	Catalan
+langcroatian	Croatian
+langczech	Czech
+langdanish	Danish
+langdutch	Dutch
+langenglish	English
+langestonian	Estonian
+langfinnish	Finnish
+langfrench	French
+langgalician	Galician
+langgerman	German
+langgreek	Greek
+langhungarian	Hungarian
+langitalian	Italian
+langjapanese	Japanese
+langlatin	Latin
+langlatvian	Latvian
+langlithuanian	Lithuanian
+langnorwegian	Norwegian
+langpolish	Polish
+langportuguese	Portuguese
+langrussian	Russian
+langserbian	Serbian
+langslovak	Slovak
+langslovene	Slovene
+langspanish	Spanish
+langswedish	Swedish
+langturkish	Turkish
+langukrainian	Ukrainian
+linetotal	line
+linetotals	lines
+loccit	loc. cit.
+march	March
+mathesis	Master’s thesis
+may	May
+newseries	new series
+nodate	no date
+november	November
+october	October
+ofseries	of
+oldseries	old series
+opcit	op. cit.
+origpubas	originally published as
+origpubin	originally published in
+pagetotal	page
+pagetotals	pages
+paragraphtotal	paragraph
+paragraphtotals	paragraphs
+patentde	German patent
+patenteu	European patent
+patentfr	French patent
+patentuk	British patent
+patentus	U.S. patent
+patreq	patent request
+patreqde	German patent request
+patreqeu	European patent request
+patreqfr	French patent request
+patrequk	British patent request
+patrequs	U.S. patent request
+phdthesis	PhD thesis
+pm	PM
+prepublished	pre-published
+quotedin	quoted in
+references	References
+reprintas	reprinted as
+reprintfrom	reprinted from
+reprintof	reprint of
+resreport	research report
+reviewof	review of
+sectiontotal	section
+sectiontotals	sections
+seealso	see also
+seenote	see note
+september	September
+sequens	sq.
+sequentes	sqq.
+shorthands	List of Abbreviations
+software	computer software
+spring	Spring
+summer	Summer
+techreport	technical report
+thiscite	especially
+translationas	translated as
+translationfrom	translated from
+translationof	translation of
+url	address
+urlfrom	available from
+urlseen	visited on
+versetotal	verse
+versetotals	verses
+winter	Winter
+withafterword	with an afterword by
+withannotator	with annotations by
+withcommentator	with a commentary by
+withforeword	with a foreword by
+withintroduction	with an introduction by
+[es]
+ordinal	.ª
+abstract	resumen
+am	a. m.
+and	y
+andmore	et. al.
+andothers	y col.
+annodomini	después de Cristo
+annotations	notas
+annotator	anotaciones
+annotators	anotaciones
+april	abril
+audiocd	disco de audio
+august	agosto
+autumn	otoño
+backrefpage	véase página
+backrefpages	véanse páginas
+bathesis	Tesis de licenciatura
+beforechrist	antes de Cristo
+beforecommonera	antes de la era común
+book	libro
+byannotator	anotado por
+byauthor	de
+bycommentator	comentado por
+bycompiler	compilado por
+bycontinuator	continuado por
+byeditor	editado por
+byfounder	fundado por
+byorganizer	organizado por
+bypublisher	por la editorial
+byredactor	redacción de
+byreviser	revisado por
+bytranslator	traducido @lfromlang por
+candthesis	Tesis de candidatura doctoral
+chapter	capítulo
+citedas	citado en adelante como
+column	columna
+columns	columnas
+columntotal	columna
+columntotals	columnas
+commentary	comentario
+commentator	comentario
+commentators	comentarios
+commonera	era común
+confer	cf.
+countryde	Alemania
+countryep	Unión Europea
+countryeu	Unión Europea
+countryfr	Francia
+countryuk	Reino Unido
+countryus	Estados Unidos
+datacd	disco de datos
+december	diciembre
+edition	edición
+editor	edición
+editors	edición
+february	febrero
+file	archivo
+foreword	prólogo
+forthcoming	próximamente
+frombrazilian	del brasileño
+frombulgarian	del búlgaro
+fromcroatian	del croata
+fromczech	del checo
+fromdanish	del danés
+fromdutch	del neerlandés
+fromenglish	del inglés
+fromestonian	del estonio
+fromfrench	del francés
+fromgalician	del gallego
+fromgerman	del alemán
+fromgreek	del griego
+fromhungarian	del húngaro
+fromitalian	del italiano
+fromjapanese	del japonés
+fromlatvian	del lituano
+fromnorwegian	del noruego
+frompolish	del polaco
+fromportuguese	del portugués
+fromrussian	del ruso
+fromslovak	del eslovaco
+fromslovene	del esloveno
+fromspanish	del español
+fromswedish	del sueco
+fromukrainian	del ucraniano
+in	en
+inpress	en prensa
+inseries	en
+introduction	introducción
+involumes	en
+issue	número
+january	enero
+jourser	época
+jourvol	volumen
+july	julio
+june	junio
+langbrazilian	brasileño
+langbulgarian	búlgaro
+langcroatian	croata
+langczech	checo
+langdanish	danés
+langdutch	neerlandés
+langenglish	inglés
+langestonian	estonio
+langfrench	francés
+langgalician	gallego
+langgerman	alemán
+langgreek	griego
+langhungarian	húngaro
+langitalian	italiano
+langjapanese	japonés
+langlatvian	lituano
+langnorwegian	noruego
+langpolish	polaco
+langportuguese	portugués
+langrussian	ruso
+langslovak	eslovaco
+langslovene	esloveno
+langspanish	español
+langswedish	sueco
+langukrainian	ucraniano
+library	biblioteca
+loccit	loc. cit.
+march	marzo
+may	mayo
+newseries	nueva época
+november	noviembre
+number	número
+october	octubre
+ofseries	de
+oldseries	antigua época
+organizer	organización
+organizers	organización
+origpubas	publicado originalmente como
+origpubin	publicado originalmente en
+page	página
+pages	páginas
+pagetotal	página
+pagetotals	páginas
+part	parte
+passim	pássim
+patent	patente
+patentde	patente alemana
+patenteu	patente europea
+patentfr	patente francesa
+patentuk	patente británica
+patentus	patente estadounidense
+patreq	solicitud de patente
+patreqde	solicitud de patente alemana
+patreqeu	solicitud de patente europea
+patreqfr	solicitud de patente francesa
+patrequk	solicitud de patente británica
+patrequs	solicitud de patente estadounidense
+phdthesis	Tesis doctoral
+pm	p. m.
+prepublished	previamente publicado
+quotedin	citado en
+references	Referencias
+reprintas	reimpreso como
+sections	secciones
+sectiontotals	secciones
+see	véase
+seealso	véase también
+seenote	ver nota
+september	septiembre
+sequens	s.
+sequentes	ss.
+shorthands	Lista de abreviaturas
+software	programa
+spring	primavera
+submitted	enviado
+summer	verano
+techreport	informe técnico
+thiscite	especialmente
+translationas	traducido como
+translationfrom	traducido del
+url	dirección
+urlfrom	disponible desde
+urlseen	visitado
+verse	verso
+verses	versos
+versetotal	verso
+versetotals	versos
+version	versión
+volume	volumen
+volumes	volúmenes
+winter	invierno
+withannotator	con notas de
+withcommentator	con comentario de
+withforeword	con prólogo de
+withintroduction	con introdución de
+[et]
+ordinal	.
+abstract	teesid
+am	AM
+and	ja
+annodomini	pärast Kristust
+annotation	kommentaarid
+annotations	kommentaarid
+annotator	kommenteerija
+annotators	kommenteerijad
+april	aprill
+astitle	pealkirjaga
+audiocd	audioplaat
+backrefpage	viidatud lehel
+beforechrist	enne Kristust
+beforecommonera	enne meie ajaarvamist
+bibliography	bibliograafia
+book	raamat
+byannotator	kommenteerinud
+byauthor	kirjutanud
+bycommentator	kommenteerinud
+bycompiler	koostanud
+byeditor	toimetanud
+byfounder	asutanud
+byorganizer	korraldanud
+byredactor	toimetanud
+byreviewer	vaadanud
+citedas	edaspidi viidatud kui
+column	veerg
+columns	veerud
+columntotal	veerge kokku
+columntotals	veergusid kokku
+commentary	kommentaarid
+commentator	kommenteerija
+commentators	kommenteerijad
+commonera	meie ajaarvamise järgi
+compiler	koostaja
+compilers	koostajad
+countryde	Saksamaa
+countryep	Euroopa Parlament
+countryeu	Euroopa Liit
+countryfr	Prantsusmaa
+countryuk	Suurbritannia
+countryus	Ameerika
+datacd	CD-ROM
+december	detsember
+editor	toimetaja
+editors	toimetajad
+february	veebruar
+file	fail
+forthcoming	tulevases
+founder	asutaja
+founders	asutajad
+fromamerican	Ameerika inglise keelest
+frombrazilian	brasiilia keelest
+frombulgarian	bulgaaria keelest
+fromcatalan	katalani keelest
+fromcroatian	horvaadi keelest
+fromdanish	taani keelest
+fromdutch	hollandi keelest
+fromenglish	inglise keelest
+fromestonian	eesti keelest
+fromfinnish	soome keelest
+fromfrench	prantsuse keelest
+fromgalician	galeegi keelest
+fromgerman	saksa keelest
+fromgreek	kreeka keelest
+fromhungarian	ungari keelest
+fromitalian	itaalia keelest
+fromjapanese	jaapani keelest
+fromlatin	ladina keelest
+fromnorwegian	norra keelest
+fromportuguese	portugali keelest
+fromrussian	vene keelest
+fromslovak	slovakia keelest
+fromslovene	sloveenia keelest
+fromspanish	hispaania keelest
+fromswedish	rootsi keelest
+fromukrainian	ukraina keelest
+in	teoses
+inpreparation	koostamisel
+inseries	sarjas
+introduction	sissejuhatus
+involumes	osas
+issue	number
+january	jaanuar
+jourser	seeria
+july	juuli
+june	juuni
+langamerican	Ameerika inglise keel
+langbrazilian	brasiilia keel
+langbulgarian	bulgaaria keel
+langcatalan	katalaani keel
+langcroatian	horvaadi keel
+langdanish	taani keel
+langdutch	hollandi keel
+langenglish	inglise keel
+langestonian	eesti keel
+langfinnish	soome keel
+langfrench	prantsuse keel
+langgalician	galeegi keel
+langgerman	saksa keel
+langgreek	kreeka keel
+langhungarian	ungari keel
+langitalian	itaalia keel
+langjapanese	jaapani keel
+langlatin	ladina keel
+langnorwegian	norra keel
+langpolish	poola keel
+langportuguese	portugali keel
+langrussian	vene keel
+langslovak	slovakia keel
+langslovene	sloveeni keel
+langspanish	hispaania keel
+langswedish	rootsi keel
+langukrainian	ukraina keel
+library	raamatukogu
+line	rida
+lines	read
+linetotal	ridu kokku
+linetotals	ridasid kokku
+may	mai
+newseries	uus seerias
+october	oktoober
+ofseries	sarjast
+oldseries	vana seeria
+organizer	korraldaja
+organizers	korraldajad
+origpubas	algselt avaldatud kui
+origpubin	algselt avaldatud aastal
+part	osa
+patentde	Saksa patent
+patenteu	Euroopa patent
+patentfr	Prantsuse patent
+patentuk	Briti patent
+patentus	U.S. patent
+patreq	patendi taotlus
+patreqde	Saksa patendi taotlus
+patreqeu	Euroopa patendi taotlus
+patreqfr	Prantsuse patendi taotlus
+patrequk	Briti patendi taotlus
+patrequs	U.S. patendi taotlus.
+pm	PM
+quotedin	noteeritud
+redactor	toimetaja
+redactors	toimetajad
+references	viited
+resreport	uuringuraport
+reviewof	arvustus teosest
+reviser	toimetaja
+revisers	toimetajad
+section	jagu
+sections	jaod
+sectiontotal	jagusid kokku
+sectiontotals	jagusid kokku
+see	vaata
+seealso	vaata ka
+software	tarkvara
+spring	kevadel
+submitted	esitatud
+summer	suvel
+techreport	tehniline raport
+thiscite	eriti
+url	aadress
+urlfrom	saadaval
+urlseen	vaadatud
+verse	salm
+verses	salmid
+versetotal	salmi kokku
+versetotals	salmesid kokku
+version	versioon
+winter	talvel
+withannotator	koos kommentaaridega
+withcommentator	koos kommentaaridega
+withintroduction	koos tutvustusega
+[eu]
+ordinal	.
+[fa]
+ordinal	
+[fi]
+ordinal	.
+abstract	tiivistelmä
+afterword	jälkisanat
+am	ap.
+and	ja
+andmore	jne.
+andothers	et al.
+annodomini	jälkeen Kristuksen syntymän
+annotation	selitykset
+annotations	selitykset
+annotator	selityksin varustanut
+annotators	selityksin varustaneet
+april	huhtikuuta
+astitle	nimellä
+audiocd	ääni-CD
+august	elokuuta
+autumn	syksy
+backrefpage	katso sivu
+backrefpages	katso sivut
+bathesis	tutkielma
+beforechrist	ennen Kristuksen syntymää
+beforecommonera	ennen ajanlaskun alkua
+bibliography	Kirjallisuusluettelo
+book	kirja
+byannotator	selityksin varustanut
+byauthor	kirjoittanut
+bycollaborator	yhteistyössä
+bycommentator	kommentaarin kirjoittanut
+bycompiler	koontanut
+bycontinuator	jatkanut
+byeditor	toimittanut
+byfounder	perustanut
+byorganizer	toimittanut
+bypublisher	julkaissut
+byredactor	toimittanut
+byreviewer	toimittanut
+byreviser	toimittanut
+bytranslator	@lfromlang kääntänyt
+candthesis	kanditaatintutkielma
+chapter	luku
+circa	noin
+citedas	jatkossa
+collaborator	avustaja
+collaborators	avustajat
+column	palsta
+columns	palstat
+columntotal	palsta
+columntotals	palstat
+commentary	kommentaari
+commentator	kommentaarin kirjoittanut
+commentators	kommentaarin kirjoittaneet
+commonera	jälkeen ajanlaskun alun
+compiler	koontanut
+compilers	koontaneet
+confer	cf.
+continuator	jatkaja
+continuators	jatkajat
+countryde	Saksa
+countryep	Euroopan Unioni
+countryeu	Euroopan Unioni
+countryfr	Ranska
+countryuk	Iso-Britannia
+countryus	Yhdysvallat
+datacd	data-CD
+december	joulukuuta
+edition	painos
+editor	toimittanut
+editors	toimittaneet
+february	helmikuuta
+file	tiedosto
+foreword	esipuhe
+forthcoming	hyväksytty julkaistavaksi
+founder	perustaja
+founders	perustajat
+fromamerican	englannin kielestä
+frombrazilian	portugalin kielestä
+frombulgarian	bulgarian kielestä
+fromcatalan	katalonian kielestä
+fromcroatian	kroatian kielestä
+fromdanish	tanskan kielestä
+fromdutch	hollannin kielestä
+fromenglish	englannin kielestä
+fromestonian	viron kielestä
+fromfinnish	suomen kielestä
+fromfrench	ranskan kielestä
+fromgalician	galician kielestä
+fromgerman	saksan kielestä
+fromgreek	kreikan kielestä
+fromhungarian	unkarin kielestä
+fromitalian	italian kielestä
+fromlatin	latinan kielestä
+fromlatvian	latvian kielestä
+fromnorwegian	norjan kielestä
+frompolish	puolan kielestä
+fromportuguese	portugalin kielestä
+fromrussian	venäjän kielestä
+fromslovak	slovakian kielestä
+fromslovene	slovenian kielestä
+fromspanish	espanjan kielestä
+fromswedish	ruotsin kielestä
+idempf	idem
+idempm	idem
+idempn	idem
+idempp	idem
+idemsf	idem
+idemsm	idem
+idemsn	idem
+in	teoksessa
+inpreparation	valmisteilla
+inpress	painossa
+inseries	sarjassa
+introduction	johdanto
+involumes	None
+issue	numero
+january	tammikuuta
+jourser	sarja
+jourvol	volyymi
+july	heinäkuuta
+june	kesäkuuta
+langamerican	amerikanenglanti
+langbrazilian	brasilianportugali
+langbulgarian	bulgaria
+langcatalan	katalonia
+langcroatian	kroatia
+langdanish	tanska
+langdutch	hollanti
+langenglish	englanti
+langestonian	viro
+langfinnish	suomi
+langfrench	ranska
+langgalician	galicia
+langgerman	saksa
+langgreek	kreikka
+langhungarian	unkari
+langitalian	italia
+langlatin	latina
+langlatvian	latvia
+langnorwegian	norja
+langpolish	puola
+langportuguese	portugali
+langrussian	venäjä
+langslovak	slovakia
+langslovene	slovenia
+langspanish	espanja
+langswedish	ruotsi
+library	kirjasto
+line	rivi
+lines	rivit
+linetotal	rivi
+linetotals	rivit
+loccit	loc. cit.
+march	maaliskuuta
+mathesis	tutkielma
+may	toukokuuta
+newseries	uusi sarja
+nodate	ei julkaisupäivää
+november	marraskuuta
+number	numero
+october	lokakuuta
+ofseries	sarjassa
+oldseries	vanha sarja
+opcit	op. cit.
+organizer	toimittanut
+organizers	toimittaneet
+origpubas	julkaistu ensi kerran nimellä
+origpubin	julkaistu ensi kerran vuonna
+page	sivu
+pages	sivut
+pagetotal	sivu
+pagetotals	sivut
+paragraph	kappale
+paragraphs	kappaleet
+paragraphtotal	kappale
+paragraphtotals	kappaleet
+part	osa
+patent	patentti
+patentde	saksalainen patentti
+patenteu	Euroopan Unionin patentti
+patentfr	ranskalainen patentti
+patentuk	isobritannialainen patentti
+patentus	yhdysvaltalainen patentti
+patreq	patenttihakemus
+patreqde	saksalainen patenttihakemus
+patreqeu	Euroopan Unionin patenttihakemus
+patreqfr	ranskalainen patenttihakemus
+patrequk	isobritannialainen patenttihakemus
+patrequs	yhdysvaltalainen patenttihakemus
+phdthesis	tohtorinväitöskirja
+pm	ip.
+prepublished	esijulkaistu
+quotedin	lainattu teoksessa
+redactor	toimittanut
+redactors	toimittaneet
+references	Viitteet
+reprint	jälkipainos
+reprintas	julkaistu uudelleen nimellä
+reprintfrom	julkaistu aiemmin nimellä
+reprintof	julkaistu aiemmin nimellä
+resreport	tutkimusraportti
+reviewof	arvostelu teoksesta
+reviser	toimittanut
+revisers	toimittaneet
+section	kohta
+sections	kohdat
+sectiontotal	kohta
+sectiontotals	kohdat
+see	katso
+seealso	katso myös
+seenote	katso viite
+september	syyskuuta
+sequens	sq.
+sequentes	sqq.
+shorthands	Lyhenteet
+software	ohjelmisto
+spring	kevät
+submitted	lähetetty
+summer	kesä
+techreport	tekninen raportti
+thiscite	sama
+translationas	käännetty nimellä
+translationfrom	käännetty kielestä
+translationof	käännös teoksesta
+translator	kääntänyt
+translators	kääntänyt
+urlfrom	saatavilla osoitteesta
+urlseen	viitattu
+verse	säe
+verses	säkeet
+versetotal	säe
+versetotals	säkeet
+version	versio
+volume	volyymi
+volumes	volyymit
+winter	talvi
+withafterword	jälkisanat kirjoittanut
+withannotator	selityksin varustanut
+withcommentator	kommentaarin kirjoittanut
+withforeword	esipuheen kirjoittanut
+withintroduction	johdannon kirjottanut
+[fr]
+ordinal	ᵉ
+ordinal-1	ᵉʳ
+abstract	résumé
+afterword	postface
+am	AM
+and	et
+andmore	et al.
+andothers	et al.
+annodomini	après Jésus-Christ
+annotation	annotations
+annotator	annotateur
+annotators	annotateurs
+april	avril
+astitle	sous le titre
+audiocd	disque compact audio
+august	août
+autumn	automne
+backrefpage	cf. page
+backrefpages	cf. pages
+bathesis	mémoire de bachelor
+beforechrist	avant Jésus-Christ
+beforecommonera	avant l’ère commune
+bibliography	Bibliographie
+book	livre
+byannotator	annoté par
+byauthor	par
+bycommentator	commenté par
+bycompiler	compilé par
+bycontinuator	continué par
+byeditor	sous la direction 
+byfounder	découvert par
+byorganizer	organisé par
+bypublisher	par
+byredactor	rédigé par
+byreviewer	examiné par
+byreviser	révisé par
+bytranslator	traduit @lfromlang par
+candthesis	thèse de candidature
+chapter	chapitre
+circa	vers
+citedas	désigné ci-après par
+collaborator	collaborateur
+collaborators	collaborateurs
+column	colonne
+columns	colonnes
+columntotal	colonne
+columntotals	colonnes
+commentary	commentaires
+commentator	commentateur
+commentators	commentateurs
+commonera	de l’ère commune
+compiler	compilateur
+compilers	compilateurs
+confer	cf.
+continuator	continuateur
+continuators	continuateurs
+countryde	Allemagne
+countryep	Union européenne
+countryeu	Union européenne
+countryfr	France
+countryuk	Royaume-Uni
+countryus	États-Unis
+datacd	cédérom
+december	décembre
+edition	édition
+editor	éditeur
+editors	éditeurs
+editorstr	éditeurs et traducteurs
+editortr	éditeur et traducteur
+february	février
+file	fichier
+foreword	préface
+founder	fondateur
+founders	fondateurs
+fromamerican	de l’américain
+frombrazilian	du brésilien
+frombulgarian	du bulgare
+fromcatalan	du catalan
+fromcroatian	du croate
+fromczech	du tchèque
+fromdanish	du danois
+fromdutch	du néerlandais
+fromenglish	de l’anglais
+fromestonian	de l’estonien
+fromfinnish	du finnois
+fromgalician	du galicien
+fromgerman	de l’allemand
+fromgreek	du grec
+fromhungarian	du hongrois
+fromitalian	de l’italien
+fromjapanese	du japonais
+fromlatin	du latin
+fromlatvian	du letton
+fromnorwegian	du norvégien
+frompolish	du polonais
+fromportuguese	du portugais
+fromrussian	du russe
+fromserbian	du serbe
+fromslovak	du slovaque
+fromslovene	du slovène
+fromspanish	de l’espagnol
+fromswedish	du suédois
+fromukrainian	de l’ukrainien
+idempf	eaedem
+idempm	eidem
+idempn	eadem
+idempp	eidem
+idemsf	eadem
+idemsm	idem
+idemsn	idem
+inpreparation	en préparation
+inpress	sous presse
+inseries	in
+involumes	en
+issue	édition
+january	janvier
+jourser	série
+jourvol	tome
+july	juillet
+june	juin
+langamerican	américain
+langbrazilian	brésilien
+langbulgarian	bulgare
+langcatalan	catalan
+langcroatian	croate
+langczech	tchèque
+langdanish	danois
+langdutch	néerlandais
+langenglish	anglais
+langestonian	estonien
+langfinnish	finnois
+langgalician	galicien
+langgerman	allemand
+langgreek	grec
+langhungarian	hongrois
+langitalian	italien
+langjapanese	japonais
+langlatin	latin
+langlatvian	letton
+langnorwegian	norvégien
+langpolish	polonais
+langportuguese	portugais
+langrussian	russe
+langserbian	serbe
+langslovak	slovaque
+langslovene	slovène
+langspanish	espagnol
+langswedish	suédois
+langukrainian	ukrainien
+library	bibliothèque
+line	ligne
+lines	lignes
+linetotal	ligne
+linetotals	lignes
+loccit	loc. cit.
+march	mars
+mathesis	mémoire de master
+may	mai
+newseries	nouvelle série
+november	novembre
+number	numéro
+october	octobre
+ofseries	de
+oldseries	ancienne série
+opcit	op. cit.
+organizer	organisateur
+organizers	organisateurs
+origpubas	publié à l’origine sous le titre
+origpubin	publié à l’origine en
+pagetotal	page
+pagetotals	pages
+paragraph	paragraphe
+paragraphs	paragraphes
+paragraphtotal	paragraphe
+paragraphtotals	paragraphes
+part	partie
+patent	brevet
+patentde	brevet allemand
+patenteu	brevet européen
+patentuk	brevet britannique
+patentus	brevet américain
+patreq	demande de brevet
+patreqde	demande de brevet allemand
+patreqeu	demande de brevet européen
+patrequk	demande de brevet britannique
+patrequs	demande de brevet américain
+phdthesis	thèse de doctorat
+pm	PM
+prepublished	prépublié
+quotedin	cité dans
+redactor	rédacteur
+redactors	rédacteurs
+references	Références
+reprint	réimpression
+reprintas	réimpression sous le titre
+reprintfrom	réimpression à partir 
+reprintof	réimpression de
+resreport	rapport scientifique
+reviewof	critique de
+reviser	réviseur
+revisers	réviseurs
+sectiontotal	section
+sectiontotals	sections
+see	cf.
+seealso	cf. aussi
+seenote	voir note
+september	septembre
+sequens	sq.
+sequentes	sqq.
+shorthands	Liste des abréviations
+software	logiciel
+spring	printemps
+submitted	soumis
+summer	été
+techreport	rapport technique
+thiscite	spécialement
+translationas	traduit sous le titre
+translationfrom	traduit de
+translationof	traduction de
+translator	traducteur
+translators	traducteurs
+url	adresse
+urlfrom	disponible à l’adresse
+urlseen	visité le
+verse	vers
+verses	vers
+versetotal	vers
+versetotals	vers
+volume	tome
+volumes	tomes
+winter	hiver
+withafterword	avec une postface 
+withannotator	avec des annotations 
+withcommentator	avec des commentaires 
+withforeword	avec une préface 
+withintroduction	avec une introduction 
+[gl]
+ordinal	.ª
+[he]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+[hi]
+ordinal	वाँ
+ordinal-1	
+ordinal-2	
+ordinal-3	
+ordinal-4	
+ordinal-6	
+[hr]
+ordinal	.
+afterword	pogovor
+am	prije podne
+and	i
+andmore	i drugi
+andothers	i drugi
+annodomini	poslije Krista
+april	travanj
+astitle	kao
+audiocd	audio CD
+august	kolovoz
+autumn	jesen
+backrefpage	citirano na stranci
+backrefpages	cited on pages
+bathesis	diplomski rad
+beforechrist	prije Krista
+beforecommonera	pr. n. e.
+bibliography	Bibliografija
+book	knjiga
+byauthor	autor
+bycollaborator	u suradnji s
+bycommentator	komentari
+bycontinuator	nastavio
+byeditor	obrada
+byorganizer	organizacija
+bypublisher	None
+byredactor	redaktura
+byreviewer	recenzija
+byreviser	korektura
+chapter	poglavlje
+circa	oko
+citedas	dalje citirano kao
+collaborator	suradnik
+collaborators	suradnici
+column	stupac
+columns	stupci
+columntotal	stupac
+columntotals	stupaca
+commentary	komentar
+commentator	komentator
+commentators	komentatori
+commonera	n. e.
+confer	usporedi
+countryep	Europska unija
+countryeu	Europska unija
+countryfr	Francuska
+countryuk	Velika Britanija
+datacd	CD-ROM
+december	prosinac
+edition	izdanje
+editor	urednik
+editors	urednici
+editorstr	prijevod i obrada
+editortr	prijevod i obrada
+file	datoteka
+foreword	predgovor
+fromamerican	s engleskog
+frombrazilian	s portugalskog
+frombulgarian	s bugarskog
+fromcatalan	s katalonskog
+fromcroatian	s hrvatskog
+fromdanish	s danskog
+fromdutch	s nizozemskog
+fromenglish	s engleskog
+fromestonian	s estonskog
+fromfinnish	s finskog
+fromfrench	s francuskog
+fromgalician	s galicijskog
+fromhungarian	s maarskog
+fromitalian	s talijanskog
+fromjapanese	s japanskog
+fromlatin	s latinskog
+fromlatvian	s letonskog
+frompolish	s poljskog
+fromportuguese	s portugalskog
+fromrussian	s ruskog
+fromslovene	sa slovenskog
+fromukrainian	s ukrajinskog
+idempf	eaedem
+idempm	eidem
+idempn	eadem
+idempp	eidem
+idemsf	eadem
+idemsm	idem
+idemsn	idem
+in	None
+inpreparation	u pripremi
+inpress	u tisku
+inseries	u seriji
+introduction	uvod
+involumes	u
+issue	izd.
+jourser	serija
+jourvol	sv.
+july	srpanj
+june	lipanj
+langamerican	engleski
+langbrazilian	portugalski
+langbulgarian	bugarski
+langcatalan	katalonski
+langcroatian	hrvatski
+langdanish	danski
+langdutch	nizozemski
+langenglish	engleski
+langestonian	estonski
+langfinnish	finski
+langfrench	francuski
+langgalician	galicijski
+langhungarian	maarski
+langitalian	talijanski
+langjapanese	japanski
+langlatin	latinski
+langlatvian	letonski
+langpolish	poljski
+langportuguese	portugalski
+langrussian	ruski
+langslovene	slovenski
+langukrainian	ukrajinski
+library	biblioteka
+line	linija
+lines	linije
+linetotal	linija
+linetotals	linija
+loccit	loc. cit.
+mathesis	magistarski rad
+may	svibanj
+newseries	nova serija
+nodate	bez datuma
+november	studeni
+number	broj
+october	listopad
+ofseries	iz serije
+oldseries	stara serija
+opcit	op. cit.
+organizer	organizacija
+organizers	organizacija
+origpubas	izvorno obj. kao
+origpubin	izvorno obj.
+page	stranica
+pages	stranice
+pagetotal	str.
+pagetotals	str.
+paragraph	stavak
+paragraphs	stavci
+paragraphtotal	stavak
+paragraphtotals	stavaka
+part	dio
+patenteu	europski patent
+patentfr	francuski patent
+patentuk	britanski patent
+patentus	US patent
+patreq	patentni zahtjev
+patreqeu	europski patentni zahtjev
+patrequs	US patentni zahtjev
+phdthesis	doktorska disertacija
+pm	poslije podne
+prepublished	pred objavom
+quotedin	citirano u
+redactor	redaktor
+redactors	redaktori
+references	Literatura
+reprint	pretisak
+reprintas	iznova otisnuto kao
+reprintfrom	iznova otisnut
+reprintof	pretisak
+reviewof	osvrt na
+reviser	korektor
+revisers	korektori
+section	odjeljak
+sections	odjeljci
+sectiontotal	odjeljak
+sectiontotals	odjeljaka
+see	vidi
+seealso	pogledaj i
+september	rujan
+sequens	sq.
+sequentes	sqq.
+shorthands	Popis kratica
+software	softver
+submitted	predan
+summer	ljeto
+thiscite	napose
+translationas	prev. kao
+translationfrom	prijevod
+translationof	prijevod
+translator	prijevod
+translators	prijevod
+url	adresa
+urlfrom	dostupno na
+urlseen	pogledano
+verse	stih
+verses	stihovi
+versetotal	stih
+versetotals	stihova
+version	verzija
+volume	sv.
+volumes	sv.
+winter	zima
+withafterword	pogovor
+withcommentator	komentari
+withforeword	predgovor
+withintroduction	uvod
+[hu]
+ordinal	.
+afterword	utószó
+annotations	jegyzetek
+annotator	jegyzetek írója
+annotators	jegyzetek írói
+bibliography	Irodalomjegyzék
+byauthor	írta
+bycompiler	összeállította
+byeditor	szerkesztette
+byfounder	alapította
+byorganizer	szervezte
+byredactor	sajtó alá rendezte
+byreviewer	bírálta
+byreviser	javította
+commentary	kommentár
+commentator	kommentátor
+commentators	kommentátorok
+compiler	összeállító
+compilers	összeállítók
+founder	alapító
+founders	alapítók
+introduction	bevezetés
+references	Hivatkozások
+reviser	korrektor
+revisers	korrektorok
+shorthands	Rövidítések jegyzéke
+translator	fordító
+translators	fordítók
+[id]
+ordinal	
+[is]
+ordinal	.
+bibliography	Heimildaskrá
+compiler	samantekt
+compilers	samantekt
+editor	ristjóri
+editors	ritstjórar
+references	Heimildir
+shorthands	Listi yfir skammstafanir
+[it]
+ordinal	ª
+bibliography	Bibliografia
+compiler	compilatore
+compilers	compilatori
+editor	curatore
+editors	curatori
+redactor	redattore
+redactors	redattori
+references	Riferimenti bibliografici
+shorthands	Elenco delle sigle
+[ja]
+ordinal	番目
+[km]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+[ko]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+[la]
+ordinal	º
+[lij]
+ordinal	ª
+[lt]
+ordinal	-oji
+ordinal-3	-ioji
+afterword	pabaigos žodis
+annotations	paaiškinimai
+annotator	paaiškinimų autorius
+annotators	paaiškinimų autoriai
+bibliography	Bibliografija
+byorganizer	organizavo
+collaborator	bendradarbis
+collaborators	bendradarbiai
+commentary	komentarai
+commentator	komentarų autorius
+commentators	komentarų autoriai
+compiler	parengėjas
+compilers	parengėjai
+continuator	tęsėjas
+continuators	tęsėjai
+editor	sudarytojas
+editors	sudarytojai
+foreword	pratarmė
+founder	pradininkas
+founders	pradininkai
+introduction	įvadas
+organizer	organizatorius
+organizers	organizatoriai
+redactor	redaktorius
+redactors	redaktoriai
+references	Literatūros sąrašas
+reviser	korektorius
+revisers	korektoriai
+shorthands	Santrumpų sąrašas
+translator	vertėjas
+translators	vertėjai
+[lv]
+ordinal	-ā
+am	AM
+and	un
+andothers	un citi
+audiocd	audio CD
+august	augusts
+autumn	rudens
+byeditor	izdevis
+byeditortr	izdevis un tulkojis
+bypublisher	no
+bytranslator	tulkojis
+circa	ap
+column	sleja
+columns	slejas
+columntotal	sleja
+columntotals	slejas
+countryep	Eiropas Parlaments
+countryfr	Francija
+datacd	datu CD
+december	decembris
+edition	izdevums
+file	fails
+fromfinnish	no somu
+fromrussian	no krievu
+fromswedish	no zviedru
+in	None
+inpreparation	tiek gatavots
+introduction	ievads
+issue	izdevums
+jourvol	izdevums
+langfinnish	somu
+langrussian	krievu
+langswedish	zviedru
+line	rinda
+lines	rindas
+linetotal	rinda
+linetotals	rindas
+march	marts
+may	maijs
+nodate	bez datuma
+november	novembris
+number	numurs
+october	oktobris
+page	lappuse
+pages	lappuses
+pagetotal	lappuse
+pagetotals	lappuses
+paragraph	rindkopa
+paragraphs	rindkopas
+paragraphtotal	rindkopa
+paragraphtotals	rindkopas
+patent	patents
+patenteu	Eiropas patents
+patentus	ASV patents
+pm	PM
+redactor	redaktors
+redactors	redaktori
+reviewof	recenzija
+reviser	revidents
+revisers	revidenti
+september	septembris
+spring	pavasaris
+submitted	iesniegts
+summer	vasara
+translationfrom	tulkots no
+translationof	tulkojums no
+url	pieejams
+urlfrom	pieejams no
+verse	pants
+verses	panti
+versetotal	pants
+versetotals	panti
+version	versija
+winter	ziema
+withintroduction	ar ievadu no
+[mn]
+ordinal	-p
+[ms]
+ordinal	
+[nb]
+ordinal	.
+afterword	etterord
+and	og
+andmore	med mer
+andothers	med flere
+annotations	forklaringer
+annotator	forklaringer
+annotators	forklaringer
+astitle	som
+bibliography	Bibliografi
+book	bok
+byannotator	forklart av
+byauthor	av
+bycollaborator	i samarbeid med
+bycommentator	kommentert av
+bycompiler	kompilert av
+byeditor	redigert av
+byfounder	grunnlagt av
+byorganizer	organisert av
+bypublisher	av
+byredactor	bearbeidet av
+byreviewer	kritikk ved
+byreviser	revidert av
+bytranslator	oversatt @lfromlang av
+chapter	kapittel
+collaborator	samarbeid
+collaborators	samarbeid
+column	spalte
+columns	spalter
+columntotal	spalte
+columntotals	spalter
+commentary	kommentarer
+commentator	kommentarer
+commentators	kommentarer
+compiler	kompilator
+compilers	kompilatorer
+edition	utgave
+foreword	forord
+founder	grunnlegger
+founders	grunnleggere
+in	i
+inseries	i
+introduction	innledning
+involumes	i
+issue	nummer
+jourser	serie
+line	linje
+lines	linjer
+linetotal	linje
+linetotals	linjer
+newseries	ny serie
+nodate	udatert
+number	nummer
+ofseries	av
+oldseries	gammel serie
+organizer	organisator
+organizers	organisatorer
+origpubas	opprinnelig utgitt som
+origpubin	opprinnelig utgitt i
+page	side
+pages	sider
+pagetotal	side
+pagetotals	sider
+paragraph	avsnitt
+paragraphs	avsnitt
+paragraphtotal	avsnitt
+paragraphtotals	avsnitt
+part	del
+redactor	bearbeidelse
+redactors	bearbeidelse
+references	Referanser
+reprint	opptrykk
+reprintas	trykt om som
+reprintfrom	opptrykk fra
+reprintof	opptrykk av
+reviewof	kritikk av
+reviser	revisjon
+revisers	revisjon
+section	avsnitt
+sections	avsnitt
+sectiontotal	avsnitt
+sectiontotals	avsnitt
+shorthands	Forkortelser
+translationas	oversatt som
+translationfrom	oversatt fra
+translationof	oversettelse av
+translator	oversetter
+translators	oversettere
+verse	vers
+verses	vers
+versetotal	vers
+versetotals	vers
+volume	bind
+volumes	bind
+withafterword	med etterord av
+withannotator	med forklaringer av
+withcommentator	med kommentarer av
+withforeword	med forord av
+withintroduction	med innledning av
+[nl]
+ordinal	ste
+ordinal-0	de
+ordinal-2	de
+ordinal-3	de
+ordinal-4	de
+ordinal-5	de
+ordinal-6	de
+ordinal-7	de
+ordinal-9	de
+ordinal-10	de
+ordinal-11	de
+ordinal-12	de
+ordinal-13	de
+ordinal-14	de
+ordinal-15	de
+ordinal-16	de
+ordinal-17	de
+ordinal-18	de
+ordinal-19	de
+annotators	annotatoren
+bibliography	Bibliografie
+collaborator	medewerker
+collaborators	medewerkers
+commentators	commentatoren
+compiler	samensteller
+compilers	samenstellers
+continuator	opvolger
+continuators	opvolgers
+editor	redacteur
+editors	redacteurs
+founder	oprichter
+founders	oprichters
+redactor	redacteur
+redactors	redacteuren
+references	Referenties
+reviser	revisor
+revisers	revisors
+shorthands	Lijst van afkortingen
+translator	vertaler
+translators	vertalers
+[nn]
+ordinal	.
+andmore	med meir
+andothers	med fleire
+annotations	forklaringar
+annotator	forklaringar
+annotators	forklaringar
+byredactor	omarbeidd av
+commentary	kommentarar
+commentator	kommentarar
+commentators	kommentarar
+compilers	kompilatorar
+founder	grunnleggjar
+founders	grunnleggjarar
+introduction	innleiing
+oldseries	gamal serie
+organizers	organisatorar
+origpubas	opphavleg utgitt som
+origpubin	opphavleg utgitt i
+redactor	omarbeiding
+redactors	omarbeiding
+references	Referansar
+shorthands	Forkortingar
+translationas	omsett som
+translationof	omsetjing av
+translator	omsetjar
+translators	omsetjarar
+withannotator	med forklaringar av
+withcommentator	med kommentarar av
+withintroduction	med innleiing av
+[pa]
+ordinal	ویں
+ordinal-1	لی
+ordinal-2	جی
+ordinal-3	جی
+ordinal-4	تھی
+[pl]
+ordinal	.
+afterword	posłowie
+and	i
+andmore	i inni
+andothers	i inni
+annotations	komentarze
+annotator	uwaga
+annotators	uwagi
+astitle	pod tytułem
+bibliography	Bibliografia
+byannotator	uwagi od
+byauthor	autorstwo
+bycommentator	skomentowane przez
+byeditor	redagował
+byeditoraf	zredagowany, z posłowiem
+byeditoran	zredagowany i z uwagami
+byeditoranaf	zredagowany, uwagi i posłowie
+byeditoranfo	zredagowany, uwagi i przedmowa
+byeditorcoaf	zredagowany, komentarze i posłowie
+byeditorcofo	zredagowany, komentarze i przedmowa
+byorganizer	organizowane
+byredactor	zredagowano
+byreviewer	recenzja
+byreviser	poprawione
+bytranslator	tłumaczenie @lfromlang
+chapter	rozdział
+collaborator	uczestnik
+collaborators	uczestnicy
+column	kolumna
+columns	kolumny
+columntotal	kolumna
+columntotals	kolumny
+commentary	komentarz
+commentator	komentator
+commentators	komentatorzy
+compiler	redaktor
+compilers	redaktorzy
+edition	wydruk
+editor	redaktor
+editorco	redaktor i komentator
+editors	redaktorzy
+editorstr	redaktorzy i tłumacze
+editortr	redaktor i tłumacz
+foreword	przedmowa
+in	w
+inseries	w
+involumes	w
+issue	wydanie
+jourser	seria
+jourvol	tom
+line	linijka
+lines	linijki
+linetotal	wers
+linetotals	wersy
+newseries	nowa seria
+nodate	bez daty
+number	numer
+ofseries	z
+oldseries	stara seria
+organizer	organizator
+organizers	organizatorzy
+origpubin	pierwodruk wydano w
+page	strona
+pages	strony
+pagetotal	strona
+pagetotals	strony
+paragraph	akapit
+paragraphs	akapity
+paragraphtotal	akapit
+paragraphtotals	akapit
+redactor	redaktor
+redactors	redaktorzy
+references	Bibliografia
+reprint	przedruk
+reprintas	przedrukowano jako
+reprintfrom	przedrukowano z
+reprintof	przedruk
+reviewof	recenzja na
+reviser	korektor
+revisers	korektorzy
+section	paragraf
+sections	paragrafy
+sectiontotal	paragraf
+sectiontotals	paragrafy
+translationas	tłumaczenie jako
+translationfrom	tłumaczenie z
+translationof	tłumaczenie
+translator	tłumacz
+translatorco	tłumacz i komentator
+translators	tłumacze
+translatorsco	tłumacze i komentatorzy
+verse	werset
+verses	wersety
+versetotal	wiersz
+versetotals	wiersze
+volume	tom
+volumes	tomy
+withafterword	posłowie
+withannotator	uwagi
+withcommentator	komentarze
+withforeword	przedmowa
+[pt]
+ordinal	.ª
+abstract	resumo
+afterword	posfácio
+am	AM
+and	e
+andmore	et al.
+andothers	et al.
+annodomini	depois de Cristo
+annotation	notas
+annotations	notas
+annotator	notas
+annotators	notas
+april	abril
+astitle	como
+audiocd	CD de áudio
+august	agosto
+autumn	outono
+backrefpage	ver página
+backrefpages	ver páginas
+bathesis	trabalho de conclusão
+beforechrist	antes de Cristo
+beforecommonera	antes da Era Comum
+bibliography	Bibliografia
+book	livro
+byannotator	anotado por
+byauthor	por
+bycommentator	comentado por
+bycompiler	compilado por
+bycontinuator	continuado por
+byeditor	editado por
+byfounder	fundado por
+byorganizer	organizado por
+bypublisher	por
+byredactor	redigido por
+byreviewer	resenhado por
+byreviser	revisado por
+bytranslator	traduzido @lfromlang por
+candthesis	None
+chapter	capı́tulo
+citedas	doravante citado como
+collaborator	colaborador
+collaborators	colaboradores
+column	coluna
+columns	colunas
+columntotal	coluna
+columntotals	colunas
+commentary	comentário
+commentator	comentário
+commentators	comentário
+commonera	Era Comum
+compiler	compilador
+compilers	compiladores
+confer	cf.
+continuator	continuador
+continuators	continuadores
+countryde	Alemanha
+countryep	União Europeia
+countryeu	União Europeia
+countryuk	Reino Unido
+countryus	Estados Unidos
+datacd	CD-ROM
+december	dezembro
+editors	editores
+february	fevereiro
+file	arquivo
+foreword	prefácio
+founder	fundador
+founders	fundadores
+fromamerican	do inglês
+frombulgarian	do búlgaro
+fromcatalan	do catalão
+fromcroatian	do croata
+fromczech	do tcheco
+fromdanish	do dinamarquês
+fromenglish	do inglês
+fromestonian	do estoniano
+fromfinnish	do finlandês
+fromfrench	do francês
+fromgalician	do galego
+fromgerman	do alemão
+fromgreek	do grego
+fromhungarian	do húngaro
+fromitalian	do italiano
+fromjapanese	do japonês
+fromlatin	do latim
+fromlatvian	do letão
+fromlithuanian	do lituano
+fromnorwegian	do norueguês
+frompolish	do polonês
+fromrussian	do russo
+fromserbian	do sérvio
+fromslovak	do eslovaco
+fromslovene	do esloveno
+fromspanish	do espanhol
+fromswedish	do sueco
+fromturkish	do turco
+fromukrainian	do ucraniano
+idempf	eaedem
+idempm	eidem
+idempn	eadem
+idempp	eidem
+idemsf	eadem
+idemsm	idem
+idemsn	idem
+in	em
+inpress	no prelo
+inseries	em
+involumes	em
+issue	número
+january	janeiro
+jourser	série
+jourvol	volume
+july	julho
+june	junho
+langamerican	inglês
+langbulgarian	búlgaro
+langcatalan	catalão
+langcroatian	croata
+langczech	tcheco
+langdanish	dinamarquês
+langenglish	inglês
+langestonian	estoniano
+langfinnish	finlandês
+langfrench	francês
+langgalician	galego
+langgerman	alemão
+langgreek	grego
+langhungarian	húngaro
+langitalian	italiano
+langjapanese	japonês
+langlatin	latim
+langlatvian	letão
+langlithuanian	lituano
+langnorwegian	norueguês
+langpolish	polonês
+langrussian	russo
+langserbian	sérvio
+langslovak	eslovaco
+langslovene	esloveno
+langspanish	espanhol
+langswedish	sueco
+langturkish	turco
+langukrainian	ucraniano
+library	biblioteca
+line	linha
+lines	linhas
+linetotal	linha
+linetotals	linhas
+loccit	loc. cit.
+may	maio
+newseries	nova série
+nodate	semdata
+november	novembro
+number	número
+october	outubro
+ofseries	de
+oldseries	série antiga
+opcit	op. cit.
+organizer	organizador
+organizers	organizadores
+origpubas	originalmente publicado como
+origpubin	originalmente publicado em
+page	página
+pages	páginas
+pagetotal	página
+pagetotals	páginas
+paragraph	parágrafo
+paragraphs	parágrafos
+paragraphtotal	parágrafo
+paragraphtotals	parágrafos
+part	parte
+patent	patente
+patentde	patente alemã
+patenteu	patente europeia
+patentfr	patente francesa
+patentuk	patente britânica
+patentus	patente americana
+patreq	pedido de patente
+patreqde	pedido de patente alemã
+patreqeu	pedido de patente europeia
+patreqfr	pedido de patente francesa
+patrequk	pedido de patente britânica
+patrequs	pedido de patente americana
+phdthesis	tese de doutorado
+pm	PM
+prepublished	pré-publicado
+quotedin	apud
+redactor	redator
+redactors	redatores
+references	Referências
+reprint	reimpressão
+reprintas	reimpresso como
+reprintfrom	reimpresso de
+reprintof	reimpressão de
+resreport	relatório de pesquisa
+reviewof	resenha de
+reviser	revisor
+revisers	revisores
+see	ver
+seealso	ver também
+seenote	ver nota
+september	setembro
+sequens	sq.
+sequentes	sqq.
+shorthands	Lista de abreviaturas
+spring	primavera
+submitted	submetido
+summer	verão
+techreport	relatório técnico
+thiscite	especialmente
+translationas	traduzido como
+translationfrom	traduzido do
+translator	tradutor
+translators	tradutores
+urlfrom	disponível em
+urlseen	acesso em
+verse	verso
+verses	versos
+versetotal	verso
+versetotals	versos
+version	versão
+winter	inverno
+withafterword	com posfácio de
+withannotator	com notas de
+withcommentator	com comentário de
+withforeword	com prefácio de
+[ro]
+ordinal	-lea
+ordinal-1	
+[ru]
+ordinal	-я
+afterword	послесловие
+and	и
+andmore	и др.
+andothers	и др.
+annotations	примечания
+annotator	примечания
+annotators	примечания
+astitle	None
+bibliography	Список литературы
+book	книга
+byannotator	примечания
+byauthor	None
+bycollaborator	при участии
+bycommentator	комментарии
+bycompiler	составитель
+bycontinuator	продолжение
+byeditor	под редакцией
+byfounder	учредитель
+byorganizer	организатор
+bypublisher	None
+byredactor	под редакцией
+byreviewer	рецензия
+byreviser	исправлено
+bytranslator	перевод @lfromlang
+chapter	глава
+collaborator	участник
+collaborators	участники
+column	колонка
+columns	колонки
+columntotal	колонка
+columntotals	колонки
+commentary	комментарий
+commentator	комментатор
+commentators	комментаторы
+compiler	составитель
+compilers	составители
+continuator	продолжатель
+continuators	продолжатели
+edition	издание
+editor	редактор
+editors	редакторы
+foreword	предисловие
+founder	основатель
+founders	основатели
+in	в
+inseries	в
+introduction	вступительная статья
+involumes	в
+issue	выпуск
+jourser	серия
+jourvol	том
+line	строка
+lines	строки
+linetotal	строка
+linetotals	строки
+newseries	новая серия
+nodate	б.г.
+number	номер
+ofseries	из
+oldseries	старая серия
+organizer	организатор
+organizers	организаторы
+page	страница
+pages	страницы
+pagetotal	страница
+pagetotals	страницы
+paragraph	абзац
+paragraphs	абзацы
+paragraphtotal	абзац
+paragraphtotals	абзацы
+part	часть
+redactor	редактор
+redactors	редакторы
+references	Список литературы
+reprint	переиздание
+reprintas	переиздано как
+reprintfrom	переиздано с
+reprintof	переиздание
+reviewof	рецензия на
+reviser	ревизионный корректор
+revisers	ревизионные корректоры
+section	параграф
+sections	параграфы
+sectiontotal	параграф
+sectiontotals	параграфы
+shorthands	Список сокращений
+translationas	перевод
+translationfrom	перевод с
+translationof	перевод по изданию
+translator	переводчик
+translators	переводчики
+verse	стих
+verses	стихи
+versetotal	стих
+versetotals	стихи
+volume	том
+volumes	томах
+withafterword	послесловие
+withannotator	примечания
+withcommentator	комментарии
+withforeword	предисловие
+withintroduction	вступительная статья
+[sk]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+abstract	abstrakt
+afterword	doslov
+am	AM
+and	a
+andmore	et al.
+andothers	et al.
+annodomini	po Kristovi
+astitle	ako
+audiocd	audio CD
+beforechrist	pred Kristom
+book	kniha
+byauthor	None
+bypublisher	None
+chapter	kapitola
+circa	cirka
+compilers	zostavovatelia
+confer	cf.
+countryde	Nemecko
+datacd	CD-ROM
+edition	vydanie
+editors	editori
+foreword	predhovor
+founders	zakladatelia
+idempf	eaedem
+idempm	eidem
+idempn	eadem
+idempp	eidem
+idemsf	eadem
+idemsm	idem
+idemsn	idem
+inseries	in
+involumes	in
+line	riadok
+lines	riadky
+linetotal	riadok
+linetotals	riadky
+loccit	loc. cit.
+march	marec
+ofseries	z
+opcit	op. cit.
+page	strana
+pages	strany
+pagetotal	strana
+pagetotals	strany
+paragraph	odsek
+paragraphs	odseky
+paragraphtotal	odsek
+paragraphtotals	odseky
+patentus	US patent
+pm	PM
+redactor	redaktor
+redactors	redaktori
+references	Referencie
+reviewof	recenzia
+reviser	korektor
+revisers	korektori
+section	sekcia
+sections	sekcie
+sectiontotal	sekcia
+sectiontotals	sekcie
+sequens	sq.
+sequentes	sqq.
+shorthands	Zoznam skratiek
+spring	jar
+summer	leto
+translationof	preklad
+translators	prekladatelia
+url	URL
+version	verzia
+winter	zima
+withafterword	sdoslovom od
+withforeword	spredhovorom od
+[sl]
+ordinal	.
+afterword	spremna beseda
+annotations	opombe
+annotator	anotator
+annotators	anotatorji
+bibliography	Literatura
+collaborator	sodelavec
+collaborators	sodelavci
+commentary	komentar
+commentator	komentator
+commentators	komentatorji
+compiler	sestavljalec
+compilers	sestavljalci
+continuator	nadaljevalec
+continuators	nadaljevalci
+editor	urednik
+editors	uredniki
+foreword	predgovor
+founder	snovalec
+founders	snovalci
+introduction	uvod
+redactor	redaktor
+redactors	redaktorji
+references	Literatura
+reviser	korektor
+revisers	korektorji
+shorthands	Kratice
+translator	prevajalec
+translators	prevajalci
+[sr]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+[sv]
+ordinal	:e
+ordinal-1	:a
+ordinal-2	:a
+bibliography	Litteraturförteckning
+compiler	sammanställare
+compilers	sammanställare
+editor	utgivare
+editors	utgivare
+redactor	redaktör
+redactors	redaktörer
+references	Referenser
+shorthands	Förkortningar
+[th]
+ordinal	
+[tr]
+ordinal	.
+and	ve
+annodomini	milattan sonra
+april	Nisan
+audiocd	ses CD’si
+autumn	Sonbahar
+bathesis	lisans tezi
+book	kitap
+byauthor	yazar
+bycommentator	yorumlayan
+bycompiler	derleyen
+bycontinuator	tamamlayan
+byfounder	kurucu
+bypublisher	yayın evi
+byredactor	yayına hazırlayan
+byreviser	tashih
+candthesis	aday tezi
+citedas	atıf olarak
+collaborator	ortak
+collaborators	ortaklar
+commentary	yorum
+commentator	yorumlayan
+commentators	yorumlayanlar
+commonera	milattan sonra
+compiler	derleyen
+compilers	derleyenler
+continuator	tamamlayan
+continuators	tamamlayanlar
+countryde	Almanya
+countryfr	Fransa
+datacd	CD
+december	Aralık
+edition	baskı
+file	dosya
+forthcoming	yakında
+founder	kurucu
+founders	kurucular
+fromamerican	Amerikanca’dan
+frombrazilian	Brezilyanca’dan
+frombulgarian	Bulgarca’dan
+fromcatalan	Katalanca’dan
+fromdanish	Danimarkanca’dan
+fromestonian	Estonyaca’dan
+fromfinnish	Fince’den
+fromfrench	Fransızca’dan
+fromgalician	Galyaca’dan
+fromgerman	Almanca’dan
+fromgreek	Yunanca’dan
+fromhungarian	Macarca’dan
+fromjapanese	Japonca’dan
+fromlatin	Latince’den
+fromlatvian	Latvianca’dan
+fromlithuanian	Litvanca’dan
+frompolish	Polonyaca’dan
+fromportuguese	Portekizce’den
+fromslovene	Slovence’den
+fromukrainian	Ukraynaca’dan
+idem	aynı
+idempf	aynıları
+idempm	aynıları
+idempn	aynıları
+idempp	aynıları
+idemsf	aynı
+idemsm	aynı
+idemsn	aynı
+inseries	serilerde
+issue	sayı
+january	Ocak
+jourser	seri
+jourvol	cilt
+july	Temmuz
+june	Haziran
+langamerican	Amerikanca
+langbrazilian	Brezilyanca
+langbulgarian	Bulgarca
+langcatalan	Katalanca
+langdanish	Danimarkanca
+langestonian	Estonca
+langfinnish	Fince
+langfrench	Fransızca
+langgalician	Galce
+langgerman	Almanca
+langgreek	Yunanca
+langhungarian	Macarca
+langjapanese	Japonca
+langlatin	Latince
+langlatvian	Letonca
+langlithuanian	Litvanca
+langpolish	Polonyaca
+langportuguese	Portekizce
+langslovene	Slovence
+langukrainian	Ukraynaca
+line	satır
+lines	satırlar
+linetotal	toplam satır
+linetotals	toplam satırlar
+loccit	atıf yapılan yer
+march	Mart
+may	Mayıs
+newseries	yeni seri
+nodate	tarih yok
+november	Kasım
+number	numara
+october	Ekim
+ofseries	serilerde
+oldseries	eski seri
+origpubas	asıl eser
+origpubin	asıl eser yayın tarihi
+page	sayfa
+pages	sayfalar
+pagetotal	toplam sayfa
+pagetotals	toplam sayfalar
+paragraph	paragraf
+paragraphs	paragraflar
+paragraphtotal	toplam paragraf
+paragraphtotals	toplam paragraflar
+part	kısım
+passim	rastgele
+patentde	Alman patenti
+patenteu	Avrupa patenti
+patentfr	Fransız patenti
+patentus	Amerika patenti
+patreq	patent beklemede
+patreqde	Alman patenti beklemede
+patreqeu	Avrupa patenti beklemede
+patreqfr	Fransız patenti beklemede
+patrequs	Amerika patenti beklemede
+phdthesis	doktora tezi
+prepublished	taslak basımı
+quotedin	alıntı
+redactor	yayına hazırlayan
+redactors	yayına hazırlayanlar
+references	Kaynaklar
+reprint	yeni baskısı
+reprintas	yeni baskısı
+reprintfrom	yeni baskısı
+reprintof	yeni baskısı
+reviewof	derlenen eser
+reviser	tashih eden
+revisers	tashih edenler
+see	bakınız
+seealso	ayrıca bakınız
+seenote	nota bakınız
+sequens	takip eden
+sequentes	takip eden
+shorthands	Kısaltmalar dizini
+software	bilgisayar yazılımı
+summer	Yaz
+techreport	teknik rapor
+verse	mısra
+verses	mısralar
+versetotal	toplam mısra
+versetotals	toplam mısralar
+version	versiyon
+volume	cilt
+volumes	cilt
+withcommentator	yorumlarıyla katkıda bulunan
+[uk]
+ordinal	ий
+afterword	післямова
+and	та
+andmore	та ін.
+andothers	та ін.
+annotations	примітки
+annotator	примітки
+annotators	примітки
+astitle	None
+bibliography	Перелік літератури
+book	книга
+byannotator	примітки
+byauthor	згідно автора
+bycollaborator	за участю
+bycommentator	коментарі
+bycompiler	укладач
+bycontinuator	продовження
+byeditor	за редакцією
+byfounder	засновник
+byorganizer	організатор
+bypublisher	None
+byredactor	за редакцією
+byreviewer	рецензія
+byreviser	виправлено
+bytranslator	переклад @lfromlang
+chapter	глава
+collaborator	учасник
+collaborators	учасники
+column	колонка
+columns	колонки
+columntotal	колонка
+columntotals	колонки
+commentary	коментар
+commentator	коментатор
+commentators	коментатори
+compiler	укладач
+compilers	укладачі
+continuator	продовжувач
+continuators	продовжувачі
+edition	видання
+editor	редактор
+editors	редактори
+foreword	передмова
+founder	засновник
+founders	засновник
+in	в
+inseries	в
+introduction	вступна стаття
+involumes	в
+issue	випуск
+jourser	серія
+jourvol	том
+line	рядок
+lines	рядки
+linetotal	рядок
+linetotals	рядки
+newseries	нова серія
+nodate	б.р.
+number	номер
+ofseries	із
+oldseries	стара серія
+organizer	організатор
+organizers	організатори
+page	сторінка
+pages	сторінки
+pagetotal	сторінка
+pagetotals	сторінки
+paragraph	абзац
+paragraphs	абзаци
+paragraphtotal	абзац
+paragraphtotals	абзаци
+part	частина
+redactor	редактор
+redactors	редактори
+references	Перелік літератури
+reprint	перевидання
+reprintas	перевидано як
+reprintfrom	перевидано з
+reprintof	перевидання
+reviewof	рецензія на
+reviser	ревізійний коректор
+revisers	ревізійні коректори
+section	параграф
+sections	параграфи
+sectiontotal	параграф
+sectiontotals	параграфи
+shorthands	Перелік скорочень
+translationas	переклад
+translationfrom	переклад з
+translationof	переклад по виданню
+translator	перекладач
+translators	перекладачі
+verse	вірш
+verses	вірші
+versetotal	вірш
+versetotals	вірші
+volume	том
+volumes	томах
+withafterword	післямовие
+withannotator	примітки
+withcommentator	коментарі
+withforeword	передмовие
+withintroduction	вступна стаття
+[vi]
+ordinal	th
+ordinal-1	st
+ordinal-2	nd
+ordinal-3	rd
+[zh]
+ordinal	

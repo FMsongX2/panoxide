@@ -2,11 +2,12 @@
 //! relative to the punctuation around them.
 
 use panoxide_bib::case::TextCase;
-use panoxide_bib::inlines::children_mut;
+use panoxide_bib::inlines::remove_empty_strs;
 use panoxide_bib::output::CiteprocOutput;
 use panoxide_bib::unicode::is_punctuation;
 use panoxide_core::ast::*;
 use panoxide_core::walk::{walk_block, walk_inline, Visitor};
+use std::collections::VecDeque;
 
 type Inlines = Vec<Inline>;
 
@@ -44,7 +45,10 @@ impl Visitor for InNotes {
 /// A citation at the start of a footnote is the footnote.
 fn unwrap_leading_cite(bs: &mut [Block]) {
     let Some(Block::Para(ils) | Block::Plain(ils)) = bs.first_mut() else { return };
-    let Some(Inline::Cite(_, content)) = ils.first_mut() else { return };
+    let Some(Inline::Cite(cs, content)) = ils.first_mut() else { return };
+    if cs.first().is_some_and(|c| c.mode == CitationMode::AuthorInText) {
+        return;
+    }
     let [span] = &mut content[..] else { return };
     if !is_note_span(span) {
         return;
@@ -53,11 +57,8 @@ fn unwrap_leading_cite(bs: &mut [Block]) {
     *attr = Attr::empty();
     if x.to_text().ends_with('.') {
         if let Some(Inline::Str(t)) = ils.get_mut(1) {
-            if t.starts_with('.') {
-                t.remove(0);
-                if t.is_empty() {
-                    ils.remove(1);
-                }
+            if t == "." {
+                ils.remove(1);
             }
         }
     }
@@ -97,22 +98,32 @@ impl Visitor for Unwrap {
     }
 }
 
-/// Removes a period at the end, also inside of formatting and quotation marks.
-fn drop_final_period(x: &mut [Inline]) {
+fn is_closing_quote(c: char) -> bool {
+    matches!(c, '\u{2019}' | '\u{201d}' | '\u{bb}')
+}
+
+/// Removes a period at the end, also inside of some formatting and quotation marks.
+fn drop_final_period(x: &mut Inlines) {
     match x.last_mut() {
+        Some(Inline::Str(t)) if t.ends_with(is_closing_quote) => {
+            let quote = t.pop().unwrap_or_default().to_string();
+            if t.is_empty() {
+                x.pop();
+            } else {
+                drop_final_period(x);
+            }
+            x.push(Inline::Str(quote));
+        }
         Some(Inline::Str(t)) if t.ends_with('.') => {
             t.pop();
         }
         Some(Inline::Span(a, y)) if a.1.iter().any(|c| c == "csl-quoted") => {
-            let n = y.len().saturating_sub(1);
-            drop_final_period(&mut y[..n]);
+            let quote = y.pop();
+            drop_final_period(y);
+            y.extend(quote);
         }
-        Some(i) => {
-            if let Some(y) = children_mut(i) {
-                drop_final_period(y);
-            }
-        }
-        None => {}
+        Some(Inline::Emph(y) | Inline::Strong(y) | Inline::SmallCaps(y) | Inline::Span(_, y)) => drop_final_period(y),
+        _ => {}
     }
 }
 
@@ -133,6 +144,15 @@ fn is_note_or_superscript(i: &Inline) -> bool {
     matches!(i, Inline::Note(_) | Inline::Superscript(_))
 }
 
+fn ends_phrase(c: char) -> bool {
+    matches!(c, '.' | ',' | ';' | ':' | '!' | '?')
+}
+
+/// Also with a bracket or quotation mark after the punctuation.
+fn has_final_punctuation(s: &str) -> bool {
+    s.ends_with(ends_phrase) || s.strip_suffix(is_movable).is_some_and(|s| s.ends_with(ends_phrase))
+}
+
 /// Punctuation that a note is moved after.
 fn is_movable(c: char) -> bool {
     is_punctuation(c) && !matches!(c, '\u{2013}' | '\u{2014}')
@@ -149,14 +169,25 @@ impl NotePlacement {
 
     fn place(&self, ils: Inlines) -> Inlines {
         let mut out = Inlines::with_capacity(ils.len());
-        let mut rest = std::collections::VecDeque::from(ils);
+        let mut rest = VecDeque::from(ils);
+        let mut cleaned = false;
+        // Where punctuation moves, empty strings go away in all of the text after it.
+        let mut take = |rest: &mut VecDeque<Inline>, starts: fn(char) -> bool| {
+            let punct = take_punctuation(rest, starts);
+            if !punct.is_empty() && !std::mem::replace(&mut cleaned, true) {
+                let mut tail = Inlines::from(std::mem::take(rest));
+                remove_empty_strs(&mut tail);
+                *rest = tail.into();
+            }
+            punct
+        };
         while let Some(x) = rest.pop_front() {
             let is_attached = matches!(rest.front(), Some(Inline::Space | Inline::SoftBreak))
                 && matches!(rest.get(1), Some(Inline::Cite(_, c)) if matches!(&c[..], [n] if is_note_or_superscript(n)));
             if is_attached {
                 rest.pop_front();
                 let cite = rest.pop_front();
-                let punct = if self.after_punctuation { take_punctuation(&mut rest, |_| true) } else { String::new() };
+                let punct = if self.after_punctuation { take(&mut rest, |_| true) } else { String::new() };
                 if punct.is_empty() {
                     out.push(x);
                     out.extend(cite);
@@ -170,16 +201,23 @@ impl NotePlacement {
                 Inline::Cite(cs, mut content)
                     if self.after_punctuation && content.last().is_some_and(is_note_or_superscript) =>
                 {
-                    let starts = |c| matches!(c, '.' | ',' | ';' | ':' | '!' | '?');
-                    let punct = take_punctuation(&mut rest, starts);
-                    if punct.is_empty() {
+                    let punct = take(&mut rest, ends_phrase);
+                    let ends = has_final_punctuation(&content[..content.len() - 1].to_vec().to_text());
+                    // Punctuation is not doubled.
+                    if punct.is_empty() || ends {
                         out.push(Inline::Cite(cs, content));
                     } else {
                         content.insert(content.len() - 1, Inline::Str(punct));
                         out.append(&mut self.move_into_quotes(vec![Inline::Cite(cs, content)]));
                     }
                 }
-                x => out.push(x),
+                x => {
+                    let ends_sentence = matches!(&x, Inline::Cite(_, c) if c.to_text().ends_with('.'));
+                    if ends_sentence && matches!(rest.front(), Some(Inline::Str(t)) if t == ".") {
+                        rest.pop_front();
+                    }
+                    out.push(x);
+                }
             }
         }
         out
@@ -187,7 +225,7 @@ impl NotePlacement {
 }
 
 /// Removes punctuation from the start of the text and returns it.
-fn take_punctuation(rest: &mut std::collections::VecDeque<Inline>, starts: impl Fn(char) -> bool) -> String {
+fn take_punctuation(rest: &mut VecDeque<Inline>, starts: impl Fn(char) -> bool) -> String {
     // Punctuation ends at the first space, so the rest of the paragraph does not matter.
     let end = rest.iter().position(|i| matches!(i, Inline::Space | Inline::SoftBreak)).unwrap_or(rest.len());
     let mut text = String::new();
@@ -214,7 +252,7 @@ impl Visitor for NotePlacement {
         for i in v.iter_mut() {
             walk_inline(self, i);
         }
-        if v.iter().any(|i| matches!(i, Inline::Cite(_, c) if c.last().is_some_and(is_note_or_superscript))) {
+        if v.iter().any(|i| matches!(i, Inline::Cite(..))) {
             *v = self.place(std::mem::take(v));
         }
     }

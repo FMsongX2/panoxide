@@ -2,6 +2,7 @@
 
 use super::Variant;
 use crate::case::TextCase;
+use crate::unicode::{is_letter, is_lower, is_space};
 use crate::inlines::{children_mut, Inlines};
 use crate::lang::Lang;
 use crate::model::{Date, Name, Reference, Val};
@@ -138,7 +139,7 @@ impl Writer<'_> {
         for (i, (name, value)) in fields.iter().enumerate() {
             let value = match value {
                 Value::Verbatim(s) => literal(s),
-                Value::Filled(s) => hsep(s.split_ascii_whitespace().map(literal)),
+                Value::Filled(s) => hsep(s.split(is_space).filter(|w| !w.is_empty()).map(literal)),
             };
             let field = hang(4, literal(&format!("  {name} = {{")), value + literal("}"));
             out.push_str(&field.render(self.width));
@@ -165,7 +166,9 @@ impl Writer<'_> {
 
     fn name(&mut self, n: &Name) -> Result<String> {
         if let Some(l) = &n.literal {
-            return Ok(format!("{{{}}}", self.text(l)?));
+            // Spaces at the start stay, as after a command that is left out.
+            let space = if l.starts_with(' ') { " " } else { "" };
+            return Ok(format!("{{{space}{}}}", self.text(l)?));
         }
         let mut s = String::new();
         if let Some(p) = &n.non_dropping_particle {
@@ -212,7 +215,7 @@ impl Writer<'_> {
 fn protect_words(ils: &mut [Inline]) {
     for i in ils {
         if let Inline::Str(s) = i {
-            if s.contains(char::is_uppercase) {
+            if s.contains(|c| is_letter(c) && !is_lower(c)) {
                 *i = Inline::Span(crate::inlines::class_attr("nocase"), vec![Inline::Str(std::mem::take(s))]);
             }
         } else if let Some(x) = children_mut(i) {

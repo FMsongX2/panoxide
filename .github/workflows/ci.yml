@@ -21,8 +21,9 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --release --workspace --all-targets -- -D warnings
+      - run: cargo clippy --release --workspace --all-targets --keep-going -- -D warnings
       - run: cargo test --release --workspace
+        if: always()
 
   licenses:
     runs-on: ubuntu-latest

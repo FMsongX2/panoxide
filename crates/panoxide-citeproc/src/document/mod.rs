@@ -46,8 +46,10 @@ pub fn process_citations(doc: &mut Pandoc, env: &mut Env) -> Result<()> {
         prepare_reference(r);
     }
     let flag = |meta: &Meta, k: &str| meta.get(k).and_then(meta_flag);
+    let suppress_bibliography = flag(&doc.meta, "suppress-bibliography") == Some(true);
     let opts = CiteprocOptions {
-        link_citations: flag(&doc.meta, "link-citations").unwrap_or(false),
+        // Links need the entries of the bibliography as their targets.
+        link_citations: flag(&doc.meta, "link-citations") == Some(true) && !suppress_bibliography,
         link_bibliography: flag(&doc.meta, "link-bibliography").unwrap_or(true),
     };
     let result = crate::citeproc(opts, &style, lang.as_ref(), refs, &citations);
@@ -62,7 +64,7 @@ pub fn process_citations(doc: &mut Pandoc, env: &mut Env) -> Result<()> {
         punctuation_in_quote: locale.punctuation_in_quote == Some(true),
     };
     let bibliography: Vec<(Str, Inlines)> =
-        if flag(&doc.meta, "suppress-bibliography") == Some(true) { Vec::new() } else { result.bibliography };
+        if suppress_bibliography { Vec::new() } else { result.bibliography };
     if style.options.is_note_style {
         for_text(doc, &mut InNotes);
         for_text(doc, &mut MakeNotes);
@@ -200,8 +202,7 @@ fn load_references(
     let mut refs = Vec::new();
     for f in files {
         let bytes = fetch(&f, env).unwrap_or_else(|| Err(not_found(&f)))?;
-        let read = panoxide_bib::read_bibliography(&f, &bytes, lang, env)?;
-        refs.extend(references_from_meta(&MetaValue::MetaList(read)));
+        refs.extend(panoxide_bib::read_bibliography(&f, &bytes, lang, env)?);
     }
     refs.extend(meta.get("references").map(references_from_meta).unwrap_or_default());
     if !cited.contains("*") {
@@ -394,7 +395,7 @@ fn insert_bibliography(doc: &mut Pandoc, style: &Style, entries: Vec<(Str, Inlin
         classes.push("hanging-indent".into());
     }
     let mut attributes = Vec::new();
-    for (k, v) in [("entry-spacing", style.options.entry_spacing), ("line-spacing", style.options.line_spacing)] {
+    for (k, v) in [("entry-spacing", style.options.entry_spacing), ("line-spacing", style.options.line_spacing.filter(|n| *n > 1))] {
         if let Some(v) = v {
             attributes.push((k.to_string(), v.to_string()));
         }
@@ -435,10 +436,10 @@ struct FinishEntry;
 impl Visitor for FinishEntry {
     fn inlines(&mut self, v: &mut Vec<Inline>) {
         let has_class = |i: &Inline, c: &str| matches!(i, Inline::Span(a, _) if a.1.iter().any(|x| x == c));
-        for k in 1..v.len() {
-            // Separates the number from the entry where margins are not supported.
-            if has_class(&v[k], "csl-right-inline") && has_class(&v[k - 1], "csl-left-margin") {
-                if let Inline::Span(_, x) = &mut v[k - 1] {
+        // Separates the number from the entry where margins are not supported.
+        if let [first, second, ..] = &mut v[..] {
+            if has_class(first, "csl-left-margin") && has_class(second, "csl-right-inline") {
+                if let Inline::Span(_, x) = first {
                     if x.last() != Some(&Inline::Space) {
                         x.push(Inline::Space);
                     }

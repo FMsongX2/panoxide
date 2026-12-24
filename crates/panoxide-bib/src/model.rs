@@ -399,9 +399,29 @@ fn raw_date_old(raw: &str) -> Option<Date> {
 
 // ---------------------------------------------------------------- CSL JSON
 
-type JsonResult<T> = Result<T, String>;
+/// What is wrong with a value in CSL JSON, and where: `['date-parts'][0]`, `[0].family`.
+#[derive(Debug, Default)]
+pub struct JsonError {
+    pub path: String,
+    pub message: String,
+}
 
-fn mismatch<T>(expected: &str, v: &Value) -> JsonResult<T> {
+impl JsonError {
+    fn new(message: impl Into<String>) -> Self {
+        JsonError { path: String::new(), message: message.into() }
+    }
+    fn at(self, place: impl std::fmt::Display) -> Self {
+        JsonError { path: format!("{place}{}", self.path), ..self }
+    }
+}
+
+type JsonResult<T> = Result<T, JsonError>;
+
+// Types as they are named in messages.
+const TEXT: &str = "parsing Text failed, expected String";
+pub(crate) const LIST: &str = "parsing [] failed, expected Array";
+
+pub(crate) fn mismatch<T>(expected: &str, v: &Value) -> JsonResult<T> {
     let kind = match v {
         Value::Null => "Null",
         Value::Bool(_) => "Boolean",
@@ -410,7 +430,7 @@ fn mismatch<T>(expected: &str, v: &Value) -> JsonResult<T> {
         Value::Array(_) => "Array",
         Value::Object(_) => "Object",
     };
-    Err(format!("expected {expected}, but encountered {kind}"))
+    Err(JsonError::new(format!("{expected}, but encountered {kind}")))
 }
 
 pub fn json_int(v: &Value) -> Option<i64> {
@@ -423,9 +443,9 @@ fn read_string(v: &Value) -> JsonResult<String> {
         Value::String(s) => Ok(s.clone()),
         Value::Number(_) => match json_int(v) {
             Some(n) => Ok(n.to_string()),
-            None => Err("parsing Int failed, value is either floating or will cause over or underflow".into()),
+            None => not_an_integer(v),
         },
-        _ => mismatch("String or Number", v),
+        _ => mismatch("expected String or Number", v),
     }
 }
 
@@ -434,15 +454,20 @@ fn as_bool(v: &Value) -> JsonResult<bool> {
         Value::String(s) => Ok(s == "true"),
         Value::Bool(b) => Ok(*b),
         Value::Number(_) => Ok(json_int(v) == Some(1)),
-        _ => mismatch("Bool", v),
+        _ => mismatch("expected Bool", v),
     }
+}
+
+fn not_an_integer<T>(v: &Value) -> JsonResult<T> {
+    let message = "parsing Int failed, value is either floating or will cause over or underflow";
+    Err(JsonError::new(format!("{message} {v}")))
 }
 
 fn as_int(v: &Value) -> JsonResult<i64> {
     match v {
-        Value::String(s) => read_int(s).ok_or_else(|| "not a number".into()),
-        Value::Number(_) => json_int(v).ok_or_else(|| "not an integer".into()),
-        _ => mismatch("Number", v),
+        Value::String(s) => read_int(s).ok_or_else(|| JsonError::new("not a number")),
+        Value::Number(_) => json_int(v).map_or_else(|| not_an_integer(v), Ok),
+        _ => mismatch("expected Number", v),
     }
 }
 
@@ -450,12 +475,12 @@ pub fn name_from_json(v: &Value) -> JsonResult<Name> {
     let o = match v {
         Value::String(t) => return Ok(parse_cheater_name(t)),
         Value::Object(o) => o,
-        _ => return mismatch("Name", v),
+        _ => return mismatch("parsing Name failed, expected Object", v),
     };
     let text = |k: &str| match o.get(k) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) => Ok(Some(fix_apostrophe(s))),
-        Some(v) => mismatch("Text", v),
+        Some(v) => mismatch(TEXT, v).map_err(|e| e.at(format!(".{k}"))),
     };
     let flag = |k: &str| match o.get(k) {
         None | Some(Value::Null) => Ok(false),
@@ -478,7 +503,7 @@ pub fn date_from_json(v: &Value) -> JsonResult<Date> {
     let o = match v {
         Value::String(t) => return Ok(raw_date(t)),
         Value::Object(o) => o,
-        _ => return mismatch("Date", v),
+        _ => return mismatch("parsing Date failed, expected Object", v),
     };
     if let Some(Value::String(raw)) = o.get("raw") {
         return Ok(raw_date(raw));
@@ -487,12 +512,16 @@ pub fn date_from_json(v: &Value) -> JsonResult<Date> {
         None | Some(Value::Null) => Vec::new(),
         Some(Value::Array(ds)) => ds
             .iter()
-            .map(|d| match d {
-                Value::Array(xs) => xs.iter().filter(|x| x.as_str() != Some("")).map(as_int).collect(),
-                _ => mismatch("[]", d),
+            .enumerate()
+            .map(|(i, d)| {
+                let part = match d {
+                    Value::Array(xs) => xs.iter().filter(|x| x.as_str() != Some("")).map(as_int).collect(),
+                    _ => mismatch(LIST, d),
+                };
+                part.map_err(|e: JsonError| e.at(format!("['date-parts'][{i}]")))
             })
             .collect::<JsonResult<Vec<_>>>()?,
-        Some(v) => return mismatch("[]", v),
+        Some(v) => return mismatch(LIST, v).map_err(|e| e.at("['date-parts']")),
     };
     Ok(Date {
         parts,
@@ -501,7 +530,7 @@ pub fn date_from_json(v: &Value) -> JsonResult<Date> {
         literal: match o.get("literal") {
             None | Some(Value::Null) => None,
             Some(Value::String(s)) => Some(s.clone()),
-            Some(v) => return mismatch("Text", v),
+            Some(v) => return mismatch(TEXT, v).map_err(|e| e.at(".literal")),
         },
     })
 }
@@ -512,7 +541,7 @@ fn markup(s: &str) -> CslJson {
 
 /// Reads a reference from a CSL JSON object.
 pub fn reference_from_json(v: &Value) -> JsonResult<Reference<CslJson>> {
-    let Value::Object(o) = v else { return mismatch("Object", v) };
+    let Value::Object(o) = v else { return mismatch("parsing Map failed, expected Object", v) };
     let mut fields: Vec<(Variable, &Value)> = o.iter().map(|(k, v)| (Variable::new(k), v)).collect();
     fields.sort_by(|a, b| a.0.cmp(&b.0));
     let mut r = Reference::default();
@@ -535,7 +564,7 @@ fn set_field(r: &mut Reference<CslJson>, k: Variable, v: &Value) -> JsonResult<(
         // Names used by old versions of citeproc-js.
         "journalabbreviation" | "shorttitle" => return set_field(r, "container-title-short".into(), v),
         "note" => {
-            let Value::String(t) = v else { return mismatch("Text", v) };
+            let Value::String(t) = v else { return mismatch(TEXT, v) };
             let (kvs, rest) = parse_note(t);
             for (k, v) in consolidate_names(kvs) {
                 if k.is("note") {
@@ -562,13 +591,16 @@ fn set_field(r: &mut Reference<CslJson>, k: Variable, v: &Value) -> JsonResult<(
         },
         VariableType::Number => match v {
             Value::String(s) => Val::Fancy(markup(s)),
-            Value::Number(_) => Val::Num(as_int(v)?),
-            _ => return mismatch("String or Number", v),
+            Value::Number(_) => Val::Num(as_int(v).or_else(|_| mismatch(TEXT, v))?),
+            _ => return mismatch("expected String or Number", v),
         },
         VariableType::Date => Val::Date(date_from_json(v)?),
         VariableType::Name => match v {
-            Value::Array(ns) => Val::Names(ns.iter().map(name_from_json).collect::<JsonResult<_>>()?),
-            _ => return mismatch("Array", v),
+            Value::Array(ns) => {
+                let names = ns.iter().enumerate().map(|(i, n)| name_from_json(n).map_err(|e| e.at(format!("[{i}]"))));
+                Val::Names(names.collect::<JsonResult<_>>()?)
+            }
+            _ => return mismatch(LIST, v),
         },
         VariableType::Unknown => match v {
             Value::String(s) => Val::Fancy(markup(s)),

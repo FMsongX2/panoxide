@@ -241,7 +241,12 @@ impl<O: CiteprocOutput> Eval<'_, O> {
 
     fn try_add_given_names(&mut self, group: &[DisambData]) {
         let positions = group.iter().map(|d| d.names.len()).max().unwrap_or(0);
+        let mut unhinted: HashSet<&Str> = group.iter().map(|d| &d.item).collect();
         for i in 0..positions {
+            // Later names are left alone when there is a hint for a name of every work.
+            if unhinted.is_empty() {
+                break;
+            }
             let column: Vec<(&Str, &Name)> = {
                 // Entries with fewer names do not leave a gap.
                 let mut names = Vec::new();
@@ -261,6 +266,7 @@ impl<O: CiteprocOutput> Eval<'_, O> {
                 let same_initials =
                     initials_match(lang, name, first) || same_family.any(|n| initials_match(lang, name, n));
                 let hint = if same_initials { NameHint::GivenName } else { NameHint::Initials };
+                unhinted.remove(item);
                 self.disamb_mut(item, |d| {
                     Rc::make_mut(&mut d.name_hints).insert(name.clone(), hint);
                 });

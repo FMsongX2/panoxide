@@ -12,9 +12,23 @@ pub struct NameOptions {
     pub junior_comma: bool,
 }
 
+/// Without white space and empty groups at the start and the end.
+fn trim_empty(mut s: &str) -> &str {
+    loop {
+        let t = s.trim_ascii();
+        let t = t.strip_prefix("{}").unwrap_or(t);
+        let t = t.strip_suffix("{}").filter(|r| !r.ends_with('\\')).unwrap_or(t);
+        if t.len() == s.len() {
+            return s;
+        }
+        s = t;
+    }
+}
+
 pub fn parse_names(latex: &mut Latex, opts: NameOptions, s: &str) -> Result<Vec<Name>> {
     let s = without_comments(s);
-    split_and(&s).into_iter().map(|n| parse_name(latex, opts, n)).filter(|n| !matches!(n, Ok(n) if *n == Name::default())).collect()
+    // `and` is a name where there is nothing before or after it.
+    split_and(trim_empty(&s)).into_iter().map(|n| parse_name(latex, opts, n)).filter(|n| !matches!(n, Ok(n) if *n == Name::default())).collect()
 }
 
 /// Characters outside of braces for which a predicate holds, or that close a group.
@@ -39,22 +53,22 @@ fn find_outside<'a>(s: &'a str, f: impl Fn(char) -> bool + 'a) -> impl Iterator<
 pub fn split_and(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
-    for (i, c) in find_outside(s, char::is_whitespace) {
+    for (i, c) in find_outside(s, |c| c.is_ascii_whitespace()) {
         let after = &s[i + c.len_utf8()..];
-        if i >= start && after.strip_prefix("and").is_some_and(|r| r.starts_with(char::is_whitespace)) {
-            out.push(s[start..i].trim());
+        if i >= start && after.strip_prefix("and").is_some_and(|r| r.starts_with(|c: char| c.is_ascii_whitespace())) {
+            out.push(s[start..i].trim_ascii());
             // The white space after the word does not start another separator.
             start = s.len() - after[3..].trim_start().len();
         }
     }
-    out.push(s[start..].trim());
+    out.push(s[start..].trim_ascii());
     out
 }
 
 fn split_at_commas(s: &str) -> Vec<&str> {
     let mut start = 0;
-    let mut out: Vec<&str> = find_outside(s, |c| c == ',').map(|(i, _)| s[std::mem::replace(&mut start, i + 1)..i].trim()).collect();
-    out.push(s[start..].trim());
+    let mut out: Vec<&str> = find_outside(s, |c| c == ',').map(|(i, _)| s[std::mem::replace(&mut start, i + 1)..i].trim_ascii()).collect();
+    out.push(s[start..].trim_ascii());
     out
 }
 
@@ -62,7 +76,7 @@ fn split_at_commas(s: &str) -> Vec<&str> {
 fn words(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
-    for (i, c) in find_outside(s, |c| c.is_whitespace() || c == '~' || c == '.') {
+    for (i, c) in find_outside(s, |c| c.is_ascii_whitespace() || matches!(c, '~' | '\u{a0}' | '.')) {
         if c != '.' {
             out.push(&s[start..i]);
             start = i + c.len_utf8();
@@ -109,7 +123,7 @@ fn parse_name(latex: &mut Latex, opts: NameOptions, s: &str) -> Result<Name> {
     if let [part] = &parts[..] {
         if let [w] = part[..] {
             if group(w).is_some() || w == "others" {
-                return Ok(Name { literal: Some(to_text(&[w])?).filter(|s| !s.is_empty()), ..Name::default() });
+                return Ok(Name { literal: (w != "{}").then_some(to_text(&[w])?), ..Name::default() });
             }
         }
     }
@@ -123,7 +137,9 @@ pub fn parse_plain_name(s: &str) -> Name {
     if let Ok(Some(n)) = parse_keys(&mut to_text, NameOptions::default(), &parts) {
         return n;
     }
-    let parts: Vec<Vec<&str>> = parts.into_iter().map(|p| p.split_whitespace().collect()).collect();
+    let separates = |c: char| c.is_ascii_whitespace() || c == '\u{a0}';
+    let parts: Vec<Vec<&str>> =
+        parts.into_iter().map(|p| p.split(separates).filter(|w| !w.is_empty()).collect()).collect();
     from_words(&mut to_text, NameOptions::default(), &parts).unwrap_or_default()
 }
 
@@ -162,24 +178,18 @@ fn from_words(to_text: &mut ToText, opts: NameOptions, parts: &[Vec<&str>]) -> R
 /// The extended name format of biblatex.
 fn parse_keys(to_text: &mut ToText, opts: NameOptions, parts: &[&str]) -> Result<Option<Name>> {
     let mut n = Name::default();
-    let mut use_prefix = opts.use_prefix;
-    let mut prefix = None;
     for p in parts {
         let Some((k, v)) = p.split_once('=') else { return Ok(None) };
         let v = words(v);
-        match k.trim() {
+        match k.trim_ascii() {
             "family" => n.family = unless_empty(to_text, &v)?,
             "given" => n.given = unless_empty(to_text, &v)?,
             "suffix" => n.suffix = unless_empty(to_text, &v)?,
-            "prefix" => prefix = unless_empty(to_text, &v)?,
-            "useprefix" => use_prefix = v == ["true"],
+            "prefix" => n.dropping_particle = unless_empty(to_text, &v)?,
+            // Only has an effect on a prefix before it.
+            "useprefix" if v == ["true"] => n.non_dropping_particle = n.dropping_particle.take(),
             _ => {}
         }
-    }
-    if use_prefix {
-        n.non_dropping_particle = prefix;
-    } else {
-        n.dropping_particle = prefix;
     }
     n.comma_suffix = opts.junior_comma;
     Ok(Some(n))

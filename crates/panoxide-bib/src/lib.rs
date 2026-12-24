@@ -13,45 +13,56 @@ pub mod output;
 mod ris;
 pub mod unicode;
 
+use bibtex::parse::Source;
+use inlines::Inlines;
+use model::Reference;
 use panoxide_core::{ast::Pandoc, Env, Error, Input, Output, ReaderOptions, Result, WriterOptions};
 
 /// Reads `bibtex`.
 pub fn read_bibtex(input: &Input, _opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc> {
-    read_database(input, bibtex::Variant::Bibtex, environment_is_english(), env)
+    read_database(input, bibtex::Variant::Bibtex, environment_language().as_ref(), env)
 }
 
 /// Reads `biblatex`.
 pub fn read_biblatex(input: &Input, _opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc> {
-    read_database(input, bibtex::Variant::Biblatex, environment_is_english(), env)
+    read_database(input, bibtex::Variant::Biblatex, environment_language().as_ref(), env)
 }
 
-fn read_database(input: &Input, variant: bibtex::Variant, english: bool, env: &mut Env) -> Result<Pandoc> {
-    let refs = bibtex::read(&input.text(), variant, english, env)?;
-    Ok(meta::bibliography_document(refs.into_iter().map(meta::reference_to_meta).collect()))
+fn read_database(input: &Input, variant: bibtex::Variant, lang: Option<&lang::Lang>, env: &mut Env) -> Result<Pandoc> {
+    let files = env.sources.clone();
+    let refs = bibtex::read(Source { text: &input.text(), files: &files }, variant, lang, env)?;
+    Ok(meta::references_document(refs))
 }
 
-/// Whether titles without a language are English. Only languages with a CSL locale count as others.
-fn environment_is_english() -> bool {
-    const LOCALES: &[&str] = &[
-        "af", "ar", "bal", "bg", "brh", "ca", "cs", "cy", "da", "de", "el", "es", "et", "eu",
-        "fa", "fi", "fr", "gl", "he", "hi", "hr", "hu", "id", "is", "it", "ja", "km", "ko",
-        "la", "lij", "lt", "lv", "mn", "ms", "nb", "nl", "nn", "pa", "pl", "pt", "ro", "ru",
+/// The language of the environment, if it has a CSL locale. An encoding after the language is only
+/// allowed for a language that has a main locale, and after a region.
+fn environment_language() -> Option<lang::Lang> {
+    const MAIN: &[&str] = &[
+        "af", "ar", "bg", "ca", "cs", "cy", "da", "de", "el", "en", "es", "et", "eu", "fa", "fi", "fr", "he", "hr",
+        "hu", "id", "is", "it", "ja", "km", "ko", "la", "lt", "lv", "mn", "nb", "nl", "nn", "pl", "pt", "ro", "ru",
         "sk", "sl", "sr", "sv", "th", "tr", "uk", "vi", "zh",
     ];
-    let lang = std::env::var("LANG").unwrap_or_default();
-    let language = lang.split(['.', '_', '-', '@']).next().unwrap_or_default();
-    !LOCALES.contains(&language)
+    const OTHER: &[&str] = &["bal-PK", "brh-PK", "gl-ES", "hi-IN", "lij-IT", "ms-MY", "pa-PK"];
+    let value = std::env::var("LANG").ok()?.replace('_', "-");
+    let end = value.find(['.', '@']).unwrap_or(value.len());
+    let lang = lang::Lang::parse(&value[..end])?;
+    let known = if MAIN.contains(&lang.language.as_str()) {
+        end == value.len() || lang.region.is_some()
+    } else {
+        OTHER.contains(&value.as_str())
+    };
+    known.then_some(lang)
 }
 
 /// Reads `csljson`.
 pub fn read_csljson(input: &Input, _opts: &ReaderOptions, _env: &mut Env) -> Result<Pandoc> {
-    Ok(meta::bibliography_document(json::read(&input.text())?))
+    Ok(meta::references_document(json::read(&input.text())?))
 }
 
 /// Reads `ris`.
-pub fn read_ris(input: &Input, _opts: &ReaderOptions, _env: &mut Env) -> Result<Pandoc> {
-    let refs = ris::read(&input.text())?;
-    Ok(meta::bibliography_document(refs.into_iter().map(meta::reference_to_meta).collect()))
+pub fn read_ris(input: &Input, _opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc> {
+    let refs = ris::read(Source { text: &input.text(), files: &env.sources })?;
+    Ok(meta::references_document(refs))
 }
 
 /// Writes `bibtex`.
@@ -84,14 +95,13 @@ pub fn read_bibliography(
     bytes: &[u8],
     lang: Option<&lang::Lang>,
     env: &mut Env,
-) -> Result<Vec<panoxide_core::ast::MetaValue>> {
-    let english = lang.is_none_or(|l| l.language == "en");
+) -> Result<Vec<Reference<Inlines>>> {
     let input = Input::Text(decode(path, bytes)?);
     let opts = ReaderOptions::default();
     let ext = path.rsplit_once('.').map_or("", |(_, e)| e).to_ascii_lowercase();
     let failed = |message: &str| Error::Other(25, format!("Error reading bibliography file '{path}':\n{message}"));
     let database = |variant, env: &mut Env| {
-        read_database(&input, variant, english, env).map_err(|e| match e {
+        bibtex::read(Source { text: &input.text(), files: &[] }, variant, lang, env).map_err(|e| match e {
             // Without the offending line.
             Error::Parse(m) => {
                 let lines: Vec<&str> = m.trim_start_matches("Error at ").lines().take(2).collect();
@@ -100,14 +110,14 @@ pub fn read_bibliography(
             e => e,
         })
     };
-    let mut doc = match ext.as_str() {
+    Ok(match ext.as_str() {
         "bib" => database(bibtex::Variant::Biblatex, env)?,
         "bibtex" => database(bibtex::Variant::Bibtex, env)?,
-        "json" => read_csljson(&input, &opts, env).map_err(|e| match e {
+        "json" => json::read(&input.text()).map_err(|e| match e {
             Error::Parse(m) => failed(&m),
             e => e,
         })?,
-        "ris" => read_ris(&input, &opts, env)?,
+        "ris" => ris::read(Source { text: &input.text(), files: &[] })?,
         "yaml" => {
             let extensions = panoxide_core::ext::default_extensions("markdown");
             let opts = ReaderOptions { format: "markdown".into(), extensions, ..opts };
@@ -119,13 +129,9 @@ pub fn read_bibliography(
                 }
                 e => Err(e),
             })?;
-            Pandoc::new(meta, Vec::new())
+            meta.get("references").map(meta::references_from_meta).unwrap_or_default()
         }
         _ => return Err(failed("Could not determine bibliography format")),
-    };
-    Ok(match doc.meta.remove("references") {
-        Some(panoxide_core::ast::MetaValue::MetaList(l)) => l,
-        _ => Vec::new(),
     })
 }
 

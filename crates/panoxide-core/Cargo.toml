@@ -1,0 +1,19 @@
+[package]
+name = "panoxide-core"
+description = "Options, extensions, errors and shared utilities for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-ast.workspace = true
+panoxide-layout.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unsafe-libyaml.workspace = true
+unicode-normalization.workspace = true
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

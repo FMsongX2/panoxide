@@ -1,0 +1,17 @@
+[package]
+name = "panoxide-epub"
+description = "EPUB reader and writer for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-html.workspace = true
+panoxide-html-reader.workspace = true
+panoxide-native.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+serde_json.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }

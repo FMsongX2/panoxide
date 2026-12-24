@@ -1,0 +1,17 @@
+[package]
+name = "panoxide-docx"
+description = "Word (docx) writer for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+indexmap = "2"
+panoxide-core.workspace = true
+panoxide-highlight.workspace = true
+panoxide-layout.workspace = true
+panoxide-math.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }

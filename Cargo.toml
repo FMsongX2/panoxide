@@ -1,0 +1,47 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/FMsongX2/panoxide"
+
+[workspace.dependencies]
+panoxide-writer = { path = "crates/panoxide-writer" }
+panoxide-math = { path = "crates/panoxide-math" }
+panoxide-highlight = { path = "crates/panoxide-highlight" }
+panoxide-citeproc = { path = "crates/panoxide-citeproc" }
+panoxide-lua = { path = "crates/panoxide-lua" }
+panoxide-template = { path = "crates/panoxide-template" }
+panoxide-layout = { path = "crates/panoxide-layout" }
+panoxide-bib = { path = "crates/panoxide-bib" }
+panoxide-data = { path = "crates/panoxide-data" }
+panoxide-roff = { path = "crates/panoxide-roff" }
+panoxide-wiki = { path = "crates/panoxide-wiki" }
+panoxide-typst = { path = "crates/panoxide-typst" }
+panoxide-org = { path = "crates/panoxide-org" }
+panoxide-rst = { path = "crates/panoxide-rst" }
+panoxide-xml = { path = "crates/panoxide-xml" }
+panoxide-pptx = { path = "crates/panoxide-pptx" }
+panoxide-epub = { path = "crates/panoxide-epub" }
+panoxide-odt = { path = "crates/panoxide-odt" }
+panoxide-docx-reader = { path = "crates/panoxide-docx-reader" }
+panoxide-docx = { path = "crates/panoxide-docx" }
+panoxide-context = { path = "crates/panoxide-context" }
+panoxide-latex-reader = { path = "crates/panoxide-latex-reader" }
+panoxide-latex = { path = "crates/panoxide-latex" }
+panoxide-html-reader = { path = "crates/panoxide-html-reader" }
+panoxide-markdown-writer = { path = "crates/panoxide-markdown-writer" }
+panoxide-markdown-reader = { path = "crates/panoxide-markdown-reader" }
+panoxide-native = { path = "crates/panoxide-native" }
+panoxide-core = { path = "crates/panoxide-core" }
+panoxide-ast = { path = "crates/panoxide-ast" }
+panoxide-commonmark = { path = "crates/panoxide-commonmark" }
+panoxide-html = { path = "crates/panoxide-html" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "unbounded_depth"] }
+unsafe-libyaml = "0.2"
+unicode-normalization = "0.1"

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language [
+  <!ENTITY word "[a-z]+">
+  <!ENTITY tag "&lt;(&word;)&gt;">
+]>
+<!-- Exercises the rule types and context switches of the format. -->
+<language name="Pano Test" version="1" kateversion="5.0" section="Other" extensions="*.pano" license="MIT">
+  <highlighting>
+    <list name="kw"><item>if</item><item>Then</item></list>
+    <contexts>
+      <context name="Top" attribute="Text" lineEndContext="#stay">
+        <keyword attribute="Keyword" String="kw"/>
+        <StringDetect attribute="String" context="Heredoc" String="&lt;&lt;" lookAhead="true"/>
+        <RegExpr attribute="Tag" context="Element" String="&tag;"/>
+        <RegExpr attribute="Tag" String="^#.*$"/>
+        <Int attribute="Number"><AnyChar String="uU"/></Int>
+        <Float attribute="Number"/>
+        <DetectChar attribute="String" context="Quoted" char="&quot;"/>
+        <WordDetect attribute="Alert" String="note" insensitive="true"/>
+        <DetectChar attribute="Alert" char="-" firstNonSpace="true"/>
+        <LineContinue attribute="Alert"/>
+      </context>
+      <context name="Quoted" attribute="String" lineEndContext="#pop">
+        <LineContinue attribute="Alert"/>
+        <HlCStringChar attribute="Number"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+      <context name="Element" attribute="Text" lineEndContext="#stay" lineEmptyContext="#pop">
+        <StringDetect attribute="Tag" context="#pop" String="&lt;/%1&gt;" dynamic="true"/>
+        <IncludeRules context="Top"/>
+      </context>
+      <context name="Heredoc" attribute="String" lineEndContext="#stay" fallthroughContext="#pop">
+        <RegExpr attribute="Keyword" context="#pop!Body" String="&lt;&lt;(\w+)"/>
+      </context>
+      <context name="Body" attribute="String" lineEndContext="#stay">
+        <RegExpr attribute="Keyword" context="#pop" String="^%1\b" dynamic="true"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Tag" defStyleNum="dsFunction"/>
+      <itemData name="Number" defStyleNum="dsDecVal"/>
+      <itemData name="Alert" defStyleNum="dsAlert"/>
+    </itemDatas>
+  </highlighting>
+  <general><keywords casesensitive="false"/></general>
+</language>

@@ -1,0 +1,78 @@
+ar	&ت<<ة<<<ﺔ<<<ﺓ &ي<<ى<<<ﯨ<<<ﯩ<<<ﻰ<<<ﻯ<<<ﲐ<<<ﱝ
+af	&N<<<ŉ
+as	&ঔ<ং<ঁ<ঃ &[before 1]ত<ৎ=ত্\u200D &হ<ক্ষ
+az	&C<ç<<<Ç &G<ğ<<<Ğ &[before 1]i<ı<<<I &i<<<İ &O<ö<<<Ö &S<ş<<<Ş &U<ü<<<Ü &K<q<<<Q &E<ə<<<Ə &H<x<<<X &Z<w<<<W
+be	&Е<ё<<<Ё &у<ў<<<Ў
+bn	&ঔ<ং<ঃ<ঁ
+ca	&C<ch<<<cH<<<Ch<<<CH &L<ll<<<l·l<<<lL<<<l·L<<<Ll<<<L·l<<<LL<<<L·L
+cs	&C<č<<<Č &H<ch<<<cH<<<Ch<<<CH &R<ř<<<Ř &S<š<<<Š &Z<ž<<<Ž
+cu	[suppressContractions [Ии]] & [first secondary ignorable] = \u0487 = \uA67C = \uA67E << \u0485 << \u0486 << \u0301 << \u0300 << \u0311 << \u0483 << \u0306 << \u0308 = \u030F << \u2DF6 << \u2DE0 << \u2DE1 << \u2DE2 << \u2DE3 << \u2DF7 << \uA674 << \u2DE4 << \u2DE5 << \uA675 << \uA676 << \u2DE6 << \u2DE7 << \u2DE8 << \u2DE9 << \u2DEA << \uA67B << \u2DEB << \u2DEC << \u2DED << \u2DEE << \u2DF9 << \uA677 << \uA69E << \u2DEF << \u2DF0 << \u2DF1 << \u2DF2 << \u2DF3 << \u033E = \uA678 = \u2E2F << \uA679 << \uA67F = \uA67D = \uA67A << \u2DFA << \u2DFB << \u2DFE << \u2DFC << \u2DFD << \u2DF4 & \u2DED\u2DEE = \u2DF5 & д = \u1C81 & Е <<< є <<< Є & ѕ < з = ꙁ <<< З = Ꙁ & И < і <<< І & Н < ѻ <<< Ѻ <<< о = \u1C82 <<< О <<< \u0461 <<< \u0460 <<< \uA64D <<< \uA64C & \uA64C\u0486\u0311 = \u047C & \uA64D\u0486\u0311 = \u047D & Ѡт = Ѿ & ѡт = ѿ & Т < \u0479 = \u043E\u0443 = \u1C82\u0443 <<< \u0478 = \u041E\u0443 = \u041E\u0423 <<< \uA64B <<< \uA64A <<< \u0443 <<< \u0423 & Э < ѣ <<< Ѣ & Ю < ѫ <<< Ѫ < я <<< Я < ꙗ <<< Ꙗ <<< ѧ <<< Ѧ < ѯ <<< Ѯ < ѱ <<< Ѱ < ѳ <<< Ѳ < ѵ <<< Ѵ
+cy	&C<ch<<<Ch<<<CH &D<dd<<<Dd<<<DD &F<ff<<<Ff<<<FF &G<ng<<<Ng<<<NG &L<ll<<<Ll<<<LL &P<ph<<<Ph<<<PH &R<rh<<<Rh<<<RH &T<th<<<Th<<<TH
+da	&D<<đ<<<Đ<<ð<<<Ð &[before 3]th<<<þ<<<Þ &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<æ<<<Æ<<ä<<<Ä<<ę<<<Ę<ø<<<Ø<<ö<<<Ö<<ő<<<Ő<<œ<<<Œ<å<<<Å<<<aa<<<Aa<<<AA
+de-AT-u-co-phonebk	&a<ä<<<Ä &o<ö<<<Ö &u<ü<<<Ü
+de-u-co-phonebk	&A<<ä/E<<<Ä/E &O<<ö/E<<<Ö/E &U<<ü/E<<<Ü/E
+dsb	&C<č<<<Č<ć<<<Ć &E<ě<<<Ě &H<ch<<<cH<<<Ch<<<CH &[before 1] L<ł<<<Ł &N<ń<<<Ń &R<ŕ<<<Ŕ &S<š<<<Š<ś<<<Ś &Z<ž<<<Ž<ź<<<Ź
+ee	&̌<<̂ &D<dz<<<Dz<<<DZ<ɖ<<<Ɖ &E<ɛ<<<Ɛ &F<ƒ<<<Ƒ &G<gb<<<Gb<<<GB<ɣ<<<Ɣ &H<x<<<X &K<kp<<<Kp<<<KP &N<ny<<<Ny<<<NY<ŋ<<<Ŋ &O<ɔ<<<Ɔ &T<ts<<<Ts<<<TS &V<ʋ<<<Ʋ
+eo	&C<ĉ<<<Ĉ &G<ĝ<<<Ĝ &H<ĥ<<<Ĥ &J<ĵ<<<Ĵ &S<ŝ<<<Ŝ &U<ŭ<<<Ŭ
+es	&N<ñ<<<Ñ
+es-u-co-trad	&N<ñ<<<Ñ &C<ch<<<cH<<<Ch<<<CH &l<ll<<<lL<<<Ll<<<LL
+et	&[before 1]T<š<<<Š<z<<<Z<ž<<<Ž &[before 1]X<õ<<<Õ<ä<<<Ä<ö<<<Ö<ü<<<Ü
+fa	&َ<<ِ<<ُ<<ً<<ٍ<<ٌ &[before 1]ا<آ &ا<<ٱ<ء <<أ<<ٲ<<إ<<ٳ<<ؤ <<یٔ<<<ىٔ<<<ئ &ک<<*ڪګكڬڭڮ &ۏ<ه<<ە<<ہ<<ة<<ۃ<<ۀ<<ھ &ی<<*ىےيېۑۍێ
+fi	&D<<ð<<<Ð<<đ<<<Đ &N<<ŋ<<<Ŋ &V<<w<<<W &Y<<ü<<<Ü &[before 1]ǀ<å<<<Å<ä<<<Ä<<æ<<<Æ<ö<<<Ö<<ø<<<Ø
+fi-u-co-phonebk	&D\u0335<<đ<<<Đ &G\u0335<<ǥ<<<Ǥ &N\u0335<<ŋ<<<Ŋ &T\u0335<<ŧ<<<Ŧ &Y<<ü<<<Ü &Z\u0335<<ʒ<<<Ʒ &[before 1]ǀ<å<<<Å<ä<<<Ä<<æ<<<Æ<ö<<<Ö<<ø<<<Ø
+fil	&N<ñ<<<Ñ<ng<<<Ng<<<NG
+fo	&D<<đ<<<Đ<<ð<<<Ð &t<<<þ/h &T<<<Þ/H &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<æ<<<Æ<<ä<<<Ä<<ę<<<Ę<ø<<<Ø<<ö<<<Ö<<ő<<<Ő<<œ<<<Œ<å<<<Å<<<aa<<<aA<<<Aa <<<AA
+gu	&ૐ<ં<<ઁ<ઃ &હ<ળ
+ha	&B<ɓ<<<Ɓ &D<ɗ<<<Ɗ &K<ƙ<<<Ƙ &S<sh<<<Sh<<<SH &T<ts<<<Ts<<<TS &Y<ƴ<<<ʼy<<<''y<<<Ƴ<<<ʼY<<<''Y
+haw	&a<e<<<E<i<<<I<o<<<O<u<<<U &w<ʻ
+he	&[before 2]''<<׳ &[before 2]'\"'<<״
+hi	&ॐ<ं<<ँ<ः
+hr	&C<č<<<Č<ć<<<Ć &D<dž<<<ǆ<<<Dž<<<ǅ<<<DŽ<<<Ǆ<đ<<<Đ &L<lj<<<ǉ<<<Lj<<<ǈ<<<LJ<<<Ǉ &N<nj<<<ǌ<<<Nj<<<ǋ<<<NJ<<<Ǌ &S<š<<<Š &Z<ž<<<Ž
+hu	&C<cs<<<cS<<<Cs<<<CS &D<dz<<<dZ<<<Dz<<<DZ &DZ<dzs<<<dzS<<<dZs<<<dZS<<<Dzs<<<DzS<<<DZs<<<DZS &G<gy<<<gY<<<Gy<<<GY &L<ly<<<lY<<<Ly<<<LY &N<ny<<<nY<<<Ny<<<NY &S<sz<<<sZ<<<Sz<<<SZ &T<ty<<<tY<<<Ty<<<TY &Z<zs<<<zS<<<Zs<<<ZS &O<ö<<<Ö<<ő<<<Ő &U<ü<<<Ü<<ű<<<Ű &cs=ccs/cs=ccS/cS=cCs/Cs=cCS/CS &Cs=Ccs/cs=CcS/cS=CCs/Cs &CS=CCS/CS &dz=ddz/dz=ddZ/dZ=dDz/Dz=dDZ/DZ &Dz=Ddz/dz=DdZ/dZ=DDz/Dz &DZ=DDZ/DZ &dzs=ddzs/dzs=ddzS/dzS=ddZs/dZs=ddZS/dZS=dDzs/Dzs=dDzS/DzS=dDZs/DZs =dDZS/DZS &Dzs=Ddzs/dzs=DdzS/dzS=DdZs/dZs=DdZS/dZS=DDzs/Dzs=DDzS/DzS=DDZs/DZs &DZS=DDZS/DZS &gy=ggy/gy=ggY/gY=gGy/Gy=gGY/GY &Gy=Ggy/gy=GgY/gY=GGy/Gy &GY=GGY/GY &ly=lly/ly=llY/lY=lLy/Ly=lLY/LY &Ly=Lly/ly=LlY/lY=LLy/Ly &LY=LLY/LY &ny=nny/ny=nnY/nY=nNy/Ny=nNY/NY &Ny=Nny/ny=NnY/nY=NNy/Ny &NY=NNY/NY &sz=ssz/sz=ssZ/sZ=sSz/Sz=sSZ/SZ &Sz=Ssz/sz=SsZ/sZ=SSz/Sz &SZ=SSZ/SZ &ty=tty/ty=ttY/tY=tTy/Ty=tTY/TY &Ty=Tty/ty=TtY/tY=TTy/Ty &TY=TTY/TY &zs=zzs/zs=zzS/zS=zZs/Zs=zZS/ZS &Zs=Zzs/zs=ZzS/zS=ZZs/Zs &ZS=ZZS/ZS
+hy	&ք<և<<<Եւ
+ig	&B<ch<<<Ch<<<CH &G<gb<<<Gb<<<GB<gh<<<Gh<<<GH<gw<<<Gw<<<GW &I<ị<<<Ị &K<kp<<<Kp<<<KP<kw<<<Kw<<<KW &N<ṅ<<<Ṅ<nw<<<Nw<<<NW<ny<<<Ny<<<NY &O<ọ<<<Ọ &S<sh<<<Sh<<<SH &U<ụ<<<Ụ
+is	&[before 1]b<á<<<Á &d<<đ<<<Đ<ð<<<Ð &[before 1]f<é<<<É &[before 1]j<í<<<Í &[before 1]p<ó<<<Ó &[before 1]v<ú<<<Ú &[before 1]z<ý<<<Ý &[before 1]ǀ<æ<<<Æ<<ä<<<Ä<ö<<<Ö<<ø<<<Ø<å<<<Å
+kk	&Е<ё<<<Ё &Ұ<ү<<<Ү &[before 1]ь<і<<<І
+kl	&D<<đ<<<Đ<<ð<<<Ð &Q<<ĸ<<<K'' &t<<<þ/h &T<<<Þ/H &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<æ<<<Æ<<ä<<<Ä<<ę<<<Ę<ø<<<Ø<<ö<<<Ö<<ő<<<Ő<<œ<<<Œ<å<<<Å
+kn	&ಔ<ಂ<ಃ<ೱ<ೲ
+kok	&ॐ<ं<<ँ<ः &ह<ळ <क्ष
+lkt	&C<č<<<Č &G<ǧ<<<Ǧ &H<ȟ<<<Ȟ &S<š<<<Š &Z<ž<<<Ž
+ln	&E<ɛ<<<Ɛ &O<<ɔ<<<Ɔ
+lt	&̀=̇̀ &́=̇́ &̃=̇̃ &A<<ą<<<Ą &C<č<<<Č &E<<ę<<<Ę<<ė<<<Ė &I<<į<<<Į<<y<<<Y &S<š<<<Š &U<<ų<<<Ų<<ū<<<Ū &Z<ž<<<Ž
+lv	&[before 1]D<č<<<Č &[before 1]H<ģ<<<Ģ &[before 1]L<ķ<<<Ķ &[before 1]M<ļ<<<Ļ &[before 1]O<ņ<<<Ņ &[before 1]S<ŗ<<<Ŗ &[before 1]T<š<<<Š &[before 1]Ʒ<ž<<<Ž
+mk	[suppressContractions [Ии]] &ԃ<ѓ<<<Ѓ &ћ<ќ<<<Ќ
+ml	&ഃ<<ഽ &\u0D4C<<\u0D57 &ക്<<ക്\u200D<<<ൿ &ണ്<<ണ്\u200D<<<ൺ &ന്<<ന്\u200D<<<ൻ &ര്<<ര്\u200D<<<ർ &ല്<<ല്\u200D<<<ൽ &ള്<<ള്\u200D<<<ൾ &മ്<<ം &ന്<<<ൻ്
+mr	&ॐ<ं<<ँ<ः &ह<ळ <क्ष <ज्ञ
+mt	&[before 1]c<ċ<<<Ċ &[before 1]g<ġ<<<Ġ &[before 1]h<għ<<<gĦ<<<Għ<<<GĦ &[before 1]i<ħ<<<Ħ &[before 1]z<ż<<<Ż
+nb	&D<<đ<<<Đ<<ð<<<Ð &t<<<þ/h &T<<<Þ/H &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<æ<<<Æ<<ä<<<Ä<<ę<<<Ę<ø<<<Ø<<ö<<<Ö<<ő<<<Ő<<œ<<<Œ<å<<<Å<<aa<<<Aa<<<AA
+nn	&D<<đ<<<Đ<<ð<<<Ð &t<<<þ/h &T<<<Þ/H &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<æ<<<Æ<<ä<<<Ä<<ę<<<Ę<ø<<<Ø<<ö<<<Ö<<ő<<<Ő<<œ<<<Œ<å<<<Å<<aa<<<Aa<<<AA
+nso	&E<ê<<<Ê &O<ô<<<Ô &S<š<<<Š
+om	&Z<ch<<<Ch<<<CH<dh<<<Dh<<<DH<kh<<<Kh<<<KH<ny<<<Ny<<<NY<ph<<<Ph<<<PH<sh<<<Sh
+or	&ଔ<ଁ<ଂ<ଃ &ହ<କ୍ଷ &ଯ<<ୟ
+pa	&ੱ<<ੰ<<ਂ<<ਁ<<਼ &ੜ<੍
+pl	&A<ą<<<Ą &C<ć<<<Ć &E<ę<<<Ę &L<ł<<<Ł &N<ń<<<Ń &O<ó<<<Ó &S<ś<<<Ś &Z<ź<<<Ź<ż<<<Ż
+ro	&A<ă<<<Ă<â<<<Â &I<î<<<Î &S<ş=ș<<<Ş=Ș &T<ţ=ț<<<Ţ=Ț
+sa	&ॐ<ं<<ँ<ः &ह<ळ <क्ष <ज्ञ
+se	&[before 1]b<á<<<Á &[before 1]d<č <<<Č<ʒ <<<Ʒ<ǯ <<<Ǯ &[before 1]e<đ <<<Đ<<ð <<<Ð &[before 1]h<ǧ <<<Ǧ<ǥ <<<Ǥ &[before 1]l<ǩ <<<Ǩ &[before 1]o<ŋ <<<Ŋ<<ń <<<Ń<<ñ <<<Ñ &[before 1]t<š <<<Š &[before 1]u<ŧ <<<Ŧ<<þ <<<Þ &y<<ü <<<Ü<<ű <<<Ű &[before 1]ǀ <ž <<<Ž<ø <<<Ø<<œ <<<Œ<æ <<<Æ<å <<<Å<<ȧ <<<Ȧ<ä <<<Ä<<ã <<<Ã<ö <<<Ö<<ő <<<Ő<<õ <<<Õ<<ô <<<Ô<<ǫ <<<Ǫ
+si	&ඖ<ං<ඃ &ඥ<ඤ
+si-u-co-dict	&ඖ<ං<ඃ &ජ්ඤ<<ඥ
+sk	&A<ä<<<Ä &C<č<<<Č &H<ch<<<cH<<<Ch<<<CH &O<ô<<<Ô &R<ř<<<Ř &S<š<<<Š &Z<ž<<<Ž
+sl	&C<č<<<Č &S<š<<<Š &Z<ž<<<Ž
+sq	&[before 1]D<ç<<<Ç &[before 1]E<dh<<<dH<<<Dh<<<DH &[before 1]F<ë<<<Ë &[before 1]H<gj<<<gJ<<<Gj<<<GJ &[before 1]M<ll<<<lL<<<Ll<<<LL &[before 1]O<nj<<<nJ<<<Nj<<<NJ &[before 1]S<rr<<<rR<<<Rr<<<RR &[before 1]T<sh<<<sH<<<Sh<<<SH &[before 1]U<th<<<tH<<<Th<<<TH &[before 1]Y<xh<<<xH<<<Xh<<<XH &[before 1]Ʒ<zh<<<zH<<<Zh<<<ZH
+sr	[suppressContractions [Ии]]
+sv	&D<<đ<<<Đ<<ð<<<Ð &t<<<þ/h &T<<<Þ/H &v<<<V<<w<<<W &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<å<<<Å<ä<<<Ä<<æ<<<Æ<<ę<<<Ę<ö<<<Ö<<ø<<<Ø<<ő<<<Ő<<œ<<<Œ<<ô<<<Ô
+sv-u-co-reformed	&D<<đ<<<Đ<<ð<<<Ð &t<<<þ/h &T<<<Þ/H &Y<<ü<<<Ü<<ű<<<Ű &[before 1]ǀ<å<<<Å<ä<<<Ä<<æ<<<Æ<<ę<<<Ę<ö<<<Ö<<ø<<<Ø<<ő<<<Ő<<œ<<<Œ<<ô<<<Ô
+ta	&ஔ<ஂ<ஃ &ஹ<க்ஷ &[before 1]க<க் &[before 1]ங<ங் &[before 1]ச<ச் &[before 1]ஞ<ஞ் &[before 1]ட<ட் &[before 1]ண<ண் &[before 1]த<த் &[before 1]ந<ந் &[before 1]ப<ப் &[before 1]ம<ம் &[before 1]ய<ய் &[before 1]ர<ர் &[before 1]ல<ல் &[before 1]வ<வ் &[before 1]ழ<ழ் &[before 1]ள<ள் &[before 1]ற<ற் &[before 1]ன<ன் &[before 1]ஜ<ஜ் &[before 1]ஶ<ஶ் &[before 1]ஷ<ஷ் &[before 1]ஸ<ஸ் &[before 1]ஹ<ஹ் &[before 1]க்ஷ<க்ஷ்
+te	&ఔ<ఁ<ం<ః
+th	&[before 1]๚<ฯ &๛<ๆ &๎<<์ &[before 1]ะ<ํ &า<<<ๅ &าํ<<<ํา<<<ำ &ํๅ<<<ๅํ &ไ<ฺ
+tn	&E<ê<<<Ê &O<ô<<<Ô &S<š<<<Š
+to	&n<ng<<<Ng<<<NG<<<ŋ<<<Ŋ &z<ʻ<<<ʽ &a<<á<<<Á<<ā<<<Ā &e<<é<<<É<<ē<<<Ē &i<<í<<<Í<<ī<<<Ī &o<<ó<<<Ó<<ō<<<Ō &u<<ú<<<Ú<<ū<<<Ū
+tr	&C<ç<<<Ç &G<ğ<<<Ğ &[before 1]i<ı<<<I &i<<<İ &O<ö<<<Ö &S<ş<<<Ş &U<ü<<<Ü
+uk	&Г<ґ<<<Ґ &ꙇ<ї<<<\uA676<<<Ї
+ur	&ا<<أ<آ<ب<بھ<پ<پھ<ت<تھ<ٹ<ٹھ<ث<ج<جھ<چ<چھ<ح<خ<د<دھ<ڈ<ڈھ<ذ<ر<رھ<ڑ<ڑھ<ز<ژ<س<ش<ص<ض<ط<ظ <ع<غ<ف<ق<ک<کھ<گ<گھ<ل<لھ<م<مھ<ن<نھ<ں<ںھ<و<<ؤ<وھ<ہ<<ۂ<ھ<ۃ<ء<ی<<ئ<یھ<ے<<ۓ &\u0652<<\u064E<<\u0650<<\u064F<<\u0670<<\u0656<<\u0657<<\u064B<<\u064D<<\u064C<<\u0654 <<\u0651<<\u0658<<\u0653 &[last tertiary ignorable]<<<\u0610<<<\u0611<<<\u0613<<<\u0612<<<\u0614
+vi	&̀<<̉<<̃<<́<<̣ &a<ă<<<Ă<â<<<Â &d<đ<<<Đ &e<ê<<<Ê &o<ô<<<Ô<ơ<<<Ơ &u<ư<<<Ư
+vo	&A<ä<<<Ä &O<ö<<<Ö &U<ü<<<Ü
+wae	&á=aa &ã=ää &é=ee &í=ii &ó=oo &õ=öö &č=ch &š=sch &ú=uu &ũ=üü
+wo	&A<à<<<À &E<é<<<É<ë<<<Ë &N<ñ<<<Ñ<ŋ<<<Ŋ &O<ó<<<Ó
+yo	&E<ẹ<<<Ẹ &G<gb<<<Gb<<<GB &O<ọ<<<Ọ &S<ṣ<<<Ṣ
+zh	&[before 2]a<<ā<<<Ā<<á<<<Á<<ǎ<<<Ǎ<<à<<<À &[before 2]e<<ē<<<Ē<<é<<<É<<ě<<<Ě<<è<<<È &e<<ê̄<<<Ê̄<<ế<<<Ế<<ê̌<<<Ê̌<<ề<<<Ề<<ê<<<Ê &[before 2]i<<ī<<<Ī<<í<<<Í<<ǐ<<<Ǐ<<ì<<<Ì &[before 2]m<<m̄<<<M̄<<ḿ<<<Ḿ<<m̌<<<M̌<<m̀<<<M̀ &[before 2]n<<n̄<<<N̄<<ń<<<Ń<<ň<<<Ň<<ǹ<<<Ǹ &[before 2]o<<ō<<<Ō<<ó<<<Ó<<ǒ<<<Ǒ<<ò<<<Ò &[before 2]u<<ū<<<Ū<<ú<<<Ú<<ǔ<<<Ǔ<<ù<<<Ù &U<<ǖ<<<Ǖ<<ǘ<<<Ǘ<<ǚ<<<Ǚ<<ǜ<<<Ǜ<<ü<<<Ü

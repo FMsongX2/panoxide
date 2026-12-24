@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language name="Default" version="1" kateversion="5.0" section="Other" extensions="*.txt" author="The panoxide authors" license="MIT">
+  <highlighting>
+    <contexts>
+      <context name="Text" attribute="Text" lineEndContext="#stay"/>
+    </contexts>
+    <itemDatas>
+      <itemData name="Text" defStyleNum="dsNormal"/>
+    </itemDatas>
+  </highlighting>
+</language>

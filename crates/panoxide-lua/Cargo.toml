@@ -1,0 +1,21 @@
+[package]
+name = "panoxide-lua"
+description = "Lua filters, readers and writers for panoxide"
+version.workspace = true
+edition.workspace = true
+license = "(MIT OR Apache-2.0) AND MIT"
+repository.workspace = true
+links = "panoxide_lua_vendor"
+
+[dependencies]
+panoxide-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+panoxide-layout.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+flate2 = "1"
+mlua-sys = { version = "0.14", features = ["lua54", "vendored"] }
+
+[build-dependencies]
+cc = "1"

@@ -1,0 +1,16 @@
+[package]
+name = "panoxide-docx-reader"
+description = "Word (docx) reader for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-math.workspace = true
+panoxide-bib.workspace = true
+panoxide-xml.workspace = true
+quick-xml = { version = "0.42", default-features = false, features = ["escape-html"] }
+serde_json.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }

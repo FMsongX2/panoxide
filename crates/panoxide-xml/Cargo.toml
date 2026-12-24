@@ -1,0 +1,21 @@
+[package]
+name = "panoxide-xml"
+description = "DocBook, JATS, TEI, FB2, OPML, ICML and other XML formats for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-bib.workspace = true
+panoxide-citeproc.workspace = true
+panoxide-core.workspace = true
+panoxide-highlight.workspace = true
+panoxide-html.workspace = true
+panoxide-html-reader.workspace = true
+panoxide-layout.workspace = true
+panoxide-markdown-reader.workspace = true
+panoxide-markdown-writer.workspace = true
+panoxide-math.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true

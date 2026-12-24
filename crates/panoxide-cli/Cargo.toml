@@ -1,0 +1,48 @@
+[package]
+name = "panoxide-cli"
+description = "Command-line document converter compatible with pandoc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "panoxide"
+path = "src/main.rs"
+
+[dependencies]
+tiny_http = { version = "0.12", default-features = false }
+panoxide-ast.workspace = true
+panoxide-core.workspace = true
+serde_json.workspace = true
+panoxide-native.workspace = true
+panoxide-commonmark.workspace = true
+panoxide-markdown-reader.workspace = true
+panoxide-markdown-writer.workspace = true
+panoxide-html.workspace = true
+panoxide-html-reader.workspace = true
+panoxide-latex.workspace = true
+panoxide-latex-reader.workspace = true
+panoxide-context.workspace = true
+panoxide-docx.workspace = true
+panoxide-docx-reader.workspace = true
+panoxide-odt.workspace = true
+panoxide-epub.workspace = true
+panoxide-pptx.workspace = true
+panoxide-xml.workspace = true
+panoxide-rst.workspace = true
+panoxide-org.workspace = true
+panoxide-typst.workspace = true
+panoxide-wiki.workspace = true
+panoxide-roff.workspace = true
+panoxide-data.workspace = true
+panoxide-bib.workspace = true
+panoxide-template.workspace = true
+panoxide-citeproc.workspace = true
+panoxide-highlight.workspace = true
+panoxide-layout.workspace = true
+panoxide-lua.workspace = true
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "png", "tiff", "webp"] }
+ureq = { version = "2.12", default-features = false, features = ["tls", "gzip"] }
+# The implementation ureq already uses; here for checksums.
+ring = "0.17"

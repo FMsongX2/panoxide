@@ -1,0 +1,16 @@
+[package]
+name = "panoxide-citeproc"
+description = "Citation processing with CSL styles for panoxide"
+version.workspace = true
+edition.workspace = true
+license = "(MIT OR Apache-2.0) AND CC-BY-SA-3.0"
+repository.workspace = true
+
+[dependencies]
+panoxide-bib.workspace = true
+panoxide-core.workspace = true
+roxmltree = "0.21"
+unicode-normalization.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

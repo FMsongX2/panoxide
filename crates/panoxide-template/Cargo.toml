@@ -1,0 +1,13 @@
+[package]
+name = "panoxide-template"
+description = "Pandoc-compatible template engine and default templates"
+version.workspace = true
+edition.workspace = true
+license = "MIT OR Apache-2.0 AND BSD-3-Clause"
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+serde_json.workspace = true
+panoxide-layout.workspace = true
+indexmap = "2"

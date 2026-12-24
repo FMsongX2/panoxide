@@ -1,0 +1,11 @@
+[package]
+name = "panoxide-commonmark"
+description = "Readers for CommonMark, GitHub-Flavored Markdown and commonmark_x"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+unicode-normalization.workspace = true

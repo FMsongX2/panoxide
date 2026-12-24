@@ -1,0 +1,140 @@
+The syntax definitions in crates/panoxide-highlight/syntaxes (except
+default.xml) come from KDE's syntax-highlighting repository,
+https://invent.kde.org/frameworks/syntax-highlighting. They are unmodified and
+keep their own notices. The file, its authors as stated in it, and the
+revision it was taken from:
+
+Under the MIT license:
+
+  abnf.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision 8054c92b197b)
+  alert.xml: Dominik Haumann (dhaumann@kde.org) (revision 06d7258d077b)
+  asciidoc.xml: Andreas Gratzer (revision f8b28165b3a6)
+  cabal.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision f8b28165b3a6)
+  changelog.xml: Dominik Haumann (dhaumann@kde.org) (revision f8b28165b3a6)
+  cobol.xml: Jonathan Poelen (jonathan.poelen@gmail.com);github.com/MihailJP (revision f8b28165b3a6)
+  coffee.xml: Max Shawabkeh (max99x@gmail.com) (revision c2bee382c3ba)
+  comments.xml: Alex Turbov (i.zaufi@gmail.com) (revision f8b28165b3a6)
+  commonlisp.xml: Dominik Haumann (dhaumann@kde.org) (revision 90872562dcaf)
+  csv.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision e48ce21d3281)
+  dart.xml: Waqar Ahmed (waqar.17a@gmail.com) (revision 7a26284bd919)
+  dockerfile.xml: James Turnbull (james@lovedthanlost.net) (revision c074b8a455d2)
+  doxygen.xml: Dominik Haumann (dhaumann@kde.org) (revision 9358c36c9220)
+  doxygenlua.xml: Dominik Haumann (dhaumann@kde.org) (revision 2adaa681e77f)
+  elixir-eex.xml: Jade Pfeiffer (jade@pfeiffer.codes) (revision 40cf5c7b6ab5)
+  elixir-heex.xml: Jade Pfeiffer (jade@pfeiffer.codes) (revision 40cf5c7b6ab5)
+  elm.xml: Bonghyun Kim (bonghyun.d.kim@gmail.com) (revision f8b28165b3a6)
+  email.xml: Volker Krause (vkrause@kde.org) (revision f8b28165b3a6)
+  fortran-fixed.xml: Franchin Matteo (fnch@libero.it) (revision f8b28165b3a6)
+  fortran-free.xml: Franchin Matteo (fnch@libero.it), Janus Weil (revision f8b28165b3a6)
+  gleam.xml: Louis Guichard (kde@glpda.net) (revision 4ea6a38e9ae8)
+  gpr.xml: Léo Germond (germond@adacore.com) (revision 4dffb384a7e7)
+  graphql.xml: Volker Krause (vkrause@kde.org) (revision 91f600200457)
+  haxe.xml: Chad Joan (revision f8b28165b3a6)
+  javascript-react.xml: Nibaldo González (nibgonz@gmail.com) (revision 72b4daba8c64)
+  jinja.xml: zoltan.gera@qt.io (revision 89f6ba47a767)
+  julia.xml: KDE contributors (revision c2bee382c3ba)
+  logfile.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision d1ab871489e1)
+  mermaid.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision ccb31f722406)
+  mips.xml: Dominik Haumann (dhaumann@kde.org) (revision c2bee382c3ba)
+  modelines.xml: Alex Turbov (i.zaufi@gmail.com) (revision 72b4daba8c64)
+  modula-2.xml: B. Kowarsch (trijezdci@github) (revision f8b28165b3a6)
+  mustache.xml: Nibaldo González (nibgonz@gmail.com), based on the HTML highlighter by Wilbert Berendsen (wilbert@kde.nl) (revision 706a51f96abd)
+  nginx.xml: Jyrki Gadinger (nilsding@nilsding.org) (revision 244eda0a952a)
+  ninja.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision f8b28165b3a6)
+  nix.xml: Katalin Rebhan <me@dblsaiko.net> (revision 642aaac63127)
+  odin.xml: Akseli Lahtinen (akselmo@akselmo.dev) (revision a559f8aca014)
+  orgmode.xml: Gary Wang (revision 12088b822105)
+  powershell.xml: Motoki Kashihara (motoki8791@gmail.com); Michael Lombardi (Michael.T.Lombardi@outlook.com) (revision eb56d8427a6d)
+  qml.xml: Milian Wolff (mail@milianw.de) (revision f01f15d2f819)
+  racket.xml: slbtty(shenlebantongying@gmail.com) (revision c2bee382c3ba)
+  raku.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision ac8eb1176b86)
+  rdoc.xml: Aaron Puchert (revision f8b28165b3a6)
+  rust.xml: The Rust Project Developers (revision 57bbff88cdb7)
+  sas.xml: Michael Walshe (michael.j.t.walshe@gmail.com) (revision e485d0b26719)
+  sass.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision 4a2e90f6afb6)
+  scheme.xml: Dominik Haumann (dhaumann@kde.org) (revision 796b1775b26d)
+  sml.xml: Christoph Cullmann (cullmann@kde.org) (revision f8b28165b3a6)
+  sparql.xml: Damian Oswald (damian.oswald@protonmail.com) (revision 6233d506712a)
+  spdx-comments.xml: Alex Turbov (i.zaufi@gmail.com) (revision cc70432064ba)
+  stan.xml: KDE contributors (revision a559f8aca014)
+  swift.xml: I. Elland (igor@elland.me) (revision a559f8aca014)
+  terraform.xml: Thuck (denisdoria@gmail.com) (revision eb211afa11f8)
+  tlaplus.xml: Younes (dev@younes.io) (revision a559f8aca014)
+  todo.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision f8b28165b3a6)
+  typescript.xml: Nibaldo González (nibgonz@gmail.com) (revision 91f600200457)
+  typst.xml: Katalin Rebhan <me@dblsaiko.net> (revision 63bfefae5de2)
+  zig.xml: Waqar Ahmed (waqar.17a@gmail.com) (revision 4e5d1a962459)
+  zsh.xml: Jonathan Poelen (jonathan.poelen@gmail.com) (revision edca189f58ee)
+
+Under BSD licenses (markdown.xml is dual-licensed under the GPL and BSD):
+
+  m4.xml: Jaak Ristioja (revision f8b28165b3a6)
+  markdown.xml: Darrin Yeager, Claes Holmerson (revision 12088b822105)
+  purescript.xml: Gleb Popov (6yearold@gmail.com) (revision f8b28165b3a6)
+  tcl.xml: KDE contributors (revision 226bf20266b6)
+
+Under the WTFPL:
+
+  nim.xml: github.com/juancarlospaco (revision f8b28165b3a6)
+
+------------------------------------------------------------------------------
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------------
+BSD 3-Clause License
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------------
+            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+                    Version 2, December 2004
+
+ Copyright (C) 2004 Sam Hocevar <sam@hocevar.net>
+
+ Everyone is permitted to copy and distribute verbatim or modified
+ copies of this license document, and changing it is allowed as long
+ as the name is changed.
+
+            DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
+   TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
+
+  0. You just DO WHAT THE FUCK YOU WANT TO.

@@ -1,0 +1,58 @@
+<!-- Style sheet and script of panoxide for DZSlides documents. They are
+     replaced by the end of `dzslides/template.html` in the data directory. -->
+<div id="progress-bar"></div>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body > section { position: absolute; inset: 0; padding: 5vmin; overflow: auto; visibility: hidden; }
+  body > section[aria-selected] { visibility: visible; }
+  [role="note"] { display: none; }
+  .incremental > * { visibility: hidden; }
+  .incremental > .shown { visibility: inherit; }
+  #progress-bar { position: fixed; left: 0; bottom: 0; height: 2px; background: currentColor; z-index: 1; }
+</style>
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll("body > section"));
+    var bar = document.getElementById("progress-bar");
+    var current = 0;
+
+    function steps() {
+      return Array.prototype.slice.call(slides[current].querySelectorAll(".incremental > *"));
+    }
+
+    // Shows a slide with all or none of its steps.
+    function show(index, complete) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].removeAttribute("aria-selected");
+      current = index;
+      slides[current].setAttribute("aria-selected", "true");
+      steps().forEach(function (s) { s.classList.toggle("shown", complete); });
+      bar.style.width = (100 * (current + 1) / slides.length) + "%";
+      history.replaceState(null, "", "#" + (current + 1));
+    }
+
+    function forward() {
+      var next = steps().filter(function (s) { return !s.classList.contains("shown"); })[0];
+      if (next) next.classList.add("shown"); else show(current + 1, false);
+    }
+
+    function back() {
+      var last = steps().filter(function (s) { return s.classList.contains("shown"); }).pop();
+      if (last) last.classList.remove("shown"); else show(current - 1, true);
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      switch (e.key) {
+        case "ArrowRight": case "ArrowDown": case "PageDown": case " ": forward(); break;
+        case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace": back(); break;
+        case "Home": show(0, false); break;
+        case "End": show(slides.length - 1, true); break;
+        default: return;
+      }
+      e.preventDefault();
+    });
+    if (slides.length) show(Math.min(Math.max(parseInt(location.hash.slice(1), 10) || 1, 1), slides.length) - 1, false);
+  })();
+</script>

@@ -1,0 +1,21 @@
+[package]
+name = "panoxide-wiki"
+description = "Wiki and lightweight markup formats for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-html.workspace = true
+panoxide-layout.workspace = true
+panoxide-math.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+panoxide-html-reader.workspace = true
+panoxide-latex-reader.workspace = true
+unicode-general-category = "1"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -1,0 +1,16 @@
+[package]
+name = "panoxide-org"
+description = "Org mode reader and writer for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-latex-reader.workspace = true
+panoxide-math.workspace = true
+panoxide-layout.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+unicode-properties = { version = "0.1.4", default-features = false, features = ["general-category"] }

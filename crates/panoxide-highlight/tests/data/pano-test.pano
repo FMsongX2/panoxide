@@ -1,0 +1,15 @@
+# heading note
+if x THEN iffy 12u 3.5 a1 Note, noted
+  - item - "a\n\q" b
+"open
+"joined \
+still" text
+<b>bold <i>x</b></i> if</b> y
+<b>empty
+
+</b> done
+a <<EOT 1
+<b> EOTX "s"
+EOT if
+line \
+next

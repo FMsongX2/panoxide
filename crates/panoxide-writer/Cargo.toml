@@ -1,0 +1,13 @@
+[package]
+name = "panoxide-writer"
+description = "Document transformations shared by panoxide writers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-layout.workspace = true
+panoxide-native.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }

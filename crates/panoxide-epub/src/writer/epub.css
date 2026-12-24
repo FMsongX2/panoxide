@@ -1,0 +1,106 @@
+/* Default style sheet for books. */
+
+body {
+  margin: 5%;
+  text-align: justify;
+  font-size: medium;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-align: left;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h1.title {
+  margin-top: 4em;
+}
+
+p.subtitle {
+  font-size: 1.2em;
+}
+
+ol.toc {
+  padding-left: 1.5em;
+  list-style-type: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+figure {
+  margin: 1em 0;
+  text-align: center;
+}
+
+blockquote {
+  margin: 1em 2em;
+}
+
+code {
+  font-family: monospace;
+  white-space: pre-wrap;
+}
+
+pre {
+  margin: 1em 0;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+table {
+  margin: 1em auto;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.25em 0.5em;
+  vertical-align: top;
+}
+
+thead th {
+  border-bottom: 1px solid;
+}
+
+.smallcaps,
+span.smallcaps {
+  font-variant: small-caps;
+}
+
+span.underline {
+  text-decoration: underline;
+}
+
+div.column {
+  display: inline-block;
+  width: 50%;
+  vertical-align: top;
+}
+
+div.hanging-indent {
+  margin-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+ul.task-list {
+  list-style: none;
+}
+
+a.footnote-ref {
+  vertical-align: super;
+  font-size: smaller;
+}
+
+.math.display {
+  display: block;
+  margin: 0.5em auto;
+  text-align: center;
+}

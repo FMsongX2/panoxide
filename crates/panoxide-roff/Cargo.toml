@@ -1,0 +1,19 @@
+[package]
+name = "panoxide-roff"
+description = "man, mdoc, ms, POD, Texinfo and ANSI formats for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-highlight.workspace = true
+panoxide-layout.workspace = true
+panoxide-markdown-writer.workspace = true
+panoxide-math.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,2088 @@
+.module pandoc
+The main module: constructors for all parts of a document, conversion from and
+to text, and a few helpers.
+.field pandoc.readers table
+A table whose keys are the names of the supported input formats.
+.field pandoc.writers table
+A table whose keys are the names of the supported output formats.
+.field pandoc.DefaultStyle string
+DefaultStyle
+.field pandoc.Example string
+Example
+.field pandoc.Decimal string
+Decimal
+.field pandoc.LowerRoman string
+LowerRoman
+.field pandoc.UpperRoman string
+UpperRoman
+.field pandoc.LowerAlpha string
+LowerAlpha
+.field pandoc.UpperAlpha string
+UpperAlpha
+.field pandoc.DefaultDelim string
+DefaultDelim
+.field pandoc.Period string
+Period
+.field pandoc.OneParen string
+OneParen
+.field pandoc.TwoParens string
+TwoParens
+.field pandoc.SingleQuote string
+SingleQuote
+.field pandoc.DoubleQuote string
+DoubleQuote
+.field pandoc.DisplayMath string
+DisplayMath
+.field pandoc.InlineMath string
+InlineMath
+.field pandoc.AlignLeft string
+AlignLeft
+.field pandoc.AlignRight string
+AlignRight
+.field pandoc.AlignCenter string
+AlignCenter
+.field pandoc.AlignDefault string
+AlignDefault
+.field pandoc.AuthorInText string
+AuthorInText
+.field pandoc.SuppressAuthor string
+SuppressAuthor
+.field pandoc.NormalCitation string
+NormalCitation
+.field pandoc.Inline table
+Holds the constructors of inline elements in its field `constructors`.
+.field pandoc.Block table
+Holds the constructors of block elements in its field `constructors`.
+.function pandoc.Pandoc (blocks[, meta])
+.param blocks Blocks
+document contents
+.param meta Meta
+document metadata
+.result Pandoc
+new Pandoc document
+.function pandoc.Meta (meta)
+.param meta table
+table containing meta information
+.result table
+new Meta table
+.function pandoc.MetaBlocks (content)
+Creates a value to be used as a MetaBlocks value in meta
+data; creates a copy of the input list via `pandoc.Blocks`,
+discarding all non-list keys.
+.param content Blocks
+block content
+.result Blocks
+list of Block elements
+.function pandoc.MetaBool (bool)
+.param bool boolean
+true or false
+.result boolean
+input, unchanged
+.function pandoc.MetaInlines (inlines)
+Creates a value to be used as a MetaInlines value in meta
+data; creates a copy of the input list via `pandoc.Inlines`,
+discarding all non-list keys.
+.param inlines Inlines
+inline elements
+.result Inlines
+list of Inline elements
+.function pandoc.MetaList (values)
+Creates a value to be used as a MetaList in meta data;
+creates a copy of the input list via `pandoc.List`,
+discarding all non-list keys.
+.param values MetaValue|{MetaValue,...}
+value, or list of values
+.result List
+list of meta values
+.function pandoc.MetaMap (key_value_map)
+Creates a value to be used as a MetaMap in meta data; creates
+a copy of the input table, keeping only pairs with string
+keys and discards all other keys.
+.param key_value_map table
+a string-indexed map of meta values
+.result table
+map of meta values
+.function pandoc.MetaString (s)
+Creates a value to be used as a MetaString in meta data; this
+is the identity function for boolean values and exists only
+for completeness.
+.param s string
+string value
+.result string
+unchanged input
+.function pandoc.BlockQuote (content)
+Creates a block quote element
+.param content Blocks
+block content
+.result Block
+BlockQuote element
+.function pandoc.BulletList (items)
+Creates a bullet list.
+.param items {Blocks,...}
+list items
+.result Block
+BulletList element
+.function pandoc.CodeBlock (text[, attr])
+Creates a code block element.
+.param text string
+code string
+.param attr Attr
+element attributes
+.result Block
+CodeBlock element
+.function pandoc.DefinitionList (content)
+Creates a definition list, containing terms and their explanation.
+.param content {{Inlines, {Blocks,...}},...}
+definition items
+.result Block
+DefinitionList element
+.function pandoc.Div (content[, attr])
+Creates a div element
+.param content Blocks
+block content
+.param attr Attr
+element attributes
+.result Block
+Div element
+.function pandoc.Figure (content[, caption[, attr]])
+Creates a [Figure](Figure){.wikilink} element.
+.param content Blocks
+figure block content
+.param caption Caption
+figure caption
+.param attr Attr
+element attributes
+.result Block
+Figure object
+.function pandoc.Header (level, content[, attr])
+Creates a header element.
+.param level integer
+heading level
+.param content Inlines
+inline content
+.param attr Attr
+element attributes
+.result Block
+Header element
+.function pandoc.HorizontalRule ()
+Creates a horizontal rule.
+.result Block
+HorizontalRule element
+.function pandoc.LineBlock (content)
+Creates a line block element.
+.param content {Inlines,...}
+lines
+.result Block
+LineBlock element
+.function pandoc.OrderedList (items[, listAttributes])
+Creates an ordered list.
+.param items {Blocks,...}
+list items
+.param listAttributes ListAttributes
+list parameters
+.result Block
+OrderedList element
+.function pandoc.Para (content)
+Creates a para element.
+.param content Inlines
+inline content
+.result Block
+Para element
+.function pandoc.Plain (content)
+Creates a plain element.
+.param content Inlines
+inline content
+.result Block
+Plain element
+.function pandoc.RawBlock (format, text)
+Creates a raw content block of the specified format.
+.param format string
+format of content
+.param text string
+raw content
+.result Block
+RawBlock element
+.function pandoc.Table (caption, colspecs, head, bodies, foot[, attr])
+Creates a table element.
+.param caption Caption
+table caption
+.param colspecs {ColSpec,...}
+column alignments and widths
+.param head TableHead
+table head
+.param bodies {TableBody,...}
+table bodies
+.param foot TableFoot
+table foot
+.param attr Attr
+element attributes
+.result Block
+Table element
+.function pandoc.Blocks (block_like_elements)
+Creates a [Blocks](Blocks){.wikilink} list.
+.param block_like_elements Blocks
+List where each element can be treated as a [Block](Block){.wikilink} value, or a single such value.
+.result Blocks
+list of block elements
+.function pandoc.Cite (content, citations)
+Creates a Cite inline element
+.param content Inlines
+placeholder content
+.param citations {Citation,...}
+List of Citations
+.result Inline
+cite element
+.function pandoc.Code (code[, attr])
+Creates a Code inline element
+.param code string
+code string
+.param attr Attr
+additional attributes
+.result Inline
+code element
+.function pandoc.Emph (content)
+Creates an inline element representing emphasized text.
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.Image (caption, src[, title[, attr]])
+Creates an Image element
+.param caption Inlines
+text used to describe the image
+.param src string
+path to the image file
+.param title string
+brief image description
+.param attr Attr
+image attributes
+.result Inline
+Image element
+.function pandoc.LineBreak ()
+Create a LineBreak inline element
+.result Inline
+line break
+.function pandoc.Link (content, target[, title[, attr]])
+Creates a link inline element, usually a hyperlink.
+.param content Inlines
+text for this link
+.param target string
+the link target
+.param title string
+brief link description
+.param attr Attr
+link attributes
+.result Inline
+link element
+.function pandoc.Math (mathtype, text)
+Creates a Math element, either inline or displayed.
+.param mathtype MathType
+rendering specifier
+.param text string
+math content
+.result Inline
+math element
+.function pandoc.Note (content)
+Creates a Note inline element
+.param content Blocks
+footnote block content
+.result Inline
+note
+.function pandoc.Quoted (quotetype, content)
+Creates a Quoted inline element given the quote type and quoted content.
+.param quotetype QuoteType
+type of quotes
+.param content Inlines
+inlines in quotes
+.result Inline
+quoted element
+.function pandoc.RawInline (format, text)
+Creates a raw inline element
+.param format string
+format of content
+.param text string
+string content
+.result Inline
+raw inline element
+.function pandoc.SmallCaps (content)
+Creates text rendered in small caps
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.SoftBreak ()
+Creates a SoftBreak inline element.
+.result Inline
+soft break
+.function pandoc.Space ()
+Create a Space inline element
+.result Inline
+new space
+.function pandoc.Span (content[, attr])
+Creates a Span inline element
+.param content Inlines
+inline content
+.param attr Attr
+additional attributes
+.result Inline
+[Span](Span){.wikilink} object
+.function pandoc.Str (text)
+Creates a Str inline element
+.param text string
+.result Inline
+[Str](Str){.wikilink} object
+.function pandoc.Strikeout (content)
+Creates text which is struck out.
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.Strong (content)
+Creates a Strong element, whose text is usually displayed in a bold font.
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.Subscript (content)
+Creates a Subscript inline element
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.Superscript (content)
+Creates a Superscript inline element
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.Underline (content)
+Creates an Underline inline element
+.param content Inlines
+inline content
+.result Inline
+new object
+.function pandoc.Inlines (inline_like_elements)
+Converts its argument into an [Inlines](Inlines){.wikilink} list:
+
+- copies a list of [Inline](Inline){.wikilink} elements into a fresh list; any
+  string `s` within the list is treated as `pandoc.Str(s)`;
+- turns a single [Inline](Inline){.wikilink} into a singleton list;
+- splits a string into `Str`-wrapped words, treating
+  interword spaces as `Space`s or `SoftBreak`s.
+.param inline_like_elements Inlines
+List where each element can be treated as an [Inline](Inline){.wikilink} value, or just a single such value.
+.result Inlines
+list of inline elements
+.function pandoc.Attr ([identifier[, classes[, attributes]]])
+Create a new set of attributes
+.param identifier string|table|Attr
+element identifier
+.param classes {string,...}
+element classes
+.param attributes table|AttributeList
+table containing string keys and values
+.result Attr
+new Attr object
+.function pandoc.Caption ([long[, short]])
+Creates a new Caption object.
+.param long Blocks
+full caption
+.param short Inlines
+short summary caption
+.result Caption
+new Caption object
+.since 3.6.1
+.function pandoc.Cell (blocks[, align[, rowspan[, colspan[, attr]]]])
+Create a new table cell.
+.param blocks Blocks
+cell contents
+.param align Alignment
+text alignment; defaults to `AlignDefault`
+.param rowspan integer
+number of rows occupied by the cell; defaults to `1`
+.param colspan integer
+number of columns occupied by the cell; defaults to `1`
+.param attr Attr
+cell attributes
+.result Cell
+new Cell object
+.function pandoc.AttributeList (attribs)
+.param attribs table|AttributeList
+an attribute list
+.result AttributeList
+new AttributeList object
+.function pandoc.Citation (id, mode[, prefix[, suffix[, note_num[, hash]]]])
+Creates a single citation.
+.param id string
+citation ID (e.g. BibTeX key)
+.param mode CitationMode
+citation rendering mode
+.param prefix Inlines
+.param suffix Inlines
+.param note_num integer
+note number
+.param hash integer
+hash number
+.result Citation
+new citation object
+.function pandoc.ListAttributes ([start[, style[, delimiter]]])
+Creates a new ListAttributes object.
+.param start integer
+number of the first list item
+.param style string
+style used for list numbering
+.param delimiter string
+delimiter of list numbers
+.result ListAttributes
+new ListAttributes object
+.function pandoc.Row ([cells[, attr]])
+Creates a table row.
+.param cells {Cell,...}
+list of table cells in this row
+.param attr Attr
+row attributes
+.result Row
+new Row object
+.function pandoc.TableBody ([body[, head[, row_head_columns[, attr]]]])
+Creates a table body.
+.param body {Row,...}
+list of table rows
+.param head {Row,...}
+intermediate head
+.param row_head_columns integer
+number of columns taken up by the row head of each row of the TableBody
+.param attr Attr
+table body attributes
+.result TableBody
+new TableBody object
+.function pandoc.TableFoot ([rows[, attr]])
+Creates a table foot.
+.param rows {Row,...}
+list of table rows
+.param attr Attr
+table foot attributes
+.result TableFoot
+new TableFoot object
+.function pandoc.TableHead ([rows[, attr]])
+Creates a table head.
+.param rows {Row,...}
+list of table rows
+.param attr Attr
+table head attributes
+.result TableHead
+new TableHead object
+.function pandoc.SimpleTable (caption, align, widths, header, rows)
+Usage:
+
+    local caption = "Overview"
+    local aligns = {pandoc.AlignDefault, pandoc.AlignDefault}
+    local widths = {0, 0} -- let pandoc determine col widths
+    local headers = {{pandoc.Plain({pandoc.Str "Language"})},
+                     {pandoc.Plain({pandoc.Str "Typing"})}}
+    local rows = {
+      {{pandoc.Plain "Haskell"}, {pandoc.Plain "static"}},
+      {{pandoc.Plain "Lua"}, {pandoc.Plain "Dynamic"}},
+    }
+    simple_table = pandoc.SimpleTable(
+      caption,
+      aligns,
+      widths,
+      headers,
+      rows
+    )
+.param caption Inlines
+table caption
+.param align {Alignment,...}
+column alignments
+.param widths {number,...}
+relative column widths
+.param header {Blocks,...}
+table header row
+.param rows {{Blocks,...},...}
+table rows
+.result SimpleTable
+new SimpleTable object
+.function pandoc.ReaderOptions (opts)
+Creates options for readers from a table of settings or as a copy of another object.
+Settings that are left out get their default.
+.param opts ReaderOptions|table
+Settings by name, or the object to copy. An unknown name is an error.
+.result ReaderOptions
+new object
+.function pandoc.WriterOptions (opts)
+Creates options for writers from a table of settings or as a copy of another object.
+Settings that are left out get their default.
+.param opts WriterOptions|table
+Settings by name, or the object to copy. An unknown name is an error.
+.result WriterOptions
+new object
+.function pandoc.pipe (command, args, input)
+.param command string
+program to run
+.param args {string,...}
+arguments of the program
+.param input string
+text for the standard input of the program
+.returns
+What the program wrote to its standard output. A failure is raised as an error.
+.function pandoc.read (content[, formatspec[, reader_options[, read_env]]])
+.param content string|Sources
+the text, or the contents of a binary file
+.param formatspec string|table
+name of the format, with extensions if needed; `'markdown'` by
+default
+.param reader_options ReaderOptions
+settings for the reader
+.param read_env table
+What the reader can access. Without it, the reader can open files as usual.
+Otherwise it sees only the files in this table: strings in the list part name
+files to load, and the other entries map names to contents.
+.result Pandoc
+the parsed document
+.function pandoc.sha1 (input)
+Hexadecimal SHA-1 digest of a string.
+.param input string
+.result string
+digest of 40 characters
+.function pandoc.walk_block (block, lua_filter)
+.param block Block
+block to start from
+.param lua_filter Filter
+filter functions
+.result Block
+block with the filter applied to its contents
+.function pandoc.walk_inline (inline, lua_filter)
+.param inline Inline
+inline to start from
+.param lua_filter Filter
+filter functions
+.result Inline
+inline with the filter applied to its contents
+.function pandoc.with_state (options, callback)
+Changes settings of the conversion while a function runs, and restores them
+afterwards.
+
+These settings can be given:
+
+- `request_headers`: list of pairs of a name and a value
+
+- `resource_path`: list of directories
+
+- `user_data_dir`: a directory
+.param options table
+new values by name; other names are ignored
+.param callback function
+function that is called without arguments
+.returns
+The results of the call to *callback*.
+.function pandoc.write (doc[, formatspec[, writer_options]])
+Renders a document in an output format.
+
+Usage:
+
+    local doc = pandoc.Pandoc{pandoc.Para{pandoc.Emph 'Hi'}}
+    print(pandoc.write(doc, 'latex'))  --> \emph{Hi}
+.param doc Pandoc
+document to render
+.param formatspec string|table
+name of the format, with extensions if needed; `'html'` by default
+.param writer_options WriterOptions|table
+settings for the writer: an object, or a table with some of its fields
+.result string
+the rendered document
+.function pandoc.write_classic (doc[, writer_options])
+Renders a document with the global functions of a classic custom writer. Calling
+this from a function `Writer` turns such a script into a writer of the new kind.
+.param doc Pandoc
+document to render
+.param writer_options WriterOptions
+settings for the writer: an object, or a table with some of its fields
+.result string
+the rendered document
+.type Pandoc
+.method Pandoc.clone (doc)
+.param doc Pandoc
+self
+.result Pandoc
+cloned Pandoc document
+.method Pandoc.normalize (self)
+Perform a normalization of Pandoc documents. E.g., multiple successive spaces are collapsed, and tables are normalized, so that all rows and columns contain the same number of cells.
+.param self Pandoc
+.result Pandoc
+cloned and normalized document
+.method Pandoc.walk (self, lua_filter)
+.param self Pandoc
+.param lua_filter Filter
+table of filter functions
+.result Pandoc
+modified element
+.type Block
+.method Block.clone (block)
+.param block Block
+self
+.result Block
+cloned Block
+.method Block.show (self)
+.param self Block
+.result string
+Haskell string representation
+.method Block.walk (self, lua_filter)
+.param self Block
+.param lua_filter Filter
+table of filter functions
+.result Block
+modified element
+.type Inline
+.method Inline.clone (Inline)
+.param Inline inline
+self
+.result Inline
+cloned Inline
+.method Inline.walk (self, lua_filter)
+.param self Inline
+.param lua_filter Filter
+table of filter functions
+.result Inline
+modified element
+.module pandoc.cli
+Access to the command line interface.
+.field pandoc.cli.default_options table
+The settings of a conversion without any options.
+.function pandoc.cli.parse_options (args)
+Reads command line arguments like the program itself does. Options that only
+print information and invalid options end the program.
+.param args {string,...}
+the arguments, without the name of the program
+.result table
+the settings that result from the arguments
+.since 3.0
+.function pandoc.cli.repl ([env])
+Starts an interactive interpreter, which is useful for looking around at some point
+of a script. Values given in the table are available as global variables. An empty
+line continues, and `Ctrl-D` ends the interpreter.
+
+Example:
+
+    function Pandoc (doc)
+      pandoc.cli.repl{doc = doc}
+    end
+.param env table
+variables for the interpreter; by default those of the global environment
+.returns
+The results of the last statement, or nothing if the interpreter was left without one.
+.since 3.1.2
+.module pandoc.format
+Information about formats and their extensions.
+.function pandoc.format.all_extensions (format)
+Lists the extensions that a format supports, enabled or not.
+.param format string
+name of the format
+.result FormatExtensions
+names of the supported extensions
+.since 3.0
+.function pandoc.format.default_extensions (format)
+Lists the extensions of a format that are enabled unless turned off.
+.param format string
+name of the format
+.result FormatExtensions
+names of the enabled extensions
+.since 3.0
+.function pandoc.format.extensions (format)
+Maps every extension that a format supports to `true` if it is enabled by default
+and to `false` otherwise. Custom readers and writers can assign the result to the
+global variable `Extensions`.
+.param format string
+name of the format
+.result table
+state of the extensions by name
+.since 3.0
+.function pandoc.format.from_path (path)
+.param path string|{string,...}
+one or more file names
+.result string|nil
+name of the format, or `nil` if no file name has a known extension
+.since 3.1.2
+.module pandoc.image
+Properties of image files.
+.function pandoc.image.size (image[, opts])
+Reads the size of an image from its data.
+
+The result has the fields `width` and `height` in pixels as well as `dpi_horz` and
+`dpi_vert` with the resolution. An image in an unknown format is an error.
+.param image string
+contents of the image file
+.param opts WriterOptions|table
+settings with the resolution to assume
+.result table
+size and resolution of the image
+.since 3.1.13
+.function pandoc.image.format (image)
+Recognizes the format of an image by its data.
+.param image string
+contents of the image file
+.result string|nil
+short name such as `png`, or `nil` for other data
+.since 3.1.13
+.module pandoc.json
+Conversion between Lua values and JSON.
+.field pandoc.json.null light userdata
+Stands for the JSON value `null`.
+.function pandoc.json.decode (str[, pandoc_types])
+Turns JSON into a Lua value. Objects and arrays become tables, and `null` becomes
+[`pandoc.json.null`](#pandoc.json.null).
+
+Objects that have the form of document elements in pandoc's JSON become such
+elements, unless this is turned off.
+.param str string
+JSON text
+.param pandoc_types boolean
+whether to create document elements; `true` by default
+.result any
+the value
+.since 3.1.1
+.function pandoc.json.encode (object)
+Turns a Lua value into JSON. Values with a metamethod `__tojson` are written as the
+result of that function.
+.param object any
+the value
+.result string
+JSON text
+.since 3.1.1
+.module pandoc.layout
+Plain-text document layouting.
+.field pandoc.layout.blankline Doc
+Inserts a blank line unless one exists already.
+.field pandoc.layout.cr Doc
+A carriage return. Does nothing if we're at the beginning of a line; otherwise inserts a newline.
+.field pandoc.layout.empty Doc
+The empty document.
+.field pandoc.layout.space Doc
+A breaking (reflowable) space.
+.function doclayout.after_break (text)
+Creates a [Doc](Doc){.wikilink} which is conditionally included only if it comes at the beginning of a line.
+
+An example where this is useful is for escaping line-initial `.` in roff man.
+.param text string
+content to include when placed after a break
+.result Doc
+new doc
+.since 2.18
+.function doclayout.before_non_blank (doc)
+Conditionally includes the given `doc` unless it is followed by a blank space.
+.param doc Doc
+document
+.result Doc
+conditional doc
+.since 2.18
+.function doclayout.blanklines (n)
+Inserts blank lines unless they exist already.
+.param n integer
+number of blank lines
+.result Doc
+conditional blank lines
+.since 2.18
+.function doclayout.braces (doc)
+Puts the `doc` in curly braces.
+.param doc Doc
+document
+.result Doc
+`doc` enclosed by {}.
+.since 2.18
+.function doclayout.brackets (doc)
+Puts the `doc` in square brackets
+.param doc Doc
+document
+.result Doc
+doc enclosed by \[\].
+.since 2.18
+.function doclayout.cblock (doc, width)
+Creates a block with the given width and content, aligned centered.
+.param doc Doc
+document
+.param width integer
+block width in chars
+.result Doc
+doc, aligned centered in a block with max `width` chars per line.
+.since 2.18
+.function doclayout.chomp (doc)
+Chomps trailing blank space off of the `doc`.
+.param doc Doc
+document
+.result Doc
+`doc` without trailing blanks
+.since 2.18
+.function doclayout.concat (docs[, sep])
+Concatenates a list of [Doc](Doc){.wikilink}s.
+.param docs {Doc,...}
+list of Docs
+.param sep Doc
+separator (default: none)
+.result Doc
+concatenated doc
+.since 2.18
+.function doclayout.double_quotes (doc)
+Wraps a [Doc](Doc){.wikilink} in double quotes.
+.param doc Doc
+document
+.result Doc
+`doc` enclosed by `"` chars
+.since 2.18
+.function doclayout.flush (doc)
+Makes a [Doc](Doc){.wikilink} flush against the left margin.
+.param doc Doc
+document
+.result Doc
+flushed `doc`
+.since 2.18
+.function doclayout.hang (doc, ind, start)
+Creates a hanging indent.
+.param doc Doc
+document
+.param ind integer
+indentation width
+.param start Doc
+document
+.result Doc
+`doc` prefixed by `start` on the first line, subsequent lines indented by `ind` spaces.
+.since 2.18
+.function doclayout.inside (contents, start, end)
+Encloses a [Doc](Doc){.wikilink} inside a start and end [Doc](Doc){.wikilink}.
+.param contents Doc
+document
+.param start Doc
+document
+.param end Doc
+document
+.result Doc
+enclosed contents
+.since 2.18
+.function doclayout.lblock (doc, width)
+Creates a block with the given width and content, aligned to the left.
+.param doc Doc
+document
+.param width integer
+block width in chars
+.result Doc
+doc put into block with max `width` chars per line.
+.since 2.18
+.function doclayout.literal (text)
+Creates a [Doc](Doc){.wikilink} from a string.
+.param text string
+literal value
+.result Doc
+doc contatining just the literal string
+.since 2.18
+.function doclayout.nest (doc, ind)
+Indents a [Doc](Doc){.wikilink} by the specified number of spaces.
+.param doc Doc
+document
+.param ind integer
+indentation size
+.result Doc
+`doc` indented by `ind` spaces
+.since 2.18
+.function doclayout.nestle (doc)
+Removes leading blank lines from a [Doc](Doc){.wikilink}.
+.param doc Doc
+document
+.result Doc
+`doc` with leading blanks removed
+.since 2.18
+.function doclayout.nowrap (doc)
+Makes a [Doc](Doc){.wikilink} non-reflowable.
+.param doc Doc
+document
+.result Doc
+same as input, but non-reflowable
+.since 2.18
+.function doclayout.parens (doc)
+Puts the `doc` in parentheses.
+.param doc Doc
+document
+.result Doc
+doc enclosed by ().
+.since 2.18
+.function doclayout.prefixed (doc, prefix)
+Uses the specified string as a prefix for every line of the inside document (except the first, if not at the beginning of the line).
+.param doc Doc
+document
+.param prefix string
+prefix for each line
+.result Doc
+prefixed `doc`
+.since 2.18
+.function doclayout.quotes (doc)
+Wraps a [Doc](Doc){.wikilink} in single quotes.
+.param doc Doc
+document
+.result Doc
+doc enclosed in `'`.
+.since 2.18
+.function doclayout.rblock (doc, width)
+Creates a block with the given width and content, aligned to the right.
+.param doc Doc
+document
+.param width integer
+block width in chars
+.result Doc
+doc, right aligned in a block with max `width` chars per line.
+.since 2.18
+.function doclayout.vfill (border)
+An expandable border that, when placed next to a box, expands to the height of the box. Strings cycle through the list provided.
+.param border string
+vertically expanded characters
+.result Doc
+automatically expanding border Doc
+.since 2.18
+.function doclayout.render (doc[, colwidth[, style]])
+Render a [Doc](Doc){.wikilink}. The text is reflowed on breakable spaces to
+match the given line length. Text is not reflowed if the line
+line length parameter is omitted or nil.
+.param doc Doc
+document
+.param colwidth integer
+Maximum number of characters per line.
+A value of `nil`, the default, means that the text is not reflown.
+.param style string
+Whether to generate plain text or ANSI terminal output.
+Must be either `'plain'` or `'ansi'`.
+Defaults to `'plain'`.
+.result string
+rendered doc
+.since 2.18
+.function doclayout.is_empty (doc)
+Checks whether a doc is empty.
+.param doc Doc
+document
+.result boolean
+`true` iff `doc` is the empty document, `false` otherwise.
+.since 2.18
+.function doclayout.height (doc)
+Returns the height of a block or other Doc.
+.param doc Doc
+document
+.result integer|string
+doc height
+.since 2.18
+.function doclayout.min_offset (doc)
+Returns the minimal width of a [Doc](Doc){.wikilink} when reflowed at breakable spaces.
+.param doc Doc
+document
+.result integer|string
+minimal possible width
+.since 2.18
+.function doclayout.offset (doc)
+Returns the width of a [Doc](Doc){.wikilink} as number of characters.
+.param doc Doc
+document
+.result integer|string
+doc width
+.since 2.18
+.function doclayout.real_length (str)
+Returns the real length of a string in a monospace font: 0 for a combining character, 1 for a regular character, 2 for an East Asian wide character.
+.param str string
+UTF-8 string to measure
+.result integer|string
+text length
+.since 2.18
+.function doclayout.update_column (doc, i)
+Returns the column that would be occupied by the last laid out character.
+.param doc Doc
+document
+.param i integer
+start column
+.result integer|string
+column number
+.since 2.18
+.function doclayout.bold (doc)
+Puts a [Doc](Doc){.wikilink} in boldface.
+.param doc Doc
+document
+.result Doc
+bolded Doc
+.since 3.4.1
+.function doclayout.italic (doc)
+Puts a [Doc](Doc){.wikilink} in italics.
+.param doc Doc
+document
+.result Doc
+styled Doc
+.since 3.4.1
+.function doclayout.underlined (doc)
+Underlines a [Doc](Doc){.wikilink}.
+.param doc Doc
+document
+.result Doc
+styled Doc
+.since 3.4.1
+.function doclayout.strikeout (doc)
+Puts a line through the [Doc](Doc){.wikilink}.
+.param doc Doc
+document
+.result Doc
+styled Doc
+.since 3.4.1
+.function doclayout.fg (doc, color)
+Set the foreground color.
+.param doc Doc
+document
+.param color string
+One of 'black', 'red', 'green', 'yellow', 'blue', 'magenta' 'cyan', or 'white'.
+.result Doc
+styled Doc
+.since 3.4.1
+.function doclayout.bg (doc, color)
+Set the background color.
+.param doc Doc
+document
+.param color string
+One of 'black', 'red', 'green', 'yellow', 'blue', 'magenta' 'cyan', or 'white'.
+.result Doc
+styled Doc
+.since 3.4.1
+.type Doc
+.method Doc.before_non_blank (doc)
+Conditionally includes the given `doc` unless it is followed by a blank space.
+.param doc Doc
+document
+.result Doc
+conditional doc
+.method Doc.braces (doc)
+Puts the `doc` in curly braces.
+.param doc Doc
+document
+.result Doc
+`doc` enclosed by {}.
+.method Doc.brackets (doc)
+Puts the `doc` in square brackets
+.param doc Doc
+document
+.result Doc
+doc enclosed by \[\].
+.method Doc.cblock (doc, width)
+Creates a block with the given width and content, aligned centered.
+.param doc Doc
+document
+.param width integer
+block width in chars
+.result Doc
+doc, aligned centered in a block with max `width` chars per line.
+.method Doc.chomp (doc)
+Chomps trailing blank space off of the `doc`.
+.param doc Doc
+document
+.result Doc
+`doc` without trailing blanks
+.method Doc.double_quotes (doc)
+Wraps a [Doc](Doc){.wikilink} in double quotes.
+.param doc Doc
+document
+.result Doc
+`doc` enclosed by `"` chars
+.method Doc.flush (doc)
+Makes a [Doc](Doc){.wikilink} flush against the left margin.
+.param doc Doc
+document
+.result Doc
+flushed `doc`
+.method Doc.hang (doc, ind, start)
+Creates a hanging indent.
+.param doc Doc
+document
+.param ind integer
+indentation width
+.param start Doc
+document
+.result Doc
+`doc` prefixed by `start` on the first line, subsequent lines indented by `ind` spaces.
+.method Doc.height (doc)
+Returns the height of a block or other Doc.
+.param doc Doc
+document
+.result integer|string
+doc height
+.method Doc.inside (contents, start, end)
+Encloses a [Doc](Doc){.wikilink} inside a start and end [Doc](Doc){.wikilink}.
+.param contents Doc
+document
+.param start Doc
+document
+.param end Doc
+document
+.result Doc
+enclosed contents
+.method Doc.is_empty (doc)
+Checks whether a doc is empty.
+.param doc Doc
+document
+.result boolean
+`true` iff `doc` is the empty document, `false` otherwise.
+.method Doc.lblock (doc, width)
+Creates a block with the given width and content, aligned to the left.
+.param doc Doc
+document
+.param width integer
+block width in chars
+.result Doc
+doc put into block with max `width` chars per line.
+.method Doc.min_offset (doc)
+Returns the minimal width of a [Doc](Doc){.wikilink} when reflowed at breakable spaces.
+.param doc Doc
+document
+.result integer|string
+minimal possible width
+.method Doc.nest (doc, ind)
+Indents a [Doc](Doc){.wikilink} by the specified number of spaces.
+.param doc Doc
+document
+.param ind integer
+indentation size
+.result Doc
+`doc` indented by `ind` spaces
+.method Doc.nestle (doc)
+Removes leading blank lines from a [Doc](Doc){.wikilink}.
+.param doc Doc
+document
+.result Doc
+`doc` with leading blanks removed
+.method Doc.nowrap (doc)
+Makes a [Doc](Doc){.wikilink} non-reflowable.
+.param doc Doc
+document
+.result Doc
+same as input, but non-reflowable
+.method Doc.offset (doc)
+Returns the width of a [Doc](Doc){.wikilink} as number of characters.
+.param doc Doc
+document
+.result integer|string
+doc width
+.method Doc.parens (doc)
+Puts the `doc` in parentheses.
+.param doc Doc
+document
+.result Doc
+doc enclosed by ().
+.method Doc.prefixed (doc, prefix)
+Uses the specified string as a prefix for every line of the inside document (except the first, if not at the beginning of the line).
+.param doc Doc
+document
+.param prefix string
+prefix for each line
+.result Doc
+prefixed `doc`
+.method Doc.quotes (doc)
+Wraps a [Doc](Doc){.wikilink} in single quotes.
+.param doc Doc
+document
+.result Doc
+doc enclosed in `'`.
+.method Doc.rblock (doc, width)
+Creates a block with the given width and content, aligned to the right.
+.param doc Doc
+document
+.param width integer
+block width in chars
+.result Doc
+doc, right aligned in a block with max `width` chars per line.
+.method Doc.render (doc[, colwidth[, style]])
+Render a [Doc](Doc){.wikilink}. The text is reflowed on breakable spaces to
+match the given line length. Text is not reflowed if the line
+line length parameter is omitted or nil.
+.param doc Doc
+document
+.param colwidth integer
+Maximum number of characters per line.
+A value of `nil`, the default, means that the text is not reflown.
+.param style string
+Whether to generate plain text or ANSI terminal output.
+Must be either `'plain'` or `'ansi'`.
+Defaults to `'plain'`.
+.result string
+rendered doc
+.method Doc.update_column (doc, i)
+Returns the column that would be occupied by the last laid out character.
+.param doc Doc
+document
+.param i integer
+start column
+.result integer|string
+column number
+.method Doc.vfill (border)
+An expandable border that, when placed next to a box, expands to the height of the box. Strings cycle through the list provided.
+.param border string
+vertically expanded characters
+.result Doc
+automatically expanding border Doc
+.module pandoc.log
+Messages to the user.
+.function pandoc.log.info (message)
+Reports something that is shown with `--verbose` only.
+.param message string
+text of the report
+.since 3.2
+.function pandoc.log.silence (fn)
+Calls a function and keeps its messages from being shown.
+.param fn function
+function to call without arguments
+.returns
+A list with the messages, followed by the results of the function.
+.since 3.2
+.function pandoc.log.warn (message)
+Reports a problem. Warnings are shown unless `--quiet` is given.
+.param message string
+text of the warning
+.since 3.2
+.module pandoc.mediabag
+Access to the media bag, which holds images and other files that belong to the
+document. Writers of container formats put them into the output, and
+`--extract-media` writes them to a directory.
+.function pandoc.mediabag.delete (filepath)
+Takes a file out of the media bag.
+.param filepath string
+name of the file; a name that is not in the bag is ignored
+.since 2.7.3
+.function pandoc.mediabag.empty ()
+Removes everything from the media bag.
+.since 2.7.3
+.function pandoc.mediabag.fetch (source)
+Loads a file from the media bag, the web or the file system. Relative names are
+looked up in the resource path. An error is raised if there is no such file.
+.param source string
+name or URL of the file
+.result string
+MIME type, or `nil` if it is unknown
+.result string
+contents of the file
+.since 2.0
+.function pandoc.mediabag.fill (doc)
+Loads all images of a document into the media bag. An image that cannot be loaded is
+replaced by a span with its description.
+.param doc Pandoc
+document with the images
+.result Pandoc
+the changed document
+.since 2.19
+.function pandoc.mediabag.insert (filepath, mimetype, contents)
+Puts a file into the media bag. A file that is there under the same name is
+replaced.
+.param filepath string
+name of the file, relative to the output
+.param mimetype string|nil
+MIME type; `nil` to derive it from the name
+.param contents string
+data of the file
+.since 2.0
+.function pandoc.mediabag.items ()
+Iterates over the files in the media bag, for use in a `for` loop. Each step gives the
+name, the MIME type and the contents of a file.
+
+Usage:
+
+    for name, mimetype, contents in pandoc.mediabag.items() do
+      print(name, mimetype, #contents)
+    end
+.returns
+Iterator triple:
+.returns
+- an iterator function
+- its state
+- its initial value
+.since 2.7.3
+.function pandoc.mediabag.list ()
+Describes the files in the media bag without copying their contents.
+.result table
+list of tables with the fields `path`, `type` and `length`
+.since 2.0
+.function pandoc.mediabag.lookup (filepath)
+Finds a file in the media bag. The result is `nil` if it is not there.
+.param filepath string
+name of the file
+.result string
+MIME type
+.result string
+contents of the file
+.since 2.0
+.function pandoc.mediabag.make_data_uri (mime_type, raw_data)
+Encodes data as a `data:` URI, which can take the place of a file name.
+.param mime_type string
+MIME type of the data
+.param raw_data string
+the data
+.result string
+the URI
+.since 3.7.1
+.function pandoc.mediabag.write (dir[, fp])
+Saves files of the media bag below a directory, which is created if needed.
+.param dir string
+directory for the files
+.param fp string
+name of the only file to save; all are saved without it
+.since 3.0
+.module pandoc.path
+Module for file path manipulations.
+.field pandoc.path.separator string
+The character that separates directories.
+.field pandoc.path.search_path_separator string
+The character that is used to separate the entries in the `PATH` environment variable.
+.function pandoc.path.directory (filepath)
+Gets the directory name, i.e., removes the last directory separator and everything after from the given path.
+.param filepath string
+path
+.result string
+The filepath up to the last directory separator.
+.since 2.12
+.function pandoc.path.exists (path[, type])
+Check whether there exists a filesystem object at the given path.
+If `type` is given and either *directory* or *file*, then the
+function returns `true` if and only if the file system object has
+the given type, or if it's a symlink pointing to an object of that
+type. Passing *symlink* as type requires the path itself to be a
+symlink. Types other than those will cause an error.
+.param path string
+file path to check
+.param type string
+the required type of the filesystem object
+.result boolean
+whether a filesystem object of type `type` exists at `path`.
+.since 3.7.1
+.function pandoc.path.filename (filepath)
+Get the file name.
+.param filepath string
+path
+.result string
+File name part of the input path.
+.since 2.12
+.function pandoc.path.is_absolute (filepath)
+Checks whether a path is absolute, i.e. not fixed to a root.
+.param filepath string
+path
+.result boolean
+`true` iff `filepath` is an absolute path, `false` otherwise.
+.since 2.12
+.function pandoc.path.is_relative (filepath)
+Checks whether a path is relative or fixed to a root.
+.param filepath string
+path
+.result boolean
+`true` iff `filepath` is a relative path, `false` otherwise.
+.since 2.12
+.function pandoc.path.join (filepaths)
+Join path elements back together by the directory separator.
+.param filepaths {string,...}
+path components
+.result string
+The joined path.
+.since 2.12
+.function pandoc.path.make_relative (path, root[, unsafe])
+Contract a filename, based on a relative path. Note that the resulting path will never introduce `..` paths, as the presence of symlinks means `../b` may not reach `a/b` if it starts from `a/c`. For a worked example see [this blog post](http://neilmitchell.blogspot.co.uk/2015/10/filepaths-are-subtle-symlinks-are-hard.html).
+.param path string
+path to be made relative
+.param root string
+root path
+.param unsafe boolean
+whether to allow `..` in the result.
+.result string
+contracted filename
+.since 2.12
+.function pandoc.path.normalize (filepath)
+Normalizes a path.
+
+- `//` makes sense only as part of a (Windows) network drive;
+  elsewhere, multiple slashes are reduced to a single
+  `path.separator` (platform dependent).
+- `/` becomes `path.separator` (platform dependent).
+- `./` is removed.
+- an empty path becomes `.`
+.param filepath string
+path
+.result string
+The normalized path.
+.since 2.12
+.function pandoc.path.split (filepath)
+Splits a path by the directory separator.
+.param filepath string
+path
+.result {string,...}
+List of all path components.
+.since 2.12
+.function pandoc.path.split_extension (filepath)
+Splits the last extension from a file path and returns the parts. The extension, if present, includes the leading separator; if the path has no extension, then the empty string is returned as the extension.
+.param filepath string
+path
+.result string
+filepath without extension
+.result string
+extension or empty string
+.since 2.12
+.function pandoc.path.split_search_path (search_path)
+Takes a string and splits it on the `search_path_separator` character. Blank items are ignored on Windows, and converted to `.` on Posix. On Windows path elements are stripped of quotes.
+.param search_path string
+platform-specific search path
+.result {string,...}
+list of directories in search path
+.since 2.12
+.function pandoc.path.treat_strings_as_paths ()
+Augment the string module such that strings can be used as path objects.
+.since 2.12
+.module pandoc.scaffolding
+Support for custom writers.
+.field pandoc.scaffolding.Writer table
+A ready-made `Writer`. Scripts add functions for the elements to its fields `Block`
+and `Inline`, and it takes care of everything else
+.module pandoc.structure
+Functions that deal with the outline of a document.
+.function pandoc.structure.make_sections (blocks[, opts])
+Puts each heading and the text that belongs to it into a [Div](Div){.wikilink} of the class
+`section`, which takes over the identifier of the heading.
+
+These options are known:
+
+`number_sections`
+: adds an attribute `number` to the headings; off by default
+
+`base_level`
+: changes the levels so that the topmost is this one and none is skipped
+
+`slide_level`
+: leaves headings below this level alone and wraps slides instead
+.param blocks Blocks|Pandoc
+blocks or document
+.param opts table
+options
+.result Blocks
+blocks with sections
+.since 3.0
+.function pandoc.structure.slide_level (blocks)
+Finds the heading level that starts slides if none is given: the highest one that is
+directly followed by content.
+.param blocks Blocks|Pandoc
+blocks or document
+.result integer
+heading level
+.since 3.0
+.function pandoc.structure.split_into_chunks (doc[, opts])
+Divides a document into parts for separate files.
+.param doc Pandoc
+document to divide
+.param opts table
+These options are known:
+
+- `path_template`: name for the files, in which `%n` stands for the number of the
+  chunk, `%s` for the section number, `%h` for the text of the heading and `%i` for its
+  identifier; `'chunk-%n'` by default
+
+- `number_sections`: whether to number the sections; off by default
+
+- `chunk_level`: lowest level of headings that start a chunk; 1 by default
+
+- `base_heading_level`: level for the topmost headings
+.result ChunkedDoc
+.since 3.0
+.function pandoc.structure.table_of_contents (toc_source[, opts])
+Builds the list that `--toc` puts into a document.
+.param toc_source Blocks|Pandoc|ChunkedDoc
+blocks, document or chunks
+.param opts WriterOptions
+options
+.result Block
+list with links to the headings
+.since 3.0
+.function pandoc.structure.unique_identifier (inlines[, used[, exts]])
+Derives an identifier from the text of a heading, like readers do with the extension
+`auto_identifiers`. A number is added if the identifier is taken.
+
+The extensions `ascii_identifiers`, `gfm_auto_identifiers` and
+`east_asian_line_breaks` influence the result.
+.param inlines Inlines
+text of the heading
+.param used table
+set of the identifiers that are taken
+.param exts {string,...}
+enabled extensions
+.result string
+the identifier
+.since 3.8
+.module pandoc.system
+Access to the system's information and file functionality.
+.field pandoc.system.arch string
+The machine architecture on which the program is running.
+.field pandoc.system.os string
+The operating system on which the program is running.
+The most common values are `darwin` (macOS), `freebsd`, `linux`,
+`linux-android`, `mingw32` (Windows), `netbsd`, `openbsd`.
+.function pandoc.system.cputime ()
+Returns the number of picoseconds CPU time used by the current
+program. The precision of this result may vary in different
+versions and on different platforms.
+.result integer
+CPU time in picoseconds
+.since 3.1.1
+.function pandoc.system.command (command, args[, input[, opts]])
+Executes a system command with the given arguments and `input`
+on *stdin*.
+.param command string
+command to execute
+.param args {string,...}
+command arguments
+.param input string
+input on stdin
+.param opts table
+process options
+.result integer|boolean
+exit code -- `false` on success, an integer otherwise
+.result string
+stdout
+.result string
+stderr
+.since 3.7.1
+.function pandoc.system.copy (source, target)
+Copy a file with its permissions.
+If the destination file already exists, it is overwritten.
+.param source string
+source file
+.param target string
+target destination
+.since 3.7.1
+.function pandoc.system.environment ()
+Retrieves the entire environment as a string-indexed table.
+.result table
+A table mapping environment variable names to their value.
+.since 2.7.3
+.function pandoc.system.get_working_directory ()
+Obtain the current working directory as an absolute path.
+.result string
+The current working directory.
+.since 2.8
+.function pandoc.system.list_directory ([directory])
+List the contents of a directory.
+.param directory string
+directory to look into; the working directory by default
+.result table
+names of all entries except `.` and `..`
+.since 2.19
+.function pandoc.system.make_directory (dirname[, create_parent])
+Create a new directory which is initially empty, or as near to empty as the operating system allows. The function throws an error if the directory cannot be created, e.g., if the parent directory does not exist or if a directory of the same name is already present.
+
+If the optional second parameter is provided and truthy, then all directories, including parent directories, are created as necessary.
+.param dirname string
+name of the new directory
+.param create_parent boolean
+create parent directory if necessary
+.since 2.19
+.function pandoc.system.read_file (filepath)
+.param filepath string
+File to read
+.result string
+file contents
+.since 3.7.1
+.function pandoc.system.rename (old, new)
+Change the name of an existing path from `old` to `new`.
+
+If `old` is a directory and `new` is a directory that already
+exists, then `new` is atomically replaced by the `old` directory.
+On Win32 platforms, this function fails if `new` is an existing
+directory.
+
+If `old` does not refer to a directory, then neither may `new`.
+
+Renaming may not work across file system boundaries or due to
+other system-specific reasons. It's generally more robust to
+copy the source path to its destination before deleting the
+source.
+.param old string
+original path
+.param new string
+new path
+.since 3.7.1
+.function pandoc.system.remove (filename)
+Removes the directory entry for an existing file.
+.param filename string
+file to remove
+.since 3.7.1
+.function pandoc.system.remove_directory (dirname[, recursive])
+Deletes a directory. Unless this is done recursively, it must be empty.
+.param dirname string
+name of the directory to delete
+.param recursive boolean
+delete content recursively
+.since 2.19
+.function pandoc.system.times (filepath)
+Obtain the modification and access time of a file or directory.
+The times are returned as strings using the ISO 8601 format.
+.param filepath string
+file or directory path
+.result table
+time at which the file or directory was last modified
+.result table
+time at which the file or directory was last accessed
+.since 3.7.1
+.function pandoc.system.with_environment (environment, callback)
+Run an action within a custom environment. Only the environment variables given by `environment` will be set, when `callback` is called. The original environment is restored after this function finishes, even if an error occurs while running the callback action.
+.param environment table
+the only environment variables that are set during the call
+.param callback function
+Action to execute in the custom environment
+.returns
+The results of the call to `callback`.
+.since 2.7.3
+.function pandoc.system.with_temporary_directory (parent_dir, templ, callback)
+Create and use a temporary directory inside the given directory.
+The directory is deleted after the callback returns.
+.param parent_dir string
+Parent directory to create the directory in. If this parameter is omitted, the system's canonical temporary directory is used.
+.param templ string
+Directory name template.
+.param callback function
+function that gets the name of the directory as its argument
+.returns
+The results of the call to `callback`.
+.since 2.8
+.function pandoc.system.with_working_directory (directory, callback)
+Run an action within a different directory. This function will change the working directory to `directory`, execute `callback`, then switch back to the original working directory, even if an error occurs while running the callback action.
+.param directory string
+Directory in which the given `callback` should be executed
+.param callback function
+Action to execute in the given directory
+.returns
+The results of the call to `callback`.
+.since 2.7.3
+.function pandoc.system.write_file (filepath, contents)
+Writes a string to a file.
+.param filepath string
+path to target file
+.param contents string
+file contents
+.since 3.7.1
+.function pandoc.system.xdg (xdg_directory_type[, filepath])
+Access special directories and directory search paths.
+
+Special directories for storing user-specific application
+data, configuration, and cache files, as specified by the
+[XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/).
+.param xdg_directory_type string
+The type of the XDG directory or search path.
+Must be one of `config`, `data`, `cache`, `state`,
+`datadirs`, or `configdirs`.
+
+Matching is case-insensitive, and underscores and `XDG`
+prefixes are ignored, so a value like
+`XDG_DATA_DIRS` is also acceptable.
+
+The `state` directory might not be available, depending
+on the version of the underlying Haskell library.
+.param filepath string
+relative path that is appended to the path; ignored if the result is a list of search paths.
+.result string|{string,...}
+Either a single file path, or a list of search paths.
+.since 3.7.1
+.module pandoc.template
+Support for templates.
+.function pandoc.template.apply (template, context)
+Fills in a template. The values can be strings, numbers, booleans, layout documents,
+lists and tables.
+.param template Template
+compiled template
+.param context table
+variable values
+.result Doc
+the resulting text
+.since 3.0
+.function pandoc.template.compile (template[, templates_path])
+Parses a template so that it can be applied or given to a writer. Partials are looked
+up as files.
+.param template string
+source of the template
+.param templates_path string
+name of the template, which determines the directory and the extension of partials
+.result Template
+compiled template
+.since 2.17
+.function pandoc.template.default ([writer])
+Source of the template that a format uses if none is given.
+.param writer string
+name of the format; that of the current conversion by default
+.result string
+source of the template
+.since 2.17
+.function pandoc.template.get (filename)
+Loads a template by its name, from a file, the user data directory or the built-in
+templates.
+.param filename string
+name of the template
+.result string
+source of the template
+.since 3.2.1
+.function pandoc.template.meta_to_context (meta, blocks_writer, inlines_writer)
+Renders metadata as values for a template.
+.param meta Meta
+document metadata
+.param blocks_writer function
+function that renders blocks
+.param inlines_writer function
+function that renders inlines
+.result table
+the values by name
+.since 3.0
+.type Template
+.module pandoc.text
+String functions that work with characters instead of bytes. The module is also available
+under the name `text`, which is deprecated.
+.function pandoc.text.fromencoding (s[, encoding])
+Converts a string to UTF-8. The `encoding` parameter specifies the
+encoding of the input string. On Windows, that parameter defaults
+to the current ANSI code page; on other platforms the function
+will try to use the file system's encoding.
+
+The set of known encodings is system dependent, but includes at
+least `UTF-8`, `UTF-16BE`, `UTF-16LE`, `UTF-32BE`, and `UTF-32LE`.
+Note that the default code page on Windows is available through
+`CP0`.
+.param s string
+string to be converted
+.param encoding string
+target encoding
+.result string
+UTF-8 string
+.since 3.0
+.function pandoc.text.len (s)
+Returns the length of a UTF-8 string, i.e., the number of characters.
+.param s string
+UTF-8 encoded string
+.result integer|string
+length
+.since 2.0.3
+.function pandoc.text.lower (s)
+Returns a copy of a UTF-8 string, converted to lowercase.
+.param s string
+UTF-8 string to convert to lowercase
+.result string
+Lowercase copy of `s`
+.since 2.0.3
+.function pandoc.text.reverse (s)
+Returns a copy of a UTF-8 string, with characters reversed.
+.param s string
+UTF-8 string to revert
+.result string
+Reversed `s`
+.since 2.0.3
+.function pandoc.text.sub (s, i[, j])
+Returns a substring of a UTF-8 string, using Lua's string
+indexing rules.
+.param s string
+UTF-8 string
+.param i integer
+substring start position
+.param j integer
+substring end position
+.result string
+text substring
+.since 2.0.3
+.function pandoc.text.subscript (input)
+Replaces all characters by their subscript forms, which Unicode has for digits and
+some other characters.
+.param input string
+text to change
+.result string|nil
+the changed text, or `nil` if a character has no such form
+.since 3.8
+.function pandoc.text.superscript (input)
+Replaces all characters by their superscript forms, which Unicode has for digits and
+some other characters.
+.param input string
+text to change
+.result string|nil
+the changed text, or `nil` if a character has no such form
+.since 3.8
+.function pandoc.text.toencoding (s[, enc])
+Converts a UTF-8 string to a different encoding. The `encoding`
+parameter defaults to the current ANSI code page on Windows; on
+other platforms it will try to guess the file system's encoding.
+
+The set of known encodings is system dependent, but includes at
+least `UTF-8`, `UTF-16BE`, `UTF-16LE`, `UTF-32BE`, and `UTF-32LE`.
+Note that the default code page on Windows is available through
+`CP0`.
+.param s string
+UTF-8 string
+.param enc string
+target encoding
+.result string
+re-encoded string
+.since 3.0
+.function pandoc.text.upper (s)
+Returns a copy of a UTF-8 string, converted to uppercase.
+.param s string
+UTF-8 string to convert to uppercase
+.result string
+Uppercase copy of `s`
+.since 2.0.3
+.module pandoc.types
+Constructors of helper types.
+.function pandoc.types.Version (version_specifier)
+.param version_specifier string|number|{integer,...}|Version
+version as string such as `'3.1.2'`, number, list of integers or Version
+.result Version
+New Version object.
+.since 2.7.3
+.function pandoc.types.Sources (srcs)
+Creates a list of input texts with the names of the files they come from, which readers
+use in messages.
+
+This takes a string, a list of strings, or a list of tables with the fields `name` and
+`text`. `tostring` joins the texts.
+.param srcs string|{string,...}|table
+sources
+.result {Source,...}
+list of sources
+.since 3.9.1
+.type Source
+.type Version
+.method Version.must_be_at_least (self, reference[, msg])
+.param self Version
+version to check
+.param reference Version
+minimum version
+.param msg string
+alternative message
+.returns
+Returns no result, and throws an error if this version is older than `reference`.
+.module pandoc.utils
+Various helpers.
+.function pandoc.utils.blocks_to_inlines (blocks[, sep])
+Puts the text of several blocks into one list of inlines.
+
+Usage:
+
+    local inlines = pandoc.utils.blocks_to_inlines(note.content)
+.param blocks Blocks
+blocks with the text
+.param sep Inlines
+what to put between the blocks; a line break by default
+.result Inlines
+.since 2.2.3
+.function pandoc.utils.citeproc (doc)
+Resolves the citations of a document and appends the bibliography, like the option
+`--citeproc`. The metadata names bibliography and style.
+.param doc Pandoc
+document
+.result Pandoc
+document with formatted citations
+.since 2.19.1
+.function pandoc.utils.documentation (object[, format])
+Looks up the description of a function or module of this library. An object without
+one is an error.
+.param object any
+function or module
+.param format string|table
+output format, or `'blocks'` for document elements; `'ansi'` by
+default
+.result string|Blocks
+the description
+.since 3.8.4
+.function pandoc.utils.equals (element1, element2)
+Compares two elements by value. The operator `==` does the same, so this function is
+deprecated.
+.param element1 any
+.param element2 any
+.result boolean
+whether both are the same
+.since 2.5
+.function pandoc.utils.from_simple_table (simple_tbl)
+Turns a SimpleTable, which has the structure of tables before pandoc 2.10, into a
+regular one.
+.param simple_tbl SimpleTable
+.result Block
+table element
+.since 2.11
+.function pandoc.utils.make_sections (number_sections, baselevel, blocks)
+Puts headings and their text into sections; see
+[`pandoc.structure.make_sections`](#pandoc.structure.make_sections).
+.param number_sections boolean
+whether to add an attribute `number` to the headings
+.param baselevel integer|nil
+level for the topmost headings, or `nil` to keep all levels
+.param blocks Blocks
+blocks to divide
+.result Blocks
+blocks with sections
+.since 2.8
+.function pandoc.utils.normalize_date (date)
+Brings a date into the form `YYYY-MM-DD`. The year must be between 1601 and 9999.
+.param date string
+date in one of the usual notations
+.result string|nil
+the date, or `nil` if it was not understood
+.since 2.0.6
+.function pandoc.utils.references (doc)
+Collects the bibliographic data of all works that a document cites, from its metadata
+and its bibliography files.
+
+The entries are tables in the form of CSL JSON. They can be stored in the metadata field
+`references`.
+.param doc Pandoc
+document
+.result table
+list of entries
+.since 2.17
+.function pandoc.utils.run_json_filter (doc, filter[, args])
+Has an external program filter a document.
+.param doc Pandoc
+document to filter
+.param filter string
+program to run
+.param args {string,...}
+arguments of the program; the output format by default
+.result Pandoc
+the filtered document
+.since 2.1.1
+.function pandoc.utils.run_lua_filter (doc, filter[, env])
+Has another Lua script filter a document. It runs in the current interpreter.
+.param doc Pandoc
+document to filter
+.param filter string
+file name of the script
+.param env table
+global variables for the script
+.result Pandoc
+the filtered document
+.since 3.2.1
+.function pandoc.utils.sha1 (input)
+Hexadecimal SHA-1 digest of a string.
+.param input string
+.result string
+digest of 40 characters
+.since 2.0.6
+.function pandoc.utils.stringify (element)
+Reduces an element to its text, without any formatting.
+.param element Pandoc|Block|Inline|Caption|Cell|MetaValue
+element of a document
+.result string
+the text
+.since 2.0.6
+.function pandoc.utils.to_roman_numeral (n)
+Writes a number below 4000 in Roman numerals.
+
+Usage:
+
+    pandoc.utils.to_roman_numeral(14)  --> 'XIV'
+.param n integer
+positive number below 4000
+.result string
+the numeral in capital letters
+.since 2.0.6
+.function pandoc.utils.to_simple_table (tbl)
+Turns a table into a SimpleTable, whose fields are easier to handle. Attributes and
+spans are lost.
+
+Usage:
+
+    local simple = pandoc.utils.to_simple_table(tbl)
+.param tbl Block
+a table
+.result SimpleTable
+SimpleTable object
+.since 2.11
+.function pandoc.utils.type (value)
+Like Lua's `type`, but tells the types of this library apart. The result is the field
+`__name` of the metatable if there is one.
+
+Usage:
+
+    pandoc.utils.type(pandoc.Inlines{})  --> 'Inlines'
+.param value any
+any Lua value
+.result string
+name of the type
+.since 2.17
+.function pandoc.utils.Version (v)
+Makes a version from its parts or its text.
+.param v Version|string|{integer,...}|number
+version in one of several forms
+.result Version
+new Version object
+.module pandoc.zip
+Functions to create, modify, and extract files from zip archives.
+
+The module can be called as a function, in which case it behaves
+like the `zip` function described below.
+
+Zip options are optional; when defined, they must be a table with
+any of the following keys:
+
+- `recursive`: recurse directories when set to `true`;
+- `verbose`: print info messages to stdout;
+- `destination`: the value specifies the directory in which to
+  extract;
+- `location`: value is used as path name, defining where files
+  are placed.
+- `preserve_symlinks`: Boolean value, controlling whether
+  symbolic links are preserved as such. This option is ignored
+  on Windows.
+.function zip.Archive ([bytestring_or_entries])
+Reads an *Archive* structure from a raw zip archive or a list of
+Entry items; throws an error if the given string cannot be decoded
+into an archive.
+.param bytestring_or_entries string|{zip.Entry,...}
+binary archive data or list of entries; defaults to an empty list
+.result zip.Archive
+new Archive
+.since 3.0
+.function zip.Entry (path, contents[, modtime])
+Generates a ZipEntry from a filepath, uncompressed content, and
+the file's modification time.
+.param path string
+file path in archive
+.param contents string
+uncompressed contents
+.param modtime integer
+modification time
+.result zip.Entry
+a new zip archive entry
+.since 3.0
+.function zip.read_entry (filepath[, opts])
+Generates a ZipEntry from a file or directory.
+.param filepath string
+.param opts table
+zip options
+.result zip.Entry
+a new zip archive entry
+.since 3.0
+.function zip.zip (filepaths[, opts])
+Package and compress the given files into a new Archive.
+.param filepaths {string,...}
+list of files from which the archive is created.
+.param opts table
+zip options
+.result zip.Archive
+a new archive
+.since 3.0
+.type zip.Archive
+.method zip.Archive.bytestring (self)
+Returns the raw binary string representation of the archive.
+.param self zip.Archive
+.result string
+bytes of the archive
+.method zip.Archive.extract (self[, opts])
+Extract all files from this archive, creating directories as needed.
+Note that the last-modified time is set correctly only in POSIX, not
+in Windows. This function fails if encrypted entries are present.
+.param self zip.Archive
+.param opts table
+zip options
+.type zip.Entry
+.method zip.Entry.contents (self[, password])
+Get the uncompressed contents of a zip entry. If `password` is given,
+then that password is used to decrypt the contents. An error is throws
+if decrypting fails.
+.param self zip.Entry
+.param password string
+password for entry
+.result string
+binary contents
+.method zip.Entry.symlink (self)
+Returns the target if the Entry represents a symbolic link,
+and `nil` otherwise. Always returns `nil` on Windows.
+.param self zip.Entry
+.result string|nil
+link target if entry represents a symbolic link

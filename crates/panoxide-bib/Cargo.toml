@@ -1,0 +1,16 @@
+[package]
+name = "panoxide-bib"
+description = "Bibliography formats (BibTeX, BibLaTeX, CSL JSON, RIS) and the CSL data model for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-latex.workspace = true
+panoxide-latex-reader.workspace = true
+panoxide-layout.workspace = true
+panoxide-markdown-reader.workspace = true
+serde_json.workspace = true
+unicode-general-category = "1"

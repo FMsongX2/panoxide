@@ -1,0 +1,14 @@
+[package]
+name = "panoxide-rst"
+description = "reStructuredText reader and writer for panoxide"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+panoxide-core.workspace = true
+panoxide-layout.workspace = true
+panoxide-template.workspace = true
+panoxide-writer.workspace = true
+unicode-properties = { version = "0.1.4", default-features = false, features = ["general-category"] }

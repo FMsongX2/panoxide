@@ -2,7 +2,7 @@
 
 /// Format specification for a file name, judging by its extension.
 pub fn from_path(path: &str) -> Option<&'static str> {
-    let name = path.rsplit('/').next()?;
+    let name = path.rsplit(std::path::is_separator).next()?;
     let ext = name.rsplit_once('.')?.1.to_lowercase();
     Some(match ext.as_str() {
         "md" | "markdown" | "mkd" | "mdown" | "mkdn" | "mdwn" | "text" | "txt" => "markdown",
@@ -53,6 +53,6 @@ pub fn from_path(path: &str) -> Option<&'static str> {
 
 /// The extension of a file name with its dot, or nothing.
 pub fn extension(path: &str) -> &str {
-    let name = path.rsplit('/').next().unwrap_or(path);
+    let name = path.rsplit(std::path::is_separator).next().unwrap_or(path);
     name.rfind('.').map_or("", |i| &name[i..])
 }

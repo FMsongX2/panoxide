@@ -42,7 +42,7 @@ pub fn extract(doc: Pandoc, target: &str, env: &mut Env) -> Result<Pandoc> {
     let mut doc = fill(doc, env)?;
     let zip = target.to_lowercase().ends_with(".zip");
     let dir = if zip {
-        match target.rsplit_once('/') {
+        match target.rsplit_once(std::path::is_separator) {
             Some((d, _)) => d,
             None => ".",
         }

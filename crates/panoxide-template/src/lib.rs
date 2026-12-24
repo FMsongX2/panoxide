@@ -143,7 +143,7 @@ fn compile_with(
     read: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Template> {
     parser::parse(path, text, &|name: &str| {
-        let base = name.rsplit('/').next().unwrap_or(name);
+        let base = name.rsplit(std::path::is_separator).next().unwrap_or(name);
         read(name)
             .or_else(|| std::fs::read_to_string(data_dir?.join("templates").join(base)).ok())
             .or_else(|| template_file(base).map(str::to_string))

@@ -42,7 +42,7 @@ pub fn target(o: &Opts, to: &str) -> Result<Option<Target>> {
     if to != "pdf" && !to_pdf {
         return Ok(None);
     }
-    let program = o.pdf_engine.as_deref().map(|e| e.rsplit('/').next().unwrap_or(e));
+    let program = o.pdf_engine.as_deref().map(|e| e.rsplit(std::path::is_separator).next().unwrap_or(e));
     let base = to.split(['+', '-']).next().unwrap_or(to);
     let group = match (base, program) {
         ("pdf", None) => &ENGINES[0],
@@ -113,7 +113,7 @@ struct Run<'a> {
 
 impl Target {
     fn program(&self) -> &str {
-        self.engine.rsplit('/').next().unwrap_or(&self.engine)
+        self.engine.rsplit(std::path::is_separator).next().unwrap_or(&self.engine)
     }
 
     /// Runs the engine and returns whether it succeeded and what it printed.

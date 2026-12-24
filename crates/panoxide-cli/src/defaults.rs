@@ -14,7 +14,7 @@ pub fn data_dir(o: &Opts) -> Option<PathBuf> {
 
 /// The file `name` in a folder of the user data directory. Names cannot point outside of it.
 pub fn in_data_dir(data_dir: Option<&Path>, folder: &str, name: &str) -> Option<PathBuf> {
-    let inside = !name.split('/').any(|c| c == "..");
+    let inside = !name.split(std::path::is_separator).any(|c| c == "..");
     data_dir.filter(|_| inside).map(|d| d.join(folder).join(name)).filter(|f| f.is_file())
 }
 

@@ -141,7 +141,9 @@ fn extract(l: Lua) -> LuaResult<c_int> {
     let archive = a.req(1, "self", peek_ud::<Archive>)?;
     let opts = a.opt(2, "opts", peek_options)?.unwrap_or_default();
     for e in &archive.0 {
-        let unsafe_path = e.path.starts_with('/') || e.path.split('/').any(|c| c == "..");
+        use std::path::Component;
+        let unsafe_path =
+            Path::new(&e.path).components().any(|c| !matches!(c, Component::Normal(_) | Component::CurDir));
         if unsafe_path || e.encrypted {
             return Err(LuaError::msg(format!("Unsafe or unreadable path in archive: {}", e.path)));
         }

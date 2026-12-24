@@ -577,9 +577,9 @@ fn seq(mut v: Vec<Template>) -> Template {
 
 /// Partials live next to the template and share its extension unless they name one.
 fn partial_path(template: &str, name: &str) -> String {
-    let dir = template.rfind('/').map_or("", |i| &template[..=i]);
+    let dir = template.rfind(std::path::is_separator).map_or("", |i| &template[..=i]);
     let base = &template[dir.len()..];
-    let has_ext = name.rsplit('/').next().unwrap_or(name).contains('.');
+    let has_ext = name.rsplit(std::path::is_separator).next().unwrap_or(name).contains('.');
     match base.rfind('.') {
         Some(i) if !has_ext => format!("{dir}{name}{}", &base[i..]),
         _ => format!("{dir}{name}"),

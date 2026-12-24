@@ -476,7 +476,7 @@ fn apply(o: &mut Opts, s: &'static Spec, value: Option<String>, env: &mut Env) -
         "tab-stop" => o.tab_stop = positive("--tab-stop", &val())?,
         "pdf-engine" => {
             let engine = val();
-            let program = engine.rsplit('/').next().unwrap_or(&engine);
+            let program = engine.rsplit(std::path::is_separator).next().unwrap_or(&engine);
             if !PDF_ENGINES.contains(&program) {
                 let message = format!("Argument of --pdf-engine must be one of\n\t{}\n", PDF_ENGINES.join("\n\t"));
                 return Err(Error::Option(message));

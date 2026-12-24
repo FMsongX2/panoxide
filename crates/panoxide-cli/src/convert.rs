@@ -466,7 +466,7 @@ fn find_template(name: &str, format: &str, env: &mut Env) -> Result<Template> {
         let text = input::decode(name, resource::fetch(&with_extension, env)?.0)?;
         return Ok((Some(text), Some(with_extension)));
     }
-    let base = with_extension.rsplit('/').next().unwrap_or(&with_extension);
+    let base = with_extension.rsplit(std::path::is_separator).next().unwrap_or(&with_extension);
     let in_data_dir = env.data_dir.as_ref().map(|d| d.join("templates").join(base).to_string_lossy().into_owned());
     for path in [Some(name.to_string()), Some(with_extension.clone()), in_data_dir].into_iter().flatten() {
         if Path::new(&path).is_file() {

@@ -49,6 +49,8 @@ pub struct ParProps {
     pub code: bool,
     pub compact: bool,
     pub caption: bool,
+    /// A caption for what follows, not for what precedes.
+    pub keep_next: bool,
     pub list: ListRole,
     pub drop_cap: bool,
     /// A bottom border, drawn as a horizontal rule after the paragraph.
@@ -65,13 +67,30 @@ pub enum Part {
     Run(RunStyle, Vec<Piece>),
     Inserted(Change, Vec<Part>),
     Deleted(Change, Vec<Part>),
-    CommentStart { id: String, author: String, date: Option<String>, body: Vec<Body> },
+    CommentStart {
+        id: String,
+        author: String,
+        date: Option<String>,
+        body: Vec<Body>,
+    },
     CommentEnd(String),
     Bookmark(String),
-    Link { url: String, tooltip: String, parts: Vec<Part> },
-    Image { path: String, title: String, alt: String, size: Option<(f64, f64)> },
+    Link {
+        url: String,
+        tooltip: String,
+        parts: Vec<Part>,
+    },
+    Image {
+        path: String,
+        title: String,
+        alt: String,
+        size: Option<(f64, f64)>,
+    },
     /// OMML source of a formula.
-    Math { display: bool, omml: String },
+    Math {
+        display: bool,
+        omml: String,
+    },
     Field(Field, Vec<Part>),
     Note(Vec<Body>),
     /// Something that is not shown but separates its neighbours.
@@ -93,7 +112,8 @@ pub struct RunStyle {
     pub italic: bool,
     pub small_caps: bool,
     pub strike: bool,
-    pub rtl: bool,
+    /// Text direction, if it is not that of the paragraph.
+    pub dir: Option<&'static str>,
     pub underline: bool,
     pub highlight: bool,
     pub vert_align: Option<VertAlign>,
@@ -103,7 +123,8 @@ pub struct RunStyle {
 }
 
 impl RunStyle {
-    pub fn new(p: &RunProps, name: Option<String>, verbatim: bool) -> Self {
+    /// `bidi` is whether the paragraph is written from right to left.
+    pub fn new(p: &RunProps, bidi: bool, name: Option<String>, verbatim: bool) -> Self {
         let on = |v: Option<bool>| v == Some(true);
         let complex = on(p.rtl) || on(p.complex_script);
         RunStyle {
@@ -111,7 +132,11 @@ impl RunStyle {
             italic: on(if complex { p.italic_cs } else { p.italic }),
             small_caps: on(p.small_caps),
             strike: on(p.strike) || on(p.double_strike),
-            rtl: on(p.rtl),
+            dir: match p.rtl {
+                Some(true) => Some("rtl"),
+                Some(false) if bidi => Some("ltr"),
+                _ => None,
+            },
             underline: on(p.underline),
             highlight: on(p.highlight),
             vert_align: p.vert_align,

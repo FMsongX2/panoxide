@@ -7,8 +7,17 @@ use crate::{alphabets, symbols};
 
 const MAX_DEPTH: usize = 400;
 
-/// Reads `<m:oMath>`. Elements that are not understood or lack a part are left out.
+/// Reads `<m:oMath>` or `<m:oMathPara>`. Elements that are not understood or
+/// lack a part are left out.
 pub fn read(math: &Element) -> Vec<Exp> {
+    if math.name == "oMathPara" {
+        let formulas = math.elements().filter(|c| is_math(c) && c.name == "oMath");
+        let mut formulas: Vec<Vec<Exp>> = formulas.map(read).collect();
+        return match formulas.len() {
+            1 => formulas.remove(0),
+            _ => formulas.into_iter().map(Exp::from_vec).collect(),
+        };
+    }
     merge_styles(flat_children(math, 0, true))
 }
 
@@ -44,7 +53,6 @@ fn element(e: &Element, depth: usize, flat: bool, out: &mut Vec<Exp>) {
     }
     match e.name.as_str() {
         "r" => run(e, out),
-        "oMath" => out.extend(flat_children(e, depth, flat)),
         "box" => {
             if let Some(b) = e.child("e") {
                 let l = flat_children(b, depth, flat);
@@ -329,7 +337,7 @@ fn run(e: &Element, out: &mut Vec<Exp>) {
         if let Node::Elem(c) = n {
             match c.name.as_str() {
                 "t" => text.push_str(&c.own_text()),
-                "br" | "cr" => text.push('\n'),
+                "br" => text.push('\n'),
                 "tab" => text.push('\t'),
                 "sym" if c.attr("font") == Some("Symbol") => {
                     text.extend(c.attr("char").and_then(super::symbol_font::character))
@@ -402,6 +410,7 @@ fn token(c: char) -> Exp {
         '\u{2006}' | '\u{2008}' | '\u{2009}' | '\u{202f}' => return space(3.0),
         '\u{200a}' => return space(2.0),
         '\u{200b}' => return space(0.0),
+        '\'' => return Exp::Sym(Class::Ord, "′".into()),
         _ => {}
     }
     if c.is_numeric() && c.is_ascii() {

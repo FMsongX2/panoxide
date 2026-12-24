@@ -16,6 +16,3 @@ panoxide-writer.workspace = true
 panoxide-html-reader.workspace = true
 panoxide-latex-reader.workspace = true
 unicode-general-category = "1"
-
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"

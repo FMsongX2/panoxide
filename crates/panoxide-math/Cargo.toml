@@ -8,3 +8,4 @@ repository.workspace = true
 
 [dependencies]
 panoxide-core.workspace = true
+unicode-general-category = "1"

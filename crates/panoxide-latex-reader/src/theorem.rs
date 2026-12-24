@@ -23,7 +23,7 @@ pub(crate) struct Theorem {
     series: Option<String>,
     number: i64,
     /// Chapter for which the counter was last used.
-    chapter: i64,
+    chapter: Option<i64>,
 }
 
 impl P<'_> {
@@ -34,20 +34,21 @@ impl P<'_> {
         let name = self.braced_text()?;
         let series = self.bracketed()?.map(|t| untokenize(&t));
         self.skip_ws()?;
-        let title = self.unexpanded(|p| p.captured_arg())?;
+        let title = self.tok_arg()?;
         self.bracketed()?;
         let style = self.theorem_style;
-        self.theorems.insert(name, Theorem { title, style, series, number: 0, chapter: 0 });
+        self.theorems.insert(name, Theorem { title, style, series, number: 0, chapter: None });
         Ok(())
     }
 
     /// Next number in the theorem's series, with the chapter if there are any.
     fn theorem_number(&mut self, name: &str) -> String {
-        let chapter = if self.st.has_chapters { self.st.header_nums[0] } else { 0 };
+        let chapter = self.chapter_number();
+        let prefix = chapter.map_or(String::new(), |c| format!("{c}."));
         let series = self.theorems[name].series.clone();
         if series.as_ref().is_some_and(|s| !self.theorems.contains_key(s)) {
             // An unknown counter stays at its first value.
-            return if self.st.has_chapters { format!("{chapter}.1") } else { "1".into() };
+            return prefix + "1";
         }
         let t = self.theorems.get_mut(series.as_deref().unwrap_or(name)).unwrap();
         if t.chapter != chapter {
@@ -55,23 +56,19 @@ impl P<'_> {
             t.number = 0;
         }
         t.number += 1;
-        if self.st.has_chapters {
-            format!("{chapter}.{}", t.number)
-        } else {
-            t.number.to_string()
-        }
+        format!("{prefix}{}", t.number)
     }
 
     pub fn theorem(&mut self, name: &str, out: &mut Vec<Block>) -> R<()> {
         let note = self.inline_opt()?;
-        let number = self.theorem_number(name);
         let theorem = self.theorems[name].clone();
         let mut body = self.environment_blocks(name)?;
+        let number = self.theorem_number(name);
         let label = take_label(&mut body);
         if let Some(l) = &label {
             self.set_label(l, vec![str(number.clone())]);
         }
-        let mut title = self.inlines_of(theorem.title.clone())?;
+        let mut title = self.title_inlines(theorem.title.to_vec())?;
         push_inline(&mut title, Inline::Space);
         push_inline(&mut title, str(number));
         let mut head = vec![if theorem.style == Style::Remark { Inline::Emph(title) } else { Inline::Strong(title) }];

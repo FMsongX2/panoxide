@@ -9,16 +9,7 @@ use std::path::{Path, PathBuf};
 
 /// The user data directory: `--data-dir` or the platform's default location.
 pub fn data_dir(o: &Opts) -> Option<PathBuf> {
-    if let Some(d) = &o.data_dir {
-        return Some(d.into());
-    }
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    let xdg = std::env::var_os("XDG_DATA_HOME").filter(|d| !d.is_empty()).map(PathBuf::from);
-    let new = xdg.or_else(|| Some(home.as_ref()?.join(".local/share"))).map(|d| d.join("pandoc"));
-    match (new, home.map(|h| h.join(".pandoc"))) {
-        (Some(new), Some(old)) if !new.is_dir() && old.is_dir() => Some(old),
-        (new, _) => new,
-    }
+    o.data_dir.as_ref().map(PathBuf::from).or_else(paths::user_data_dir)
 }
 
 /// The file `name` in a folder of the user data directory. Names cannot point outside of it.
@@ -48,7 +39,7 @@ pub fn apply_defaults_file(o: &mut Opts, name: &str, env: &mut Env) -> Result<()
 fn load(o: &mut Opts, path: &Path, parents: &mut Vec<PathBuf>, env: &mut Env) -> Result<()> {
     let shown = path.to_string_lossy().into_owned();
     let text = crate::input::read_text(&shown)?;
-    let identity = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let identity = paths::canonical(path);
     if parents.contains(&identity) {
         return Err(Error::Other(63, format!("Error: Circular defaults file reference in '{shown}'")));
     }
@@ -418,7 +409,7 @@ mod tests {
         std::fs::write(dir.join("c.yaml"), child).unwrap();
         let mut o = Opts::default();
         apply_defaults_file(&mut o, &dir.join("c").to_string_lossy(), &mut Env::default()).unwrap();
-        let real = dir.canonicalize().unwrap();
+        let real = paths::canonical(&dir);
         assert_eq!(o.css, ["a".to_string(), format!("{}/b", real.display())]);
         assert_eq!((o.to.as_deref(), o.toc_depth), (Some("rst"), 2));
         assert_eq!(o.filters, [Filter::Json("p".into()), Filter::Citeproc, Filter::Lua("c.lua".into())]);

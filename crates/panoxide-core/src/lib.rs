@@ -21,6 +21,7 @@ pub mod image;
 pub mod media;
 mod mime_data;
 pub mod options;
+pub mod paths;
 pub mod resource;
 pub mod sha1;
 pub mod time;

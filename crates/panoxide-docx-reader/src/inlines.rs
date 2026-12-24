@@ -107,13 +107,15 @@ fn wrap(wrappers: Vec<Wrapper>, mut content: Vec<Inline>) -> Vec<Inline> {
     content
 }
 
-/// Appends joined inlines; only the first one can merge.
+/// Appends joined inlines; only the first one can merge. Nothing still keeps
+/// white space before it from being merged into formatting.
 fn append_all(out: &mut Vec<Inline>, new: Vec<Inline>) {
     let mut it = new.into_iter();
-    if let Some(first) = it.next() {
-        append(out, first);
-        out.extend(it);
+    match it.next() {
+        Some(first) => append(out, first),
+        None => settle_end(out),
     }
+    out.extend(it);
 }
 
 /// Appends an inline, merging it with the last one under shared formatting.
@@ -187,6 +189,7 @@ fn out_push(out: &mut Vec<Inline>, i: Option<Inline>) {
 fn take_space(list: &mut Vec<Inline>, end: bool) -> Option<Inline> {
     let at = if end { list.len().checked_sub(1)? } else { 0 };
     let edge = list.get_mut(at)?;
+    let is_link = matches!(edge, Inline::Link(..));
     let is_span = match edge {
         Inline::Space | Inline::SoftBreak => return Some(list.remove(at)),
         Inline::Span(a, _) if a.1.iter().any(|c| c == "insertion" || c == "deletion") => return None,
@@ -204,23 +207,19 @@ fn take_space(list: &mut Vec<Inline>, end: bool) -> Option<Inline> {
         return None;
     }
     let space = take_space(content, end)?;
-    if !is_span && content.is_empty() {
-        list.remove(at);
+    // Formatting that was only around this space disappears.
+    if !is_span && (content.is_empty() || !end && !is_link && is_blank(content)) {
+        let content = std::mem::take(content);
+        list.splice(at..=at, content);
     }
     Some(space)
 }
 
 /// Joins the inlines of the parts of a paragraph, each of them already joined.
-/// Parts that show nothing still keep white space around them from being
-/// merged into formatting.
 pub fn join(parts: Vec<Vec<Inline>>) -> Vec<Inline> {
     let mut out = Vec::new();
     for part in parts {
-        if part.is_empty() {
-            settle_end(&mut out);
-        } else {
-            append_all(&mut out, part);
-        }
+        append_all(&mut out, part);
     }
     settle_end(&mut out);
     out

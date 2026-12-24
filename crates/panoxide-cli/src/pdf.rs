@@ -97,7 +97,7 @@ impl Temporary {
 
 fn temporary_directory() -> Result<Temporary> {
     let parent = std::env::temp_dir();
-    Temporary::directory(&parent.canonicalize().unwrap_or(parent))
+    Temporary::directory(&panoxide_core::paths::canonical(&parent))
 }
 
 impl Drop for Temporary {

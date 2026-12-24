@@ -399,7 +399,10 @@ impl<'a> Converter<'a> {
         let widths: Vec<f64> = grid.iter().flatten().map(|&w| w as f64 / total).collect();
         let sum: f64 = widths.iter().sum();
         let scale = |w: f64| if sum > 1.0 { w / sum } else { w };
-        widths.iter().map(|&w| if w == 0.0 { ColWidth::ColWidthDefault } else { ColWidth::ColWidth(scale(w)) }).collect()
+        widths
+            .iter()
+            .map(|&w| if w == 0.0 { ColWidth::ColWidthDefault } else { ColWidth::ColWidth(scale(w)) })
+            .collect()
     }
 
     // ------------------------------------------------------------ inlines
@@ -494,7 +497,8 @@ impl<'a> Converter<'a> {
                 out.push(vec![Inline::Image(attr, text(&alt), Target(path, title))]);
             }
             Part::Math { display, omml } => {
-                let tex = panoxide_math::omml_to_tex(&omml).map_err(|e| Error::not_implemented(format!("OMML: {e}")))?;
+                let tex =
+                    panoxide_math::omml_to_tex(&omml).map_err(|e| Error::not_implemented(format!("OMML: {e}")))?;
                 out.push(vec![Inline::Math(if display { MathType::DisplayMath } else { MathType::InlineMath }, tex)]);
             }
             Part::Note(body) => {
@@ -507,7 +511,9 @@ impl<'a> Converter<'a> {
             Part::Field(field, parts) => {
                 let content = self.linked(parts)?;
                 match field {
-                    Field::Link(url) => out.push(vec![Inline::Link(Attr::empty(), content, Target(url, String::new()))]),
+                    Field::Link(url) => {
+                        out.push(vec![Inline::Link(Attr::empty(), content, Target(url, String::new()))])
+                    }
                     Field::Citation(c) => {
                         // Of references with the same id in one field, the first counts.
                         self.references.extend(c.references.into_iter().rev());
@@ -518,7 +524,8 @@ impl<'a> Converter<'a> {
                 }
             }
             // Handled above.
-            Part::Nothing | Part::CommentStart { .. } | Part::CommentEnd(_) | Part::Bookmark(_) | Part::Link { .. } => {}
+            Part::Nothing | Part::CommentStart { .. } | Part::CommentEnd(_) | Part::Bookmark(_) | Part::Link { .. } => {
+            }
         }
         self.end_anchor();
         Ok(())
@@ -644,8 +651,8 @@ fn run(style: RunStyle, pieces: Vec<Piece>, styles: bool) -> Vec<Inline> {
         v = vec![Inline::Underline(v)];
     }
     v = shift(v);
-    if style.rtl {
-        v = vec![Inline::Span(attr(&[], vec![("dir", "rtl")]), v)];
+    if let Some(dir) = style.dir {
+        v = vec![Inline::Span(attr(&[], vec![("dir", dir)]), v)];
     }
     if style.strike {
         v = vec![Inline::Strikeout(v)];
@@ -684,7 +691,9 @@ fn inches(x: f64) -> String {
 /// The picture of a figure, if the blocks are one paragraph with only that.
 fn figure_image(mut blocks: Vec<Block>) -> Option<(Attr, Inline)> {
     match (blocks.pop()?, blocks.is_empty()) {
-        (Block::Para(mut v), true) if v.len() == 1 => v.pop().filter(|i| matches!(i, Inline::Image(..))).map(|i| (Attr::empty(), i)),
+        (Block::Para(mut v), true) if v.len() == 1 => {
+            v.pop().filter(|i| matches!(i, Inline::Image(..))).map(|i| (Attr::empty(), i))
+        }
         (Block::Div(a, inner), true) => figure_image(inner).map(|(_, i)| (a, i)),
         (Block::BlockQuote(inner), true) => figure_image(inner),
         _ => None,

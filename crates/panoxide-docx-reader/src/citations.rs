@@ -100,14 +100,15 @@ fn csl_reference(id: &str, data: &Value) -> Option<MetaValue> {
     let source = |k: &Variable| {
         let fields = data.as_object()?.iter();
         let is_short_title = |name: &str| ["shorttitle", "journalabbreviation"].contains(&name);
-        fields.filter(|(name, _)| {
-            let name = Variable::new(name);
-            name == *k || k.is("container-title-short") && is_short_title(name.key())
-        })
-        // The last one counts, in the order of the lower case names.
-        .max_by_key(|(name, _)| name.to_lowercase())?
-        .1
-        .as_str()
+        fields
+            .filter(|(name, _)| {
+                let name = Variable::new(name);
+                name == *k || k.is("container-title-short") && is_short_title(name.key())
+            })
+            // The last one counts, in the order of the lower case names.
+            .max_by_key(|(name, _)| name.to_lowercase())?
+            .1
+            .as_str()
     };
     let quotes = Quotes { outer: ("\"".into(), "\"".into()), inner: ("'".into(), "'".into()) };
     let vars = vars

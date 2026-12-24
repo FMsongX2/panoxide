@@ -31,7 +31,17 @@ macro_rules! namespaces {
 }
 
 namespaces!(
-    A = "a", Asvg = "asvg", M = "m", Mc = "mc", O = "o", Pic = "pic", R = "r", V = "v", W = "w", W14 = "w14", Wp = "wp",
+    A = "a",
+    Asvg = "asvg",
+    M = "m",
+    Mc = "mc",
+    O = "o",
+    Pic = "pic",
+    R = "r",
+    V = "v",
+    W = "w",
+    W14 = "w14",
+    Wp = "wp",
 );
 
 #[derive(Debug)]
@@ -293,9 +303,7 @@ impl<'a> Scope<'a> {
             }
         }
         match uri {
-            Some(u) => {
-                Ns::ALL.iter().copied().find(|&ns| ns != Ns::Pic && at_root(ns) == Some(u)).unwrap_or(Ns::Other)
-            }
+            Some(u) => Ns::ALL.iter().copied().find(|&ns| ns != Ns::Pic && at_root(ns) == Some(u)).unwrap_or(Ns::Other),
             None if prefix.is_empty() => Ns::None,
             None => Ns::Other,
         }
@@ -308,7 +316,8 @@ mod tests {
 
     #[test]
     fn prefixes_follow_the_root_bindings() {
-        let doc = parse(r#"<d xmlns:w="u:w" xmlns:x="u:w"><x:p x:val="1" val="2"/><w:p xmlns:w="u:z"/><p/></d>"#).unwrap();
+        let doc =
+            parse(r#"<d xmlns:w="u:w" xmlns:x="u:w"><x:p x:val="1" val="2"/><w:p xmlns:w="u:z"/><p/></d>"#).unwrap();
         let ns: Vec<Ns> = doc.children().map(|e| e.ns).collect();
         assert_eq!(ns, [Ns::W, Ns::Other, Ns::None]);
         assert_eq!(doc.children().next().unwrap().val(), Some("1"));

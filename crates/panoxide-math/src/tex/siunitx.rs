@@ -97,6 +97,9 @@ impl<'a> Parser<'a> {
 
     fn unit_arg(&mut self) -> Res<Exp> {
         self.skip_ignored();
+        if self.peek() != Some('{') {
+            return self.arg();
+        }
         self.expect("{")?;
         let l = self.list_until(false, true)?;
         self.expect("}")?;

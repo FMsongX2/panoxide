@@ -293,8 +293,6 @@ fn delimiter(s: &str) -> Option<&'static str> {
         "." => ".",
         "⌜" => " ⌜",
         "⌝" => " ⌝",
-        "⌞" => " ⌞",
-        "⌟" => " ⌟",
         "‖" => "\\|",
         "⌈" => "\\lceil",
         "⌉" => "\\rceil",
@@ -550,9 +548,15 @@ fn takes_limits(e: &Exp) -> bool {
 
 fn limits(b: &Exp, under: Option<&Exp>, over: Option<&Exp>) -> String {
     let mark = |e: Option<&Exp>, below: bool| match e {
+        Some(Exp::Sym(Class::Accent | Class::Over, s)) if s == "°" => Some("mathring"),
         Some(Exp::Sym(_, s)) => accent_command(s, below),
         _ => None,
     };
+    if let (None, Some(Exp::Sym(Class::Accent, s))) = (under, over) {
+        if s == "\u{33f}" {
+            return format!("\\overline{{\\overline{{{}}}}}", arg(b));
+        }
+    }
     if let (None, Some(c)) = (under, mark(over, false)) {
         let hat = matches!(over, Some(Exp::Sym(_, s)) if s == "^");
         let wide = match b {
@@ -611,7 +615,8 @@ fn exp(e: &Exp) -> String {
             }
         }
         Exp::Sym(c, s) => {
-            let name = if s == "′" && *c != Class::Accent {
+            let is_mark = matches!(c, Class::Accent | Class::Over | Class::Under | Class::Op);
+            let name = if s == "′" && !is_mark {
                 "'".into()
             } else {
                 characters(s)

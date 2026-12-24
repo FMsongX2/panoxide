@@ -18,6 +18,10 @@ pub(super) struct Parser<'a> {
     furthest: usize,
     /// Right operand of `\choose`, where another one is an error.
     in_choose: bool,
+    /// Whether the next list ends at `\rVert`.
+    in_vert: bool,
+    /// Where a `\lVert` without a partner stands.
+    open_verts: std::collections::HashSet<usize>,
     /// Placement of the last expression when it had no scripts.
     last: Placement,
 }
@@ -39,6 +43,8 @@ pub fn parse(tex: &str) -> Result<Vec<Exp>, String> {
         depth: 0,
         furthest: 0,
         in_choose: false,
+        in_vert: false,
+        open_verts: Default::default(),
         last: Placement::Scripts,
     };
     let r = p.list();
@@ -135,7 +141,7 @@ fn environment(name: &str) -> Option<EnvSpec> {
         "Vmatrix" => e(&[Center], "∥", "∥"),
         "cases" => e(&[Left], "{", ""),
         "align" | "aligned" | "alignat" | "alignedat" | "split" => e(&[Right, Left], "", ""),
-        "gather" | "gathered" | "multline" => e(&[Center], "", ""),
+        "gather" | "gathered" | "multline" | "multlined" => e(&[Center], "", ""),
         "flalign" => e(&[Left, Right], "", ""),
         "eqnarray" => e(&[Right, Center, Left], "", ""),
         _ => None,
@@ -224,7 +230,8 @@ impl<'a> Parser<'a> {
                     Some("allowbreak" | "nonumber") => {}
                     Some("label" | "tag") => {
                         self.skip_space();
-                        if self.braced_raw().is_none() {
+                        // Braces inside the argument are an error.
+                        if self.braced_raw().is_none_or(|a| a.contains('{') && !a.contains("\\{")) {
                             self.pos = start;
                             return;
                         }
@@ -259,6 +266,8 @@ impl<'a> Parser<'a> {
             depth: 0,
             furthest: 0,
             in_choose: false,
+        in_vert: false,
+        open_verts: Default::default(),
             last: Placement::Scripts,
         };
         q.raw_command()
@@ -317,6 +326,7 @@ impl<'a> Parser<'a> {
 
     fn raw_list(&mut self, stop_at_bracket: bool, units: bool) -> Res<Vec<Exp>> {
         self.enter()?;
+        let in_vert = std::mem::take(&mut self.in_vert);
         let mut out = Vec::new();
         self.skip_ignored();
         while let Some(c) = self.peek() {
@@ -331,13 +341,23 @@ impl<'a> Parser<'a> {
                             self.pos = start;
                             break;
                         }
+                        Some("rVert") if in_vert => {
+                            self.pos = start;
+                            break;
+                        }
                         Some(n @ ("choose" | "brack" | "brace")) => {
                             self.skip_ignored();
-                            normalize(&mut out);
                             if std::mem::replace(&mut self.in_choose, true) {
                                 return self.fail();
                             }
-                            let right = self.list_until(stop_at_bracket, units)?;
+                            self.in_vert = in_vert;
+                            let mut right = self.raw_list(stop_at_bracket, units)?;
+                            // A sole operator stays one.
+                            for side in [&mut out, &mut right] {
+                                if side.len() > 1 {
+                                    normalize(side);
+                                }
+                            }
                             self.in_choose = false;
                             let (open, close) = match n {
                                 "choose" => ("(", ")"),
@@ -651,6 +671,7 @@ impl<'a> Parser<'a> {
                 match c {
                     '-' => Exp::Sym(Class::Bin, "−".into()),
                     '~' => Exp::Space(4.0 / 18.0),
+                    '`' if self.eat("`") => Exp::Text(Style::Normal, "“".into()),
                     '`' => Exp::Text(Style::Normal, "‘".into()),
                     ':' if self.eat("=") => Exp::Sym(Class::Rel, ":=".into()),
                     _ => symbols::sym(symbols::char_kind(c), c.encode_utf8(&mut [0; 4])),
@@ -778,6 +799,10 @@ impl<'a> Parser<'a> {
                 plain(Exp::Sqrt(Box::new(a)))
             }
             "left" => self.fenced().and_then(plain),
+            "lVert" => {
+                let e = self.norm();
+                plain(e.unwrap_or_else(|| Exp::Sym(Class::Open, "∥".into())))
+            }
             "begin" => self.environment().and_then(plain),
             "operatorname" => {
                 let star = self.eat("*");
@@ -1138,6 +1163,28 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// `\lVert ... \rVert` in the same group, which stretches; `None` without
+    /// consuming anything if there is no `\rVert`.
+    fn norm(&mut self) -> Option<Exp> {
+        let start = self.pos;
+        if self.open_verts.contains(&start) {
+            return None;
+        }
+        let (depth, in_choose) = (self.depth, self.in_choose);
+        self.in_vert = true;
+        let body = self.list_until(false, false);
+        self.in_vert = false;
+        if let Ok(body) = body {
+            if self.raw_command() == Some("rVert") {
+                let body = body.into_iter().map(Fence::Exp).collect();
+                return Some(Exp::Fenced { open: "‖".into(), close: "‖".into(), body });
+            }
+        }
+        (self.pos, self.depth, self.in_choose) = (start, depth, in_choose);
+        self.open_verts.insert(start);
+        None
+    }
+
     fn fenced(&mut self) -> Res<Exp> {
         let open = self.delimiter()?;
         let mut body = Vec::new();
@@ -1396,6 +1443,8 @@ fn columns(spec: &str, depth: usize, out: &mut Vec<Align>) -> Option<()> {
         depth: 0,
         furthest: 0,
         in_choose: false,
+        in_vert: false,
+        open_verts: Default::default(),
         last: Placement::Scripts,
     };
     loop {

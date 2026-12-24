@@ -205,7 +205,15 @@ impl P<'_> {
     /// opened: `{{...}}` counts as one group.
     pub fn enter_sole_group(&mut self) -> R<bool> {
         self.peek()?;
-        let blank = self.raw_nth(0).is_some_and(|t| t.kind == Kind::Spaces) as usize;
+        let mut blank = 0;
+        let mut lines = 0;
+        while let Some(t) = self.raw_nth(blank).filter(|t| t.is_blank()) {
+            lines += (t.kind == Kind::Newline) as usize;
+            blank += 1;
+        }
+        if lines > 1 {
+            return Ok(false);
+        }
         if !self.raw_nth(blank).is_some_and(Tok::opens_group) {
             return Ok(false);
         }
@@ -238,6 +246,10 @@ impl P<'_> {
             self.close_group()?;
             return Ok(v);
         }
+        self.plain_contents()
+    }
+
+    fn plain_contents(&mut self) -> R<Inlines> {
         let mut v = Vec::new();
         self.group(|p| {
             let saved = p.enter_group();
@@ -338,13 +350,49 @@ impl P<'_> {
         if !self.eat_sym('[')? {
             return Ok(None);
         }
+        let captured = if self.renamed { self.thaw_bracket()? } else { None };
         let old = std::mem::replace(&mut self.st.in_bracket, true);
         let quote = std::mem::take(&mut self.st.quote);
         let v = self.nested(|p| p.collect_inlines())?;
         self.expect_sym(']')?;
+        if let Some(n) = captured {
+            self.captured.truncate(n);
+        }
         self.st.in_bracket = old;
         self.st.quote = quote;
         Ok(Some(v))
+    }
+
+    /// Expands what stands before the next `]` for the first time. Returns the
+    /// number of tokens captured after it.
+    fn thaw_bracket(&mut self) -> R<Option<usize>> {
+        let toks = self.attempt(|p| {
+            let (mut depth, mut out) = (0, Vec::new());
+            while let Some(t) = p.next()? {
+                depth += t.is_sym('{') as i32 - t.is_sym('}') as i32;
+                let end = t.is_sym(']') && depth == 0;
+                out.push(t);
+                if end {
+                    return Ok(out);
+                }
+            }
+            p.fail()
+        })?;
+        let Some(mut toks) = toks else { return Ok(None) };
+        crate::macros::thaw(&mut toks);
+        self.push_all(toks.into_iter());
+        Ok(Some(self.captured.len()))
+    }
+
+    /// Inlines made of tokens that were read before. A group stays one, even if
+    /// there is nothing else.
+    pub fn title_inlines(&mut self, mut toks: Vec<Tok>) -> R<Inlines> {
+        crate::macros::thaw(&mut toks);
+        toks.push(crate::macros::sym('}'));
+        self.push_all(toks.into_iter());
+        let v = self.plain_contents()?;
+        self.close_group()?;
+        Ok(v)
     }
 
     /// The tokens of `{...}`, macros expanded.
@@ -386,12 +434,26 @@ impl P<'_> {
         }
     }
 
+    /// The number of tokens up to the next text on this or the next line.
+    fn blanks_ahead(&self) -> usize {
+        let mut newline = false;
+        let mut n = 0;
+        while let Some(t) = self.raw_nth(n) {
+            match t.kind {
+                Kind::Spaces => {}
+                Kind::Comment if !newline => {}
+                Kind::Newline if newline => return 0,
+                Kind::Newline => newline = true,
+                _ => break,
+            }
+            n += 1;
+        }
+        n
+    }
+
     /// Whether a `{` stands on the next line.
     fn before_brace(&self) -> bool {
-        let next = (0..)
-            .map_while(|n| self.raw_nth(n))
-            .find(|t| !matches!(t.kind, Kind::Spaces | Kind::Comment | Kind::Newline));
-        next.is_some_and(|t| t.is_sym('{')) && !self.at_blank_line()
+        self.raw_nth(self.blanks_ahead()).is_some_and(|t| t.is_sym('{'))
     }
 
     /// Goes to a `[` on this or the next line, otherwise to the next nonblank.
@@ -510,19 +572,15 @@ impl P<'_> {
             s.push('[');
             toks.iter().for_each(|t| push_token(&mut s, t));
             s.push(']');
-            // Blanks belong to the command only if no argument in braces follows.
-            if self.peek()?.is_some_and(|t| t.kind == Kind::Spaces)
-                && !self.raw_nth(1).is_some_and(|t| t.is_sym('[') || t.is_sym('{'))
-                && !self.raw_dimension(&mut s, false)?
-            {
-                s.push_str(self.next()?.unwrap().text());
-                return Ok(s);
-            }
             dimension = self.raw_dimension(&mut s, false)?;
-            if !dimension && self.before_brace() {
-                let m = self.remaining();
-                (0..m).map_while(|i| self.raw_nth(i)).take_while(|t| !t.is_sym('{')).for_each(|t| s.push_str(t.text()));
-                self.skip_ws()?;
+            // Blanks up to the next line belong to the bracket.
+            if !dimension && self.before_bracket().is_none() {
+                for _ in 0..self.blanks_ahead() {
+                    s.push_str(self.next()?.unwrap().text());
+                }
+                if !self.peek_sym('{')? {
+                    return Ok(s);
+                }
             }
         }
         if !bare
@@ -717,7 +775,7 @@ impl P<'_> {
         }
         let t = self.raw_pop();
         self.raw_pop();
-        while self.raw_top().is_some_and(|t| t.kind == Kind::Spaces) {
+        for _ in 0..self.blanks_ahead() {
             self.raw_pop();
         }
         if let Some(t) = t {
@@ -851,9 +909,18 @@ impl P<'_> {
             }
             "tt" | "ttfamily" => {
                 self.next()?;
-                let old = std::mem::replace(&mut self.st.in_tt, true);
-                self.switch(out, |v| if old { v } else { code_like(v) })?;
-                self.st.in_tt = old;
+                let old = self.st.in_tt;
+                let family = name == "ttfamily";
+                self.switch(out, |mut v| {
+                    if old {
+                        return v;
+                    }
+                    // Blanks at the ends stay outside of `\ttfamily`.
+                    let blank = |i: Option<&Inline>| matches!(i, Some(Inline::Space | Inline::SoftBreak));
+                    let last = if family && blank(v.last()) { v.pop() } else { None };
+                    let first = (family && blank(v.first())).then(|| v.remove(0));
+                    first.into_iter().chain(code_like(v)).chain(last).collect()
+                })?;
             }
             "texttt" | "textnhtt" | "nhttfamily" => {
                 self.next()?;
@@ -903,6 +970,14 @@ impl P<'_> {
                     return self.raw_inline(out).map(Some);
                 }
                 self.next()?;
+                if self.raw_top().is_some_and(|t| matches!(t.kind, Kind::Comment | Kind::Newline))
+                    && self.before_brace()
+                {
+                    self.skip_ws()?;
+                    let v = self.inline_arg()?;
+                    append_inlines(out, v);
+                    return Ok(Some(true));
+                }
                 let n = self.raw_nth(0).is_some_and(|t| t.is_blank()) as usize;
                 if !self.raw_nth(n).is_some_and(|t| t.is_sym('{')) {
                     return Ok(Some(true));
@@ -1303,16 +1378,35 @@ fn unbreakable(v: Inlines) -> Inlines {
         .collect()
 }
 
+/// Quotations as text with quotation marks.
+fn unquoted(v: Inlines) -> Inlines {
+    if !v.iter().any(|i| matches!(i, Inline::Quoted(..))) {
+        return v;
+    }
+    let mut out = Vec::with_capacity(v.len() + 2);
+    for i in v {
+        if let Inline::Quoted(q, x) = i {
+            let (open, close) = if q == QuoteType::DoubleQuote { ("“", "”") } else { ("‘", "’") };
+            out.push(str(open));
+            out.extend(unquoted(x));
+            out.push(str(close));
+        } else {
+            out.push(i);
+        }
+    }
+    out
+}
+
 /// Turns the text of an inline list into code, keeping other formatting.
 pub(crate) fn code_like(v: Inlines) -> Inlines {
     let mut out: Inlines = Vec::with_capacity(v.len());
     let mut text = String::new();
     let flush = |text: &mut String, out: &mut Inlines| {
         if !text.is_empty() {
-            push_inline(out, Inline::Code(Attr::empty(), std::mem::take(text)));
+            out.push(Inline::Code(Attr::empty(), std::mem::take(text)));
         }
     };
-    for i in v {
+    for i in unquoted(v) {
         match i {
             Inline::Str(s) => text.push_str(&s),
             Inline::Space | Inline::SoftBreak => text.push(' '),
@@ -1328,7 +1422,6 @@ pub(crate) fn code_like(v: Inlines) -> Inlines {
                         Inline::SmallCaps(x) => Inline::SmallCaps(code_like(x)),
                         Inline::Superscript(x) => Inline::Superscript(code_like(x)),
                         Inline::Subscript(x) => Inline::Subscript(code_like(x)),
-                        Inline::Quoted(q, x) => Inline::Quoted(q, code_like(x)),
                         Inline::Link(a, x, t) => Inline::Link(a, code_like(x), t),
                         Inline::Span(a, x) => Inline::Span(a, code_like(x)),
                         Inline::Note(b) => Inline::Note(code_like_blocks(b)),

@@ -22,7 +22,9 @@ fn read(body: &str) -> Vec<Block> {
         (
             "word/styles.xml",
             format!(
-                r#"<w:styles {NS}><w:style w:type="paragraph" w:styleId="H"><w:name w:val="heading 1"/></w:style></w:styles>"#
+                r#"<w:styles {NS}><w:style w:type="paragraph" w:styleId="H"><w:name w:val="heading 1"/></w:style>
+                <w:style w:type="paragraph" w:styleId="C"><w:name w:val="caption"/></w:style>
+                <w:style w:type="paragraph" w:styleId="I"><w:pPr><w:ind w:left="1000" w:hanging="200"/></w:pPr></w:style></w:styles>"#
             ),
         ),
     ];
@@ -94,4 +96,23 @@ fn merged_cells_extend_the_cell_above() {
     let [Block::Table(_, _, _, _, bodies, _)] = &blocks[..] else { panic!("{blocks:?}") };
     let spans: Vec<Vec<i64>> = bodies[0].3.iter().map(|r| r.1.iter().map(|c| c.2).collect()).collect();
     assert_eq!(spans, [vec![2, 1], vec![1]]);
+}
+
+#[test]
+fn captions_kept_with_the_next_paragraph_do_not_belong_to_the_table_before() {
+    let table = "<w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl>";
+    let caption = |keep: &str| format!(r#"<w:p><w:pPr><w:pStyle w:val="C"/>{keep}</w:pPr>{}</w:p>"#, run("", "cap"));
+    assert_eq!(read(&format!("{table}{}", caption(""))).len(), 1);
+    let blocks = read(&format!("{table}{}", caption("<w:keepNext/>")));
+    assert_eq!(blocks[1..], [Block::Para(text("cap"))]);
+}
+
+#[test]
+fn indentation_is_compared_with_that_of_the_style() {
+    let par =
+        |ind: &str| read(&format!(r#"<w:p><w:pPr><w:pStyle w:val="I"/><w:ind {ind}/></w:pPr>{}</w:p>"#, run("", "x")));
+    let plain = Block::Para(text("x"));
+    // The hanging indentation of the style still applies.
+    assert_eq!(par(r#"w:left="900" w:firstLine="0""#), std::slice::from_ref(&plain));
+    assert_eq!(par(r#"w:left="900" w:hanging="0""#), [Block::BlockQuote(vec![plain])]);
 }

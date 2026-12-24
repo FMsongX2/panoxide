@@ -83,9 +83,7 @@ pub fn directory() -> Option<PathBuf> {
     if let Some(d) = DIRECTORY.read().ok().and_then(|d| d.clone()) {
         return Some(d);
     }
-    let var = |n: &str| std::env::var_os(n).filter(|d| !d.is_empty()).map(PathBuf::from);
-    let data = var("XDG_DATA_HOME").or_else(|| Some(var("HOME").or_else(|| var("USERPROFILE"))?.join(".local/share")));
-    Some(data?.join("pandoc/syntax"))
+    Some(panoxide_core::paths::user_data_dir()?.join("syntax"))
 }
 
 pub fn set_directory(dir: &Path) {

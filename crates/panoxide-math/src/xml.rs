@@ -83,6 +83,17 @@ impl Element {
     }
 }
 
+fn is_printable(c: char) -> bool {
+    use unicode_general_category::{get_general_category, GeneralCategory::*};
+    match c {
+        '\n' | ' '..='~' => true,
+        _ => !matches!(
+            get_general_category(c),
+            Control | Format | LineSeparator | ParagraphSeparator | PrivateUse | Surrogate | Unassigned
+        ),
+    }
+}
+
 fn escape(s: &str, xml: bool, out: &mut String) {
     for c in s.chars() {
         match c {
@@ -91,7 +102,7 @@ fn escape(s: &str, xml: bool, out: &mut String) {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&#39;"),
-            '\u{2061}'..='\u{2064}' if !xml => {
+            _ if !xml && !is_printable(c) => {
                 let _ = write!(out, "&#{};", c as u32);
             }
             _ => out.push(c),

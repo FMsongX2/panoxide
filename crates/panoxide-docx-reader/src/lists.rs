@@ -117,18 +117,21 @@ fn number_style(format: &str) -> ListNumberStyle {
     }
 }
 
-/// Delimiter of a level text of the form `(%1)`, `%1)` or `%1.`.
+/// Delimiter of a level text of the form `(%1)`, `%1)` or `%1.`, maybe with
+/// digits at the end.
 fn delimiter(text: &str) -> ListNumberDelim {
-    let is_number = |s: &str| matches!(s.as_bytes(), [b'%', d] if d.is_ascii_digit());
-    let without = |suffix: char| text.strip_suffix(suffix);
-    if without('.').is_some_and(is_number) {
-        ListNumberDelim::Period
-    } else if without(')').is_some_and(is_number) {
-        ListNumberDelim::OneParen
-    } else if without(')').and_then(|t| t.strip_prefix('(')).is_some_and(is_number) {
-        ListNumberDelim::TwoParens
-    } else {
-        ListNumberDelim::DefaultDelim
+    let text = text.trim_end_matches(|c: char| c.is_ascii_digit());
+    let is_number = |s: &str| s.strip_prefix('%').is_some_and(|d| d.bytes().all(|b| b.is_ascii_digit()));
+    if let Some(number) = text.strip_suffix(')') {
+        match number.strip_prefix('(') {
+            Some(n) if is_number(n) => return ListNumberDelim::TwoParens,
+            None if is_number(number) => return ListNumberDelim::OneParen,
+            _ => {}
+        }
+    }
+    match text.strip_suffix('.') {
+        Some(n) if is_number(n) => ListNumberDelim::Period,
+        _ => ListNumberDelim::DefaultDelim,
     }
 }
 

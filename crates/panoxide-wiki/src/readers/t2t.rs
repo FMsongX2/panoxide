@@ -6,7 +6,7 @@ use super::common::headings::HeadingIds;
 use super::common::with_deep_stack;
 use panoxide_core::ast::*;
 use panoxide_core::builder::simple_cell;
-use panoxide_core::time::{civil, timestamp};
+use panoxide_core::time::{civil, local_date, timestamp};
 use panoxide_core::uri::{escape_uri, scan_email};
 use panoxide_core::{Env, Input, ReaderOptions, Result};
 use std::time::UNIX_EPOCH;
@@ -29,31 +29,6 @@ struct Macros {
     mtime: String,
     infile: String,
     outfile: String,
-}
-
-/// Year, month and day in the local time zone.
-#[cfg(unix)]
-fn local_date(t: i64) -> (i64, u32, u32) {
-    let time = t as libc::time_t;
-    let mut tm = std::mem::MaybeUninit::<libc::tm>::zeroed();
-    // SAFETY: both pointers are valid, and a zeroed `tm` is a valid value.
-    let tm = unsafe {
-        if libc::localtime_r(&time, tm.as_mut_ptr()).is_null() {
-            return utc_date(t);
-        }
-        tm.assume_init()
-    };
-    (i64::from(tm.tm_year) + 1900, tm.tm_mon as u32 + 1, tm.tm_mday as u32)
-}
-
-#[cfg(not(unix))]
-fn local_date(t: i64) -> (i64, u32, u32) {
-    utc_date(t)
-}
-
-fn utc_date(t: i64) -> (i64, u32, u32) {
-    let (y, m, d, ..) = civil(t);
-    (y, m, d)
 }
 
 impl Macros {

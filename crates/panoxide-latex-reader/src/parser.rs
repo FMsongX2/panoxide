@@ -49,7 +49,7 @@ struct Scoped {
 
 pub(crate) struct Mark {
     journal: usize,
-    captured: usize,
+    pub captured: usize,
     state: State,
     warnings: usize,
 }
@@ -118,7 +118,7 @@ pub(crate) struct P<'e> {
     pub st: State,
     /// Expand macros when fetching tokens.
     pub expand: bool,
-    captured: Vec<Tok>,
+    pub captured: Vec<Tok>,
     capturing: u32,
     depth: u32,
     /// Nesting at which parsing is given up.
@@ -136,6 +136,8 @@ pub(crate) struct P<'e> {
     /// A definition or `$` outside of groups could not be read. In a package
     /// that is an error of the document.
     pub broken: bool,
+    /// Whether `\let` has given a new name to a command that is not a macro.
+    pub renamed: bool,
     /// Groups (by the number of tokens left) that are not closed before the
     /// end of the input.
     pub open_groups: HashSet<usize>,
@@ -188,6 +190,7 @@ impl<'e> P<'e> {
             missing_end: false,
             soft: None,
             broken: false,
+            renamed: false,
             open_groups: HashSet::new(),
             open_environments: HashSet::new(),
             no_bracket: 0,

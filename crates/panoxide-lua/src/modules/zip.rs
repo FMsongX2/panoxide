@@ -184,6 +184,7 @@ fn read_entry(path: &str, opts: &Options) -> LuaResult<Entry> {
     if meta.is_dir() && !name.ends_with('/') {
         name.push('/');
     }
+    #[cfg_attr(not(unix), expect(unused_mut))]
     let mut e = Entry::new(&name, modtime.map_or(0, |d| d.as_secs() as i64), contents);
     #[cfg(unix)]
     {

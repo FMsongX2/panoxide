@@ -157,9 +157,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
 }
 
 fn test(args: &[String]) {
-    if !test_dir().exists() {
-        fetch();
-    }
+    fetch();
     fetch_data_files();
     let suite = flag(args, "--suite").unwrap_or("all");
     let filter = flag(args, "--filter");
@@ -168,7 +166,6 @@ fn test(args: &[String]) {
     let show: usize = flag(args, "--show").map(|s| s.parse().unwrap()).unwrap_or(0);
     let scoreboard = args.iter().any(|a| a == "--scoreboard");
 
-    fetch_syntax();
     let mut cases = Vec::new();
     if suite == "all" || suite == "spec" {
         cases.extend(spec_cases());

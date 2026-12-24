@@ -55,17 +55,20 @@ impl P<'_> {
         self.next()?;
         let old = std::mem::replace(&mut self.st.in_math, true);
         if self.peek_sym('$')? {
+            // A single `$` before the end is an error.
             let display = self.attempt(|p| {
                 p.next()?;
-                let toks = p.math_until(true, |p| {
-                    Ok(p.raw_top().is_some_and(|t| t.is_sym('$')) && p.raw_nth(1).is_some_and(|t| t.is_sym('$')))
-                })?;
-                p.next()?;
-                Ok(toks)
+                let toks = p.math_until(true, |p| Ok(p.raw_top().is_some_and(|t| t.is_sym('$'))))?;
+                let closed = p.raw_top().is_some_and(|t| t.is_sym('$'));
+                if closed {
+                    p.next()?;
+                }
+                Ok(closed.then_some(toks))
             })?;
             self.st.in_math = old;
             match display {
-                Some(toks) => push_math(out, MathType::DisplayMath, trim(&untokenize(&toks))),
+                Some(Some(toks)) => push_math(out, MathType::DisplayMath, trim(&untokenize(&toks))),
+                Some(None) => return self.fail_here(),
                 None => {
                     self.next()?;
                     push_math(out, MathType::InlineMath, "");
@@ -94,7 +97,10 @@ impl P<'_> {
             let Some(t) = self.next()? else { return self.fail() };
             if t.is_sym('{') {
                 depth += 1;
-            } else if t.is_sym('}') && depth > 0 {
+            } else if t.is_sym('}') {
+                if depth == 0 && nested {
+                    return self.fail();
+                }
                 depth -= 1;
             }
             out.push(t);
@@ -122,13 +128,18 @@ impl P<'_> {
             body.drain(..body.len() - line.len());
         }
         if env == "math" {
-            push_math(out, MathType::InlineMath, body.strip_prefix('\n').unwrap_or(&body).trim_end());
+            push_math(
+                out,
+                MathType::InlineMath,
+                body.strip_prefix('\n').unwrap_or(&body).trim_end_matches([' ', '\t', '\n', '\r']),
+            );
         } else if BARE.contains(&env) {
             push_math(out, MathType::DisplayMath, trim(&body));
         } else {
             let env = if env.starts_with("dgroup") || env.starts_with("darray") { "aligned" } else { env };
             let sep = if body.starts_with('\n') { "" } else { "\n" };
-            let tex = format!("\\begin{{{env}}}{sep}{}\n\\end{{{env}}}", body.trim_end());
+            let tex =
+                format!("\\begin{{{env}}}{sep}{}\n\\end{{{env}}}", body.trim_end_matches([' ', '\t', '\n', '\r']));
             push_math(out, MathType::DisplayMath, &tex);
         }
         Ok(())

@@ -6,7 +6,7 @@ use crate::fonts::symbol;
 use crate::model::*;
 use crate::numbering::Numbering;
 use crate::package::{Package, Target};
-use crate::styles::{Indent, NumRef, RunProps, Styles};
+use crate::styles::{on_off, Indent, NumRef, RunProps, Styles};
 use panoxide_core::ast::Alignment;
 use panoxide_core::media::mime_type_for;
 use panoxide_core::{ext, Env, Error, ReaderOptions, Result, TrackChanges};
@@ -29,7 +29,6 @@ pub enum Location {
     Document = 0,
     Footnote = 1,
     Endnote = 2,
-    Comment = 3,
 }
 
 /// Notes nested deeper than this can only be a note that contains itself.
@@ -45,10 +44,12 @@ pub struct Parser<'a> {
     pub endnotes: Notes<'a>,
     pub comments: Notes<'a>,
     /// Indexed by [`Location`].
-    pub relationships: [Relationships; 4],
+    pub relationships: [Relationships; 3],
     pub location: Location,
     pub fields: FieldStack,
     pub note_depth: usize,
+    /// Whether the current paragraph is written from right to left.
+    pub bidi: bool,
 }
 
 /// Adds `e`, or what it contains if it is a content control or smart tag.
@@ -153,7 +154,8 @@ impl<'a> Parser<'a> {
     /// Part of a paragraph split by text boxes: first its pictures, then the rest.
     fn piece(&mut self, ppr: Option<&Elem>, children: &[&Elem], out: &mut Vec<Body>) -> Result<()> {
         const VISIBLE: [&str; 8] = ["t", "br", "tab", "sym", "fldChar", "instrText", "drawing", "pict"];
-        let has_content = |r: &&Elem| r.is(Ns::W, "r") && r.children().any(|c| c.ns == Ns::W && VISIBLE.contains(&c.name));
+        let has_content =
+            |r: &&Elem| r.is(Ns::W, "r") && r.children().any(|c| c.ns == Ns::W && VISIBLE.contains(&c.name));
         if !children.iter().any(has_content) {
             return Ok(());
         }
@@ -201,7 +203,7 @@ impl<'a> Parser<'a> {
                 out.push(Body::Table(t));
             }
         } else if e.is(Ns::M, "oMathPara") {
-            let parts = vec![math_paragraph(e)];
+            let parts = vec![math(true, e)];
             out.push(Body::Par(Par { parts, ..Default::default() }));
         }
         Ok(())
@@ -212,11 +214,12 @@ impl<'a> Parser<'a> {
         // The label of a caption is everything up to the simple field that numbers it.
         let label = |e: &&Elem| {
             e.is(Ns::W, "fldSimple")
-                && e.attr(Ns::W, "instr")
-                    .is_some_and(|i| i.split_whitespace().any(|w| w == "Table" || w == "Figure"))
+                && e.attr(Ns::W, "instr").is_some_and(|i| i.split_whitespace().any(|w| w == "Table" || w == "Figure"))
         };
         let numbered = ppr.and_then(NumRef::parse).is_some();
         let label = if style.caption && !numbered { children.iter().position(label) } else { None };
+        let bidi = ppr.and_then(|p| p.child(Ns::W, "bidi")).and_then(on_off) == Some(true);
+        let outer = std::mem::replace(&mut self.bidi, bidi);
         let mut parts = Vec::new();
         if let Some(end) = label {
             let bookmarks: Vec<&Elem> =
@@ -228,14 +231,15 @@ impl<'a> Parser<'a> {
         if !numbered {
             self.fields.flush(&mut parts);
         }
+        self.bidi = outer;
         Ok(Par { style, parts })
     }
 
     fn paragraph_props(&self, ppr: &Elem) -> ParProps {
         let val = |n| ppr.child(Ns::W, n).and_then(|e| e.val());
         let style = val("pStyle").and_then(|id| self.styles.paragraph.get(id));
-        let indent = Indent::parse(ppr).map_or(0, |i| i.first_line());
-        let style_indent = style.and_then(|s| s.indent).map_or(0, |i| i.first_line());
+        let style_indent = style.and_then(|s| s.indent).unwrap_or_default();
+        let indent = Indent::parse(ppr).unwrap_or_default().or(style_indent);
         let num = NumRef::parse(ppr).or_else(|| style?.num.clone());
         let mark = |names: [&str; 2]| {
             let rpr = ppr.child(Ns::W, "rPr")?;
@@ -245,14 +249,12 @@ impl<'a> Parser<'a> {
             name: style.map(|s| s.name.clone()),
             heading: style.and_then(|s| s.heading),
             quote: style.is_some_and(|s| s.quote),
-            indented: num.is_none() && indent > 0 && indent > style_indent,
+            indented: num.is_none() && indent.first_line() > style_indent.first_line(),
             code: style.is_some_and(|s| s.code),
             compact: style.is_some_and(|s| s.compact),
             caption: style.is_some_and(|s| s.caption),
-            drop_cap: ppr
-                .child(Ns::W, "framePr")
-                .and_then(|f| f.attr(Ns::W, "dropCap"))
-                .is_some_and(|d| d != "none"),
+            keep_next: ppr.child(Ns::W, "keepNext").is_some(),
+            drop_cap: ppr.child(Ns::W, "framePr").and_then(|f| f.attr(Ns::W, "dropCap")).is_some_and(|d| d != "none"),
             rule: ppr.child(Ns::W, "pBdr").is_some_and(is_bottom_border),
             inserted: mark(["ins", "moveTo"]),
             deleted: mark(["del", "moveFrom"]),
@@ -382,8 +384,8 @@ impl<'a> Parser<'a> {
                     out.push(Part::CommentEnd(id.to_string()));
                 }
             }
-            (Ns::M, "oMath") => out.push(math(false, [e].into_iter())),
-            (Ns::M, "oMathPara") => out.push(math_paragraph(e)),
+            (Ns::M, "oMath") => out.push(math(false, e)),
+            (Ns::M, "oMathPara") => out.push(math(true, e)),
             _ => {}
         }
         Ok(())
@@ -400,7 +402,8 @@ impl<'a> Parser<'a> {
             return Err(Error::Parse("a comment in the document refers to itself".into()));
         } else {
             self.note_depth += 1;
-            let body = self.in_part(Location::Comment, comment)?;
+            // Pandoc looks its pictures and links up where the comment is.
+            let body = self.nested(comment)?;
             self.note_depth -= 1;
             body
         };
@@ -418,9 +421,8 @@ impl<'a> Parser<'a> {
             out.push(Part::Note(self.note(r.attr(Ns::W, "id"), Location::Endnote)?));
         } else if let Some(d) = child("drawing") {
             self.drawing(d, out);
-        } else if let Some(p) = child("pict") {
-            self.vml_image(p, out);
-        } else if child("object").is_some_and(|o| self.vml_image(o, out)) {
+        } else if self.vml_image(content, out) || child("pict").is_some() {
+            // Text next to it is not shown.
         } else {
             let rpr = child("rPr");
             let pieces = pieces(content, rpr.and_then(|r| r.child(Ns::W, "rFonts")));
@@ -432,25 +434,22 @@ impl<'a> Parser<'a> {
     fn run_style(&self, rpr: Option<&Elem>) -> RunStyle {
         let Some(rpr) = rpr else { return RunStyle::default() };
         let mut props = RunProps::parse(rpr);
-        let style = rpr
-            .child(Ns::W, "rStyle")
-            .and_then(|s| s.val())
-            .and_then(|id| self.styles.character.get(id));
+        let style = rpr.child(Ns::W, "rStyle").and_then(|s| s.val()).and_then(|id| self.styles.character.get(id));
         // With the `styles` extension the style's name stands for its formatting.
         if let Some(s) = style.filter(|_| !self.opts.has(ext::STYLES)) {
             props.inherit(&s.props);
         }
-        RunStyle::new(&props, style.map(|s| s.name.clone()), style.is_some_and(|s| s.verbatim))
+        RunStyle::new(&props, self.bidi, style.map(|s| s.name.clone()), style.is_some_and(|s| s.verbatim))
     }
 
     /// Path of an embedded picture, which is added to the media bag.
     fn media(&mut self, rel: Option<&str>) -> Option<String> {
-        let path = self.relationships[self.location as usize].get(rel?)?.internal()?.to_string();
-        if self.env.media.get(&path).is_none() {
-            let contents = self.package.read(&format!("word/{path}"))?;
-            self.env.media.insert(&*path, mime_type_for(&path).unwrap_or("application/octet-stream"), contents);
+        let (name, path) = self.relationships[self.location as usize].get(rel?)?.media()?;
+        if self.env.media.get(name).is_none() {
+            let contents = self.package.read(&path)?;
+            self.env.media.insert(name, mime_type_for(name).unwrap_or("application/octet-stream"), contents);
         }
-        Some(path)
+        Some(name.to_string())
     }
 
     fn drawing(&mut self, d: &Elem, out: &mut Vec<Part>) {
@@ -471,9 +470,10 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// The first VML picture inside `e`; whether there is one.
-    fn vml_image(&mut self, e: &Elem, out: &mut Vec<Part>) -> bool {
-        let Some(data) = e.descendant(Ns::V, "imagedata") else { return false };
+    /// The first VML picture of a run; whether there is one.
+    fn vml_image(&mut self, run: &Elem, out: &mut Vec<Part>) -> bool {
+        let mut objects = run.children().filter(|c| c.is(Ns::W, "pict") || c.is(Ns::W, "object"));
+        let Some(data) = objects.find_map(|o| o.descendant(Ns::V, "imagedata")) else { return false };
         if let Some(path) = self.media(data.attr(Ns::R, "id")) {
             out.push(Part::Image { path, title: String::new(), alt: String::new(), size: None });
         }
@@ -512,10 +512,13 @@ fn attach_captions(body: Vec<Body>, eligible: fn(&Par) -> bool) -> Vec<Body> {
         }
         _ => false,
     };
+    let kept_with_next = |b: &Body| matches!(b, Body::Par(p) if p.style.keep_next);
     let mut out: Vec<Body> = Vec::with_capacity(body.len());
     let mut it = body.into_iter().peekable();
     while let Some(b) = it.next() {
-        let pair = it.next_if(|next| is_caption(&b) && is_target(next) || is_target(&b) && is_caption(next));
+        let pair = it.next_if(|next| {
+            is_caption(&b) && is_target(next) || is_target(&b) && is_caption(next) && !kept_with_next(next)
+        });
         let Some(next) = pair else {
             out.push(b);
             continue;
@@ -543,19 +546,16 @@ fn descendants<'e, 'a>(e: &'e Elem<'a>, ns: Ns, name: &str, out: &mut Vec<&'e El
     }
 }
 
-fn math_paragraph(e: &Elem) -> Part {
-    math(true, e.children().filter(|c| c.is(Ns::M, "oMath")))
-}
-
-fn math<'e, 'a: 'e>(display: bool, formulas: impl Iterator<Item = &'e Elem<'a>>) -> Part {
-    let mut omml = String::from(concat!(
-        "<m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"",
-        " xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">"
-    ));
-    for c in formulas.flat_map(|f| f.children()) {
+fn math(display: bool, formula: &Elem) -> Part {
+    let name = if display { "oMathPara" } else { "oMath" };
+    let mut omml = format!(
+        "<m:{name} xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\" \
+         xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">"
+    );
+    for c in formula.children() {
         c.write_xml(&mut omml);
     }
-    omml.push_str("</m:oMath>");
+    omml.push_str(&format!("</m:{name}>"));
     Part::Math { display, omml }
 }
 

@@ -44,6 +44,8 @@ jobs:
         run: |
           curl -sSfL "https://github.com/jgm/pandoc/releases/download/$PANDOC_VERSION/pandoc-$PANDOC_VERSION-linux-amd64.tar.gz" |
             sudo tar xz --strip-components=1 -C /usr/local
+      # The build cache keeps only parts of the test corpus.
+      - run: rm -rf target/upstream target/syntax target/difftest
       - run: cargo xtask test --scoreboard
       - name: Compare with the committed scoreboard
         run: |

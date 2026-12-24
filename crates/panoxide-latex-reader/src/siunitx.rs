@@ -145,7 +145,7 @@ impl P<'_> {
                 None => {
                     // Not a unit: an ordinary inline.
                     let rest = u.generic();
-                    self.inlines_of(rest)?
+                    u.per(self.inlines_of(rest)?)
                 }
             };
             if join {
@@ -235,19 +235,32 @@ impl<'a> Units<'a> {
 
     /// A unit with prefix and powers and the `\per` units that follow it.
     fn item(&mut self) -> Option<Inlines> {
-        let mut v = self.powered()?;
+        let v = self.powered()?;
+        Some(self.per(v))
+    }
+
+    /// `v` with the `\per` units that follow it.
+    fn per(&mut self, mut v: Inlines) -> Inlines {
         loop {
             let mark = self.i;
             self.separator();
             if !self.peek().is_some_and(|t| t.is_ctrl("per")) {
                 self.i = mark;
-                return Some(v);
+                return v;
             }
             self.i += 1;
             self.skip_blanks();
-            let Some(mut d) = self.item() else {
-                self.i = mark;
-                return Some(v);
+            let mut d = match self.item() {
+                Some(d) => d,
+                // Nothing is left of an unknown command.
+                None if self.peek().is_some_and(|t| t.kind == Kind::Ctrl) => {
+                    self.generic();
+                    Vec::new()
+                }
+                None => {
+                    self.i = mark;
+                    return v;
+                }
             };
             if self.symbol {
                 push_inline(&mut v, str("/"));

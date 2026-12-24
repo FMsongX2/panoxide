@@ -112,7 +112,7 @@ impl Buf {
             if end > start {
                 let word = &text[start..end];
                 out.push_str(word);
-                column += length(word);
+                column += real_length(word);
                 after_newline = false;
                 start = end;
             }
@@ -124,6 +124,10 @@ impl Buf {
             start += 1;
             while marks.next_if(|m| m.0 == start && m.1 == Mark::Break).is_some() {
                 start += 1;
+            }
+            if after_newline && single_newline(&text[start..]) {
+                start += 1;
+                continue;
             }
             // A break next to a newline or at the end has no effect.
             if after_newline || start == text.len() || text.as_bytes()[start] == b'\n' {
@@ -137,7 +141,7 @@ impl Buf {
                 if kind != Mark::EndFlush {
                     let part = &text[from..pos];
                     let newline = part.find('\n');
-                    ahead += length(&part[..newline.unwrap_or(part.len())]);
+                    ahead += real_length(&part[..newline.unwrap_or(part.len())]);
                     if newline.is_some() || kind == Mark::Break {
                         break;
                     }
@@ -167,7 +171,7 @@ impl Buf {
                     parts.push(Doc::NewLine);
                 }
                 if !line.is_empty() {
-                    parts.push(Doc::Text(length(line), line.to_string()));
+                    parts.push(Doc::Text(real_length(line), line.to_string()));
                 }
             }
         };
@@ -177,8 +181,12 @@ impl Buf {
             *mark += 1;
             match kind {
                 Mark::Break => {
-                    parts.push(space());
                     start += 1;
+                    if matches!(parts.last(), Some(Doc::NewLine)) && single_newline(&self.text[start..]) {
+                        start += 1;
+                    } else {
+                        parts.push(space());
+                    }
                 }
                 Mark::Seam => {}
                 Mark::Flush => {
@@ -194,19 +202,17 @@ impl Buf {
     }
 }
 
+/// A line end that is not part of an empty line. After another line end and a
+/// blank it has no effect.
+fn single_newline(s: &str) -> bool {
+    s.starts_with('\n') && !s[1..].starts_with('\n')
+}
+
 fn concat(mut parts: Vec<Doc>) -> Doc {
     parts.retain(|d| !d.is_empty());
     match parts.len() {
         0 => Doc::Empty,
         1 => parts.pop().unwrap(),
         _ => Doc::Concat(parts),
-    }
-}
-
-fn length(s: &str) -> usize {
-    if s.is_ascii() {
-        s.len()
-    } else {
-        real_length(s)
     }
 }

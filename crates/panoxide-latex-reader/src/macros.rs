@@ -394,39 +394,32 @@ impl P<'_> {
             }
             "expandafter" => {
                 let old = self.expand;
-                self.raw_pop();
-                let Some(mut first) = self.raw_pop() else { return Ok(true) };
-                if matches!(first.name(), "def" | "gdef" | "edef" | "xdef")
-                    && self.raw_top().is_some_and(|t| t.is_ctrl("csname"))
-                {
-                    let named = self.attempt(|p| {
-                        p.raw_pop();
-                        while let Some(t) = p.raw_pop() {
-                            if t.is_ctrl("endcsname") {
-                                return Ok(());
-                            }
-                            if t.kind == Kind::Ctrl {
-                                break;
-                            }
-                        }
-                        p.fail()
-                    })?;
-                    // Pandoc does not define such commands; the definition
-                    // is dropped and its text stays.
-                    if named.is_some() {
-                        return Ok(true);
-                    }
+                // A chain is unwound here, not by recursion.
+                let mut held = Vec::new();
+                while self.raw_top().is_some_and(|t| t.is_ctrl("expandafter") && !t.noexpand) {
+                    self.raw_pop();
+                    let Some(first) = self.raw_pop() else { break };
+                    held.push(first);
                 }
-                let done = self.expand_once()?;
+                let mut done = self.expand_once()?;
+                if done {
+                    self.expand_top()?;
+                }
                 self.expand = old;
-                if first.kind == Kind::Ctrl && self.raw_top().is_some_and(|t| t.kind == Kind::Word) && done {
-                    // Joining `\foo` with following letters is what pandoc does.
-                    let word = self.raw_pop().unwrap();
-                    let (l, c) = (first.line, first.col);
-                    first = Tok::new(Kind::Ctrl, &format!("\\{}{}", first.name(), word.text()));
-                    (first.line, first.col) = (l, c);
+                // Every token goes back as it is; only the outermost one stays
+                // unexpanded afterwards.
+                while let Some(mut first) = held.pop() {
+                    if first.kind == Kind::Ctrl && done && self.raw_top().is_some_and(|t| t.kind == Kind::Word) {
+                        // Joining `\foo` with following letters is what pandoc does.
+                        let word = self.raw_pop().unwrap();
+                        let (l, c) = (first.line, first.col);
+                        first = Tok::new(Kind::Ctrl, &format!("\\{}{}", first.name(), word.text()));
+                        (first.line, first.col) = (l, c);
+                    }
+                    first.noexpand = held.is_empty() && first.kind == Kind::Ctrl;
+                    self.push_back(first);
+                    done = true;
                 }
-                self.push_back(first);
                 Ok(true)
             }
             "ifstrequal" => self.with_args(|p| {
@@ -539,18 +532,15 @@ impl P<'_> {
 
     /// Expands everything in a token list.
     pub fn fully_expand(&mut self, toks: Vec<Tok>) -> R<Vec<Tok>> {
-        let floor = self.remaining();
         let mut out = Vec::with_capacity(toks.len());
+        self.push_back(Tok::new(Kind::End, ""));
         self.push_all(toks.into_iter());
         let old = std::mem::replace(&mut self.expand, true);
-        while self.remaining() > floor {
-            self.peek()?;
-            if self.remaining() <= floor {
-                break;
-            }
+        while self.peek()?.is_some() {
             out.extend(self.raw_pop());
         }
         self.expand = old;
+        self.drop_part();
         Ok(out)
     }
 
@@ -654,7 +644,7 @@ impl P<'_> {
     fn define_by(&mut self, name: &str, global: bool) -> R<()> {
         match name {
             "global" => {
-                self.skip_all_ws()?;
+                // Only blanks may come before the definition, not a line end.
                 let n =
                     self.raw_top().filter(|t| t.kind == Kind::Ctrl).map(|t| t.name().to_string()).unwrap_or_default();
                 // `\footrue` made by `\newif`.
@@ -674,9 +664,11 @@ impl P<'_> {
             }
             "def" | "gdef" | "edef" | "xdef" => {
                 let target = self.def_target()?;
-                let params = self.def_params()?;
-                let body = self.captured_group()?;
-                let body = if matches!(name, "edef" | "xdef") { self.fully_expand(body)? } else { body };
+                let expand = matches!(name, "edef" | "xdef");
+                let params = if expand { Vec::new() } else { self.def_params()? };
+                // Without braces the body is a single token.
+                let body = self.captured_arg()?;
+                let body = if expand { self.fully_expand(body)? } else { body };
                 self.define(&target, Macro { params, body }, global || matches!(name, "gdef" | "xdef"));
                 Ok(())
             }
@@ -698,6 +690,7 @@ impl P<'_> {
                         return Ok(());
                     }
                     value.noexpand = !crate::macros::is_primitive(value.name());
+                    self.renamed |= value.noexpand;
                 }
                 self.define(&target, Macro::simple(vec![value]), global);
                 Ok(())
@@ -726,7 +719,9 @@ impl P<'_> {
                 let mut toks = vec![Tok::ctrl("mathop"), sym('{'), Tok::ctrl("mathrm"), sym('{')];
                 toks.extend(body);
                 toks.extend([sym('}'), sym('}')]);
-                self.define(&target, Macro::simple(toks), false);
+                if !self.has_macro(&target) {
+                    self.define(&target, Macro::simple(toks), false);
+                }
                 Ok(())
             }
             "newenvironment" | "renewenvironment" | "provideenvironment" => {
@@ -842,7 +837,7 @@ impl P<'_> {
         loop {
             match self.raw_top() {
                 None => return self.fail_here(),
-                Some(t) if t.is_sym('{') => break,
+                Some(t) if t.is_sym('{') || t.kind == Kind::Ctrl => break,
                 Some(t) if matches!(t.kind, Kind::Symbol | Kind::Word | Kind::Arg { .. }) && !t.is_sym('}') => {
                     raw.push(t.clone());
                     self.raw_consume();
@@ -997,6 +992,12 @@ pub(crate) fn is_definition(name: &str) -> bool {
     ) || xparse::is_definition(name)
 }
 
+/// Lets commands kept by `\let` be expanded again. That happens to all text that
+/// is read twice.
+pub(crate) fn thaw(toks: &mut [Tok]) {
+    toks.iter_mut().for_each(|t| t.noexpand = false);
+}
+
 pub(crate) fn sym(c: char) -> Tok {
     Tok::new(Kind::Symbol, c.encode_utf8(&mut [0; 4]))
 }
@@ -1020,25 +1021,18 @@ fn substituted(t: &Tok, depth: u16) -> Tok {
 
 /// Replaces parameters of the first level and lowers the level of the others.
 pub(crate) fn substitute(body: &[Tok], args: &[Vec<Tok>], depth: u16, out: &mut Vec<Tok>) {
-    // Where an argument meets the token before it.
-    let mut seam = false;
+    let mut push = |t: Tok| {
+        separate(out, &t);
+        out.push(t);
+    };
     for t in body {
         match t.kind {
             Kind::Arg { n, level: 1 } => {
                 if let Some(a) = args.get((n as usize).wrapping_sub(1)) {
-                    if let Some(t) = a.first() {
-                        separate(out, t);
-                    }
-                    out.extend(a.iter().cloned());
+                    a.iter().cloned().for_each(&mut push);
                 }
-                seam = true;
             }
-            _ => {
-                if std::mem::take(&mut seam) {
-                    separate(out, t);
-                }
-                out.push(substituted(t, depth));
-            }
+            _ => push(substituted(t, depth)),
         }
     }
 }

@@ -1,7 +1,7 @@
 //! `tabular` and its relatives.
 
 use crate::block::Blocks;
-use crate::macros::sym;
+use crate::macros::{sym, thaw};
 use crate::parser::{P, R};
 use crate::token::{untokenize, Kind, Tok};
 use panoxide_core::ast::*;
@@ -157,9 +157,7 @@ impl P<'_> {
             let mut toks = self.cell_tokens(name)?;
             if let Some(c) = columns.get(cells.len()) {
                 if !c.before.is_empty() || !c.after.is_empty() {
-                    let trimmed = toks.iter().rposition(|t| !t.is_blank()).map_or(0, |i| i + 1);
-                    toks.truncate(trimmed);
-                    let lead = toks.iter().take_while(|t| t.is_blank()).count();
+                    let lead = if cells.is_empty() { toks.iter().take_while(|t| t.is_blank()).count() } else { 0 };
                     toks.splice(..lead, c.before.iter().cloned());
                     toks.extend(c.after.iter().cloned());
                 }
@@ -172,6 +170,13 @@ impl P<'_> {
                 return self.fail();
             }
             if !more {
+                // Missing cells still get what their column adds.
+                let decorated = |c: &Column| !c.before.is_empty() || !c.after.is_empty();
+                let end = columns.iter().rposition(decorated).map_or(0, |i| i + 1);
+                for c in columns[..end].iter().skip(cells.len()) {
+                    let toks = c.before.iter().chain(&c.after).cloned().collect();
+                    cells.push(self.cell(toks)?);
+                }
                 return Ok(cells);
             }
             self.next()?;
@@ -266,17 +271,32 @@ impl P<'_> {
         if double {
             out.extend(self.next()?);
         }
-        loop {
-            let Some(t) = self.next()? else { return self.fail() };
-            let end = t.is_sym('$');
-            out.push(t);
-            if end {
-                if double && self.peek_sym('$')? {
-                    out.extend(self.next()?);
+        let mut single = false;
+        let toks = self.attempt(|p| {
+            let mut toks = Vec::new();
+            loop {
+                let Some(t) = p.next()? else { return p.fail() };
+                let end = t.is_sym('$');
+                toks.push(t);
+                if end && double {
+                    single = !p.peek_sym('$')?;
+                    if single {
+                        return p.fail();
+                    }
+                    toks.extend(p.next()?);
                 }
-                return Ok(());
+                if end {
+                    return Ok(toks);
+                }
             }
+        })?;
+        match toks {
+            Some(mut toks) => out.append(&mut toks),
+            // `$$` without an end is empty math.
+            None if double && !single => {}
+            None => return self.fail(),
         }
+        Ok(())
     }
 
     fn verb_tokens(&mut self, out: &mut Vec<Tok>) -> R<()> {
@@ -298,7 +318,10 @@ impl P<'_> {
         })
     }
 
-    fn cell(&mut self, toks: Vec<Tok>) -> R<Cell> {
+    fn cell(&mut self, mut toks: Vec<Tok>) -> R<Cell> {
+        if self.renamed {
+            thaw(&mut toks);
+        }
         let mut cell = builder::simple_cell(Vec::new());
         if toks.iter().all(Tok::is_blank) {
             return Ok(cell);
@@ -352,6 +375,10 @@ impl P<'_> {
             return Ok(None);
         }
         let n = untokenize(&self.braced()?).trim().parse::<i64>().unwrap_or(1);
+        // Blanks between the arguments are allowed only before a bracket.
+        if self.peek()?.is_some_and(|t| t.kind == Kind::Spaces) && self.before_bracket().is_none() {
+            return Ok(None);
+        }
         self.skip_opts()?;
         if !self.peek_sym('{')? {
             return Ok(None);
@@ -431,9 +458,12 @@ fn columns_into(spec: &[Tok], out: &mut Vec<Column>, depth: u32) -> Option<()> {
                 last.after.extend(g.iter().cloned());
             }
             '*' => {
-                let n = untokenize(group(&chars, &mut i)?).trim().parse::<usize>().ok()?;
-                let sub = group(&chars, &mut i)?;
-                if depth > 4 || n > 1000 {
+                let n = untokenize(argument(&chars, &mut i)?).trim().parse::<usize>().ok()?;
+                let sub = argument(&chars, &mut i)?;
+                // Rules and stars before the first repeated column are not accepted.
+                let rule =
+                    sub.iter().find(|t| !t.is_blank()).is_some_and(|t| t.is_sym('|') || t.is_sym('@') || t.is_sym('*'));
+                if depth > 4 || n > 1000 || n == 0 || rule {
                     return None;
                 }
                 for _ in 0..n {
@@ -471,6 +501,18 @@ fn columns_into(spec: &[Tok], out: &mut Vec<Column>, depth: u32) -> Option<()> {
 }
 
 /// The contents of the `{...}` at position `i`.
+/// A group or a single token.
+fn argument<'a>(t: &'a [Tok], i: &mut usize) -> Option<&'a [Tok]> {
+    while t.get(*i)?.is_blank() {
+        *i += 1;
+    }
+    if t[*i].is_sym('{') {
+        return group(t, i);
+    }
+    *i += 1;
+    Some(&t[*i - 1..*i])
+}
+
 fn group<'a>(t: &'a [Tok], i: &mut usize) -> Option<&'a [Tok]> {
     while t.get(*i)?.is_blank() {
         *i += 1;

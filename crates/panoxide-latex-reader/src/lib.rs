@@ -73,7 +73,11 @@ fn read(text: &str, opts: &ReaderOptions, env: &mut Env) -> Result<Pandoc> {
     walk_doc(&mut misc::KeepMarks, &mut head);
     let mut doc = Pandoc::new(head.meta, blocks);
     walk_doc(&mut Identifiers { opts, used: UsedIdentifiers::new() }, &mut doc);
-    walk_doc(&mut misc::Resolve { notes: &notes, labels: &labels }, &mut doc);
+    let mut body = Pandoc::new(Default::default(), std::mem::take(&mut doc.blocks));
+    walk_doc(&mut misc::Resolve { notes: &notes, labels: &labels }, &mut body);
+    // References in the metadata stay unresolved.
+    walk_doc(&mut misc::Resolve { notes: &notes, labels: &Default::default() }, &mut doc);
+    doc.blocks = body.blocks;
     Ok(doc)
 }
 

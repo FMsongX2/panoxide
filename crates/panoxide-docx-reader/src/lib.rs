@@ -30,10 +30,8 @@ pub fn read_docx(input: &Input, opts: &ReaderOptions, env: &mut Env) -> Result<P
     let source = part(&path).ok_or_else(parse_error)?;
     let document = dom::parse(&source).ok_or_else(parse_error)?;
     let body = document.child(Ns::W, "body").ok_or_else(parse_error)?;
-    let [footnotes, endnotes, comments] =
-        ["word/footnotes.xml", "word/endnotes.xml", "word/comments.xml"].map(part);
-    let [footnotes, endnotes, comments] =
-        [&footnotes, &endnotes, &comments].map(|s| s.as_deref().and_then(dom::parse));
+    let [footnotes, endnotes, comments] = ["word/footnotes.xml", "word/endnotes.xml", "word/comments.xml"].map(part);
+    let [footnotes, endnotes, comments] = [&footnotes, &endnotes, &comments].map(|s| s.as_deref().and_then(dom::parse));
     let file = path.rsplit('/').next().unwrap_or(&path);
 
     let mut parser = parse::Parser {
@@ -45,10 +43,11 @@ pub fn read_docx(input: &Input, opts: &ReaderOptions, env: &mut Env) -> Result<P
         footnotes: parse::notes(footnotes.as_ref(), "footnote"),
         endnotes: parse::notes(endnotes.as_ref(), "endnote"),
         comments: parse::notes(comments.as_ref(), "comment"),
-        relationships: [file, "footnotes.xml", "endnotes.xml", "comments.xml"].map(|f| package.relationships(f)),
+        relationships: [file, "footnotes.xml", "endnotes.xml"].map(|f| package.relationships(f)),
         location: parse::Location::Document,
         fields: Default::default(),
         note_depth: 0,
+        bidi: false,
     };
     let parsed = parser.document(body)?;
     let warnings = parser.fields.warnings;

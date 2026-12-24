@@ -89,7 +89,7 @@ fn command(name: &str) -> std::result::Result<Command, String> {
     let path = Path::new(name);
     if path.is_file() {
         if is_executable(path) {
-            return Ok(Command::new(path.canonicalize().unwrap_or_else(|_| path.into())));
+            return Ok(Command::new(panoxide_core::paths::canonical(path)));
         }
         let interpreter = match path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase().as_str() {
             "py" => "python",

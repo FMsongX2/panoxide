@@ -2,7 +2,7 @@
 
 use crate::inline::{attr, push_extracting, span, str, Inlines};
 use crate::parser::{P, R};
-use crate::token::{untokenize, Kind};
+use crate::token::{untokenize, Kind, Tok};
 use panoxide_core::ast::*;
 use panoxide_core::builder::{append_inlines, push_inline, trim_inlines};
 use panoxide_core::translations::{self, Term};
@@ -69,7 +69,8 @@ impl P<'_> {
     /// `\footnotemark[n]` and `\footnotetext[n]{...}`.
     pub fn split_footnote(&mut self, name: &str, out: &mut Inlines) -> R<()> {
         self.next()?;
-        let n = self.bracketed()?.map(|t| untokenize(&t));
+        let here = self.peek_sym('[')?;
+        let n = if here { self.bracketed()?.map(|t| untokenize(&t)) } else { None };
         if name == "footnotemark" {
             // Counters such as `\value{footnote}` are not evaluated.
             let key = n.filter(|n| !n.starts_with('\\')).unwrap_or_else(|| {
@@ -192,6 +193,9 @@ impl P<'_> {
     fn expanded_key_values(&mut self) -> R<Vec<(String, String)>> {
         let Some(toks) = self.bracketed()? else { return Ok(Vec::new()) };
         let toks: Vec<_> = toks.into_iter().filter(|t| t.kind != Kind::Comment).collect();
+        if toks.is_empty() {
+            return Ok(Vec::new());
+        }
         let mut out = Vec::new();
         let mut depth = 0;
         let mut start = 0;
@@ -206,8 +210,20 @@ impl P<'_> {
                     continue;
                 }
             }
-            let part = untokenize(&toks[start..i]);
+            let item = &toks[start..i];
+            let last = i == toks.len() && start > 0;
             start = i + 1;
+            if last && item.iter().all(Tok::is_blank) {
+                break;
+            }
+            // Keys are plain words, and a value follows after `=`.
+            let mut words = item.iter().filter(|t| !t.is_blank()).skip_while(|t| t.kind == Kind::Word);
+            let named = item.iter().find(|t| !t.is_blank()).is_some_and(|t| t.kind == Kind::Word);
+            let valued = words.next().is_none_or(|t| t.is_sym('=') && words.next().is_some());
+            if !named || !valued {
+                return self.fail_here();
+            }
+            let part = untokenize(item);
             let (k, v) = part.split_once('=').unwrap_or((&part, ""));
             let v = v.trim();
             let v = v.strip_prefix('{').and_then(|v| v.strip_suffix('}')).unwrap_or(v);
@@ -313,11 +329,7 @@ impl P<'_> {
                 }
                 let mut v = Vec::new();
                 self.block_arg(&mut v)?;
-                let value = match v.as_mut_slice() {
-                    [Block::Para(i) | Block::Plain(i)] => MetaValue::MetaInlines(std::mem::take(i)),
-                    _ => MetaValue::MetaBlocks(v),
-                };
-                self.add_meta(name, value);
+                self.add_meta(name, MetaValue::MetaBlocks(v));
             }
             _ => {
                 let v = self.inline_arg()?;

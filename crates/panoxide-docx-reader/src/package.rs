@@ -28,8 +28,9 @@ impl<'a> Package<'a> {
         let mut zip = self.zip.borrow_mut();
         let mut file = zip.by_name(name).ok()?;
         let mut out = Vec::new();
-        file.read_to_end(&mut out).ok()?;
-        Some(out)
+        // Files with a wrong checksum are still used.
+        let complete = file.read_to_end(&mut out).is_ok() || out.len() as u64 == file.size();
+        complete.then_some(out)
     }
 
     pub fn text(&self, name: &str) -> Option<String> {
@@ -70,10 +71,15 @@ pub struct Target {
 }
 
 impl Target {
-    /// Path of an embedded part, relative to `word/`.
-    pub fn internal(&self) -> Option<&str> {
-        let p = &self.path;
-        (!self.external).then(|| p.strip_prefix("/word/").or_else(|| p.strip_prefix('/')).unwrap_or(p))
+    /// Name of an embedded picture, and its path in the package. Only the
+    /// `media` directories at the top and in `word` are looked at.
+    pub fn media(&self) -> Option<(&str, String)> {
+        let p = self.path.as_str();
+        let (name, path) = match p.strip_prefix('/') {
+            Some(path) => (path.strip_prefix("word/").unwrap_or(path), path.to_string()),
+            None => (p, format!("word/{p}")),
+        };
+        (!self.external && name.starts_with("media/")).then_some((name, path))
     }
 }
 

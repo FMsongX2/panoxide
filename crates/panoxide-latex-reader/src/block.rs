@@ -358,9 +358,11 @@ impl P<'_> {
                 self.next()?;
                 use crate::theorem::Style;
                 self.theorem_style = match self.braced_text()?.trim() {
+                    "plain" => Style::Plain,
                     "definition" => Style::Definition,
                     "remark" => Style::Remark,
-                    _ => Style::Plain,
+                    // Styles of the document's own change nothing.
+                    _ => self.theorem_style,
                 };
             }
             "setmainlanguage" | "setdefaultlanguage" => {
@@ -393,6 +395,9 @@ impl P<'_> {
                     _ => 1,
                 };
                 self.eat_sym('*')?;
+                if name == "graphicspath" {
+                    self.skip_ws()?;
+                }
                 if name == "ShowCommand" {
                     self.next()?;
                 } else {
@@ -956,7 +961,7 @@ impl P<'_> {
             }
             "abstract" => {
                 let v = self.environment_blocks(name)?;
-                self.meta_mut("abstract").insert("abstract".into(), MetaValue::MetaBlocks(v));
+                self.add_meta("abstract", MetaValue::MetaBlocks(v));
             }
             "itemize" | "enumerate" | "description" => return self.list(name, out).map(|_| true),
             "figure" | "figure*" | "subfigure" => self.figure(name, out)?,
@@ -1199,11 +1204,17 @@ impl P<'_> {
         Ok(())
     }
 
+    /// The chapter in the numbers of floats and theorems. There is none before
+    /// the first numbered heading.
+    pub fn chapter_number(&self) -> Option<i64> {
+        let numbered = self.st.has_chapters && self.st.header_nums.iter().any(|&n| n != 0);
+        numbered.then(|| self.st.header_nums[0])
+    }
+
     pub fn float_number(&self, n: i64) -> String {
-        if self.st.has_chapters {
-            format!("{}.{n}", self.st.header_nums[0])
-        } else {
-            n.to_string()
+        match self.chapter_number() {
+            Some(chapter) => format!("{chapter}.{n}"),
+            None => n.to_string(),
         }
     }
 
@@ -1241,7 +1252,11 @@ fn count_tables(blocks: &[Block]) -> i64 {
     blocks
         .iter()
         .map(|b| match b {
-            Block::Table(..) => 1,
+            Block::Table(_, _, _, head, bodies, foot) => {
+                let rows = bodies.iter().flat_map(|b| b.2.iter().chain(&b.3));
+                let cells = head.1.iter().chain(rows).chain(&foot.1).flat_map(|r| &r.1);
+                1 + cells.map(|c| count_tables(&c.4)).sum::<i64>()
+            }
             Block::Div(_, v) | Block::BlockQuote(v) | Block::Figure(_, _, v) => count_tables(v),
             Block::BulletList(v) | Block::OrderedList(_, v) => v.iter().map(|v| count_tables(v)).sum(),
             _ => 0,

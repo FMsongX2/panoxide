@@ -2,7 +2,7 @@
 
 use crate::dom::{Elem, Ns};
 use crate::package::for_each_child;
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VertAlign {
@@ -99,8 +99,13 @@ pub struct Indent {
 impl Indent {
     pub fn parse(ppr: &Elem) -> Option<Self> {
         let ind = ppr.child(Ns::W, "ind")?;
-        let get = |n| ind.attr(Ns::W, n).and_then(|v| v.parse().ok());
+        let get = |n| ind.attr(Ns::W, n).and_then(|v| v.parse().ok()).filter(|&v: &i64| v >= 0);
         Some(Indent { left: get("left").or_else(|| get("start")), hanging: get("hanging") })
+    }
+
+    /// Takes what is missing from the indentation of the style.
+    pub fn or(self, style: Self) -> Self {
+        Indent { left: self.left.or(style.left), hanging: self.hanging.or(style.hanging) }
     }
 
     pub fn first_line(&self) -> i64 {
@@ -171,8 +176,9 @@ impl Styles {
                 return;
             }
             let val = |n| e.child(Ns::W, n).and_then(|c| c.val());
-            let (Some(id), Some(name)) = (e.attr(Ns::W, "styleId"), val("name")) else { return };
-            let (id, name, base) = (id.to_string(), name.to_string(), val("basedOn").map(String::from));
+            let Some(id) = e.attr(Ns::W, "styleId") else { return };
+            let name = val("name").unwrap_or(id).to_string();
+            let (id, base) = (id.to_string(), val("basedOn").map(String::from));
             match e.attr(Ns::W, "type") {
                 Some("paragraph") => {
                     let ppr = e.child(Ns::W, "pPr");
@@ -228,18 +234,19 @@ impl Styles {
 /// based on a missing style or on themselves are dropped.
 fn resolve<S>(raw: Vec<Raw<S>>, merge: impl Fn(&str, &mut S, &S)) -> HashMap<String, S> {
     let mut children: HashMap<String, Vec<(String, S)>> = HashMap::new();
-    let mut queue = Vec::new();
+    // Of styles with the same id, the last one counts.
+    let mut queue = VecDeque::new();
     for r in raw {
         match r.base {
-            None => queue.push((r.id, r.style)),
+            None => queue.push_back((r.id, r.style)),
             Some(base) => children.entry(base).or_default().push((r.id, r.style)),
         }
     }
     let mut done = HashMap::new();
-    while let Some((id, style)) = queue.pop() {
+    while let Some((id, style)) = queue.pop_front() {
         for (child, mut s) in children.remove(&id).unwrap_or_default() {
             merge(&child, &mut s, &style);
-            queue.push((child, s));
+            queue.push_back((child, s));
         }
         done.insert(id, style);
     }

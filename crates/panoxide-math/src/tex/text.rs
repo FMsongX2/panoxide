@@ -55,6 +55,14 @@ impl Parser<'_> {
         Ok(e)
     }
 
+    /// Math inside text; blanks right after the opening are an error.
+    fn text_math(&mut self) -> Res<Vec<Exp>> {
+        if self.peek().is_some_and(|c| c.is_ascii_whitespace()) {
+            return self.fail();
+        }
+        self.list()
+    }
+
     /// Text up to and including the closing brace.
     fn text_group(&mut self, style: Style) -> Res<Exp> {
         self.enter()?;
@@ -87,7 +95,7 @@ impl Parser<'_> {
                 '$' => {
                     self.advance(c);
                     flush!();
-                    let l = self.list()?;
+                    let l = self.text_math()?;
                     self.expect("$")?;
                     out.push(Exp::from_vec(l));
                 }
@@ -97,7 +105,7 @@ impl Parser<'_> {
                     match name {
                         "(" | "[" => {
                             flush!();
-                            let l = self.list()?;
+                            let l = self.text_math()?;
                             self.expect(if name == "(" { "\\)" } else { "\\]" })?;
                             out.push(Exp::from_vec(l));
                         }
@@ -112,7 +120,9 @@ impl Parser<'_> {
                         _ => match text_command(name) {
                             Some(s) => {
                                 buf.push_str(s);
-                                if name.as_bytes()[0].is_ascii_alphabetic() {
+                                if name == " " {
+                                    self.skip_space();
+                                } else if name.as_bytes()[0].is_ascii_alphabetic() {
                                     self.skip_ignored();
                                     if self.eat("{}") {}
                                 }
@@ -146,13 +156,13 @@ impl Parser<'_> {
                         buf.push('-');
                     }
                 }
-                c if c.is_whitespace() && c != '\u{a0}' => {
+                c if c.is_ascii_whitespace() => {
                     // A run of blanks is one space; line breaks are kept.
                     self.advance(c);
                     if c == '\n' {
                         buf.push('\n');
                     } else {
-                        while let Some(c @ (' ' | '\t')) = self.peek() {
+                        while let Some(c @ (' ' | '\t' | '\n')) = self.peek() {
                             self.advance(c);
                         }
                         buf.push(' ');

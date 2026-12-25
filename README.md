@@ -73,9 +73,16 @@ What works:
   Until then such code blocks are written without highlighting, with a warning.
 - **Texts that name the program**, such as `--help`, `--version` and shell
   completion scripts.
-- **Messages.** Exit codes match; the wording of some parse errors is shorter.
-- **Nesting.** Documents nested thousands of levels deep are refused with exit
-  code 99 instead of running out of memory.
+- **Messages.** Warnings and error messages on standard error are not yet the
+  same: with them compared, 162 more corpus cases differ, mostly by the detail
+  text of math conversion warnings. `--trace` prints nothing.
+- **Refused input.** Some input ends with `not implemented yet` and exit code
+  99: documents nested hundreds to thousands of levels deep (the limit depends
+  on the format), very large sparse spreadsheets, RTF styles based on each
+  other, a `lang` with a Chinese collation keyword in citations, and in Lua
+  `tostring` of writer options, highlighting styles other than the default as
+  tables, and encrypted zip entries. pandoc itself loops forever on a few of
+  these, such as footnotes that refer to themselves in djot.
 - **Remote images.** They are downloaded where pandoc would, for example into
   docx and EPUB files. Some builds of pandoc have no HTTP support and leave them
   out.

@@ -40,15 +40,20 @@ struct Case {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Status {
     Pass,
+    /// Same exit code and output, other messages on standard error.
+    Messages,
     Fail,
     Missing,
 }
 
+/// Exit code, standard output and standard error of a process.
+type Run = (i32, Vec<u8>, Vec<u8>);
+
 struct Outcome {
     case: Case,
     status: Status,
-    expected: (i32, Vec<u8>),
-    actual: (i32, Vec<u8>),
+    expected: Run,
+    actual: Run,
 }
 
 fn root() -> PathBuf {
@@ -125,6 +130,25 @@ fn fetch_syntax() {
 
 fn panoxide() -> PathBuf {
     root().join("target/release/panoxide")
+}
+
+/// The binary under the name `pandoc`, the way a drop-in replacement is
+/// installed. Messages and completion scripts name the program.
+fn panoxide_as_pandoc() -> PathBuf {
+    let bin = panoxide();
+    #[cfg(unix)]
+    {
+        let dir = root().join("target/difftest/bin");
+        let link = dir.join("pandoc");
+        fs::create_dir_all(&dir).unwrap();
+        if fs::read_link(&link).ok().as_deref() != Some(bin.as_path()) {
+            let _ = fs::remove_file(&link);
+            std::os::unix::fs::symlink(&bin, &link).unwrap();
+        }
+        link
+    }
+    #[cfg(not(unix))]
+    bin
 }
 
 fn syntax_dir() -> PathBuf {
@@ -559,7 +583,7 @@ const TIMEOUT: Duration = Duration::from_secs(60);
 /// Processes run at the same time unless `--jobs` says otherwise.
 const DEFAULT_JOBS: usize = 4;
 
-fn exec(bin: &str, args: &[String], stdin: &[u8], cwd: &Path) -> (i32, Vec<u8>) {
+fn exec(bin: &str, args: &[String], stdin: &[u8], cwd: &Path) -> Run {
     let mut child = match Command::new(bin)
         .args(args)
         .current_dir(cwd)
@@ -572,11 +596,11 @@ fn exec(bin: &str, args: &[String], stdin: &[u8], cwd: &Path) -> (i32, Vec<u8>) 
         .env("LANG", "C.UTF-8")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
     {
         Ok(c) => c,
-        Err(_) => return (-1, Vec::new()),
+        Err(_) => return (-1, Vec::new(), Vec::new()),
     };
     let mut sin = child.stdin.take().unwrap();
     let data = stdin.to_vec();
@@ -587,6 +611,12 @@ fn exec(bin: &str, args: &[String], stdin: &[u8], cwd: &Path) -> (i32, Vec<u8>) 
     let reader = std::thread::spawn(move || {
         let mut out = Vec::new();
         let _ = stdout.read_to_end(&mut out);
+        out
+    });
+    let mut stderr = child.stderr.take().unwrap();
+    let messages = std::thread::spawn(move || {
+        let mut out = Vec::new();
+        let _ = stderr.read_to_end(&mut out);
         out
     });
     let start = Instant::now();
@@ -604,32 +634,35 @@ fn exec(bin: &str, args: &[String], stdin: &[u8], cwd: &Path) -> (i32, Vec<u8>) 
         pause = (pause * 2).min(Duration::from_millis(10));
     };
     let _ = writer.join();
-    (code, reader.join().unwrap())
+    (code, reader.join().unwrap(), messages.join().unwrap())
 }
 
 static CACHE_DIR: LazyLock<PathBuf> = LazyLock::new(|| {
     let v = pandoc_list("--version").first().cloned().unwrap_or_default().replace(' ', "-");
-    let d = MAIN_CHECKOUT.join("target/difftest/cache").join(v);
+    let d = MAIN_CHECKOUT.join("target/difftest/cache").join(v + "-messages");
     fs::create_dir_all(&d).unwrap();
     d
 });
 
-fn reference(args: &[String], stdin: &[u8], cwd: &Path) -> (i32, Vec<u8>) {
+fn reference(args: &[String], stdin: &[u8], cwd: &Path) -> Run {
     let mut h = DefaultHasher::new();
     (args, stdin, cwd).hash(&mut h);
     let path = CACHE_DIR.join(format!("{:016x}", h.finish()));
     if let Ok(b) = fs::read(&path) {
         let code = i32::from_le_bytes(b[..4].try_into().unwrap());
-        return (code, b[4..].to_vec());
+        let n = u64::from_le_bytes(b[4..12].try_into().unwrap()) as usize;
+        return (code, b[12..12 + n].to_vec(), b[12 + n..].to_vec());
     }
-    let (code, out) = exec("pandoc", args, stdin, cwd);
+    let (code, out, err) = exec("pandoc", args, stdin, cwd);
     let mut b = code.to_le_bytes().to_vec();
+    b.extend_from_slice(&(out.len() as u64).to_le_bytes());
     b.extend_from_slice(&out);
+    b.extend_from_slice(&err);
     // Rename into place: other worktrees may read the same entry concurrently.
     let tmp = path.with_extension(format!("{}-{:?}", std::process::id(), std::thread::current().id()));
     fs::write(&tmp, b).unwrap();
     fs::rename(&tmp, &path).unwrap();
-    (code, out)
+    (code, out, err)
 }
 
 fn zip_entries(bytes: &[u8]) -> Option<BTreeMap<String, Vec<u8>>> {
@@ -666,7 +699,7 @@ fn mask_uuids(mut v: Vec<u8>) -> Vec<u8> {
     v
 }
 
-fn equivalent(case: &Case, e: &(i32, Vec<u8>), a: &(i32, Vec<u8>)) -> bool {
+fn equivalent(case: &Case, e: &Run, a: &Run) -> bool {
     if e.0 != a.0 {
         return false;
     }
@@ -683,7 +716,7 @@ fn equivalent(case: &Case, e: &(i32, Vec<u8>), a: &(i32, Vec<u8>)) -> bool {
 }
 
 fn run_all(cases: &[Case], jobs: usize) -> Vec<Outcome> {
-    let bin = panoxide().to_string_lossy().to_string();
+    let bin = panoxide_as_pandoc().to_string_lossy().to_string();
     let next = AtomicUsize::new(0);
     let results = Mutex::new(Vec::new());
     std::thread::scope(|s| {
@@ -694,7 +727,11 @@ fn run_all(cases: &[Case], jobs: usize) -> Vec<Outcome> {
                 let expected = reference(&c.args, &c.stdin, &c.cwd);
                 let actual = exec(&bin, &c.args, &c.stdin, &c.cwd);
                 let status = if equivalent(c, &expected, &actual) {
-                    Status::Pass
+                    if expected.2 == actual.2 {
+                        Status::Pass
+                    } else {
+                        Status::Messages
+                    }
                 } else if actual.0 == 99 {
                     Status::Missing
                 } else {
@@ -725,7 +762,7 @@ impl Tally {
     fn add(&mut self, s: Status) {
         match s {
             Status::Pass => self.pass += 1,
-            Status::Fail => self.fail += 1,
+            Status::Fail | Status::Messages => self.fail += 1,
             Status::Missing => self.missing += 1,
         }
     }
@@ -810,6 +847,19 @@ fn report(outcomes: &[Outcome], show: usize, scoreboard: bool) {
             snippet(&o.actual.1)
         ));
     }
+    let mut messages = String::new();
+    for o in outcomes.iter().filter(|o| o.status == Status::Messages) {
+        messages.push_str(&format!(
+            "\n### {}\n\n`pandoc {}`\n\ninput:\n```\n{}\n```\nexpected (exit {}):\n```\n{}\n```\nactual:\n```\n{}\n```\n",
+            o.case.id,
+            o.case.args.join(" "),
+            snippet(&o.case.stdin),
+            o.expected.0,
+            snippet(&o.expected.2),
+            snippet(&o.actual.2)
+        ));
+    }
+    fs::write(dir.join("messages.md"), messages).unwrap();
     fs::write(dir.join("failures.md"), failures).unwrap();
     let list: Vec<String> = outcomes.iter().map(|o| format!("{:?}\t{}", o.status, o.case.id)).collect();
     fs::write(dir.join("results.tsv"), list.join("\n") + "\n").unwrap();

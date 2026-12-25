@@ -2,7 +2,9 @@
 
 panoxide is a drop-in replacement for pandoc written in Rust. The reference is
 the `pandoc` binary on `PATH` (3.12.1). A feature is done only when panoxide's
-output is byte-identical to pandoc's for the same arguments and input.
+exit code, standard output and standard error (warnings, `--verbose` and
+`--trace` messages, error messages) are byte-identical to pandoc's for the same
+arguments and input, with panoxide installed under the name `pandoc`.
 
 ## Licensing rules (strict)
 
@@ -59,8 +61,10 @@ panoxide is MIT OR Apache-2.0. pandoc is GPL-2.0-or-later.
   `write_<format>(&Pandoc, &WriterOptions, &mut Env) -> Result<Output>`.
   The CLI registry (`crates/panoxide-cli/src/registry.rs`) already points to
   every function.
-- Anything not implemented returns `Error::not_implemented(..)` (exit code
-  99). Never emit output that you know differs from pandoc; refuse instead.
+- Never emit output that you know differs from pandoc. `Error::not_implemented(..)`
+  (exit code 99) is left only for input on which pandoc itself does not finish:
+  it loops, or runs out of memory or time. Where pandoc finishes, panoxide
+  gives the same result, however deep the nesting or large the input.
 
 ## Testing
 
@@ -73,6 +77,11 @@ cargo xtask test --to html --suite writer     # writer cases for html
 cargo xtask test --filter command/1234        # one pandoc command test
 cargo xtask test --scoreboard                 # everything; updates SCOREBOARD.md
 ```
+
+The runner starts panoxide through a link named `pandoc`
+(`target/difftest/bin/pandoc`) and compares standard error too. A case with the
+same output but other messages has the status `Messages` and is listed in
+`target/difftest/messages.md`.
 
 Results: `target/difftest/failures.md`, `results.tsv`. Git worktrees share the
 corpus and the cached pandoc outputs of the main checkout. To see what pandoc
